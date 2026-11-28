@@ -352,11 +352,11 @@ window.hydrate=hydrate;
 new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
 function learn(sid){
  const d=DATA[sid], s=st(sid);
- let h="";let secIdx=0;
+ let h=jokesBlock(sid);let secIdx=0;
  for(const sec of d.sections){
   const arOn=!!S.lang[sec.id];
   h+=`<div class="card sec ${arOn?'show-ar':''}" data-sec="${sec.id}">
-   <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button></div>
+   <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button><button class="langbtn jkbtn ${jkOn(sid)?'on':''}" role="switch" aria-checked="${jkOn(sid)?'true':'false'}" aria-label="نكت" onclick="toggleJk('${sid}')"><span class="knob">😂</span></button></div>
    <div class="sec-ar-title">${sec.title_ar||""}</div>`;
   sec.blocks.forEach((b,i)=>{
    h+=`<div class="blk" data-bid="${sec.id}-${i}">${b.en}<div class="arb">${b.ar}</div></div>`;
@@ -998,14 +998,14 @@ const TOUR=[
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
  {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر عدد محاضرات اليوم ده وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمت عليها «تم» الأسبوع ده، وتقدر تعدّلها بإيدك."},
-  {go:"home",sel:".labcard",text:"Jino Lab: بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، بنك النكت، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
+  {go:"home",sel:".labcard",text:"Jino Lab: بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
  {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو الكروت أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
  {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
  {go:"lab",sel:".lab-blitz",text:"تحدي الـ60 ثانية: اختار المادة وجاوب أكبر عدد صح في دقيقة. الإجابة بتتحسب وتنتقل للسؤال اللي بعده لوحدها، وأفضل رقم ليك بيتحفظ لكل مادة."},
  {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
- {go:"lab:jokes",sel:".jk",text:"بنك النكت والتفاكير: نكتة أو تفكيرة مصرية مربوطة بمعلومة من محاضرة حقيقية، تحت كل واحدة المعلومة الأصلية ورابط يفتح الـNotes بتاعة المحاضرة. وزرار «نكتة عشوائية» يطلعلك واحدة."},
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
+ {go:["ct1","learn"],sel:".jkbtn",text:"سويتش النكت 😂: جنب سويتش الترجمة في كل قسم. افتحه تظهرلك نكت وتفاكير المحاضرة دي مربوطة بمعلوماتها، واقفله تختفي. المحاضرات اللي لسه ما اتكتبلهاش نكت بتقولك كده."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
 ];
 let tourI=0;
@@ -1203,7 +1203,6 @@ function hub(){
  h+=`<div class="card lab-blitz"><h3 style="margin-top:0">⚡ تحدي الـ60 ثانية</h3><p class="small" dir="rtl">أكبر عدد إجابات صح في دقيقة. اختار المادة:</p>${sbtn("labBlitz",true)}<div class="small" style="margin-top:6px">أفضل أرقامك: ${Object.keys(LB().best60).map(s=>sname(s)+" "+LB().best60[s]).join(" · ")||"لسه ما لعبتش"}</div></div>`;
  h+=`<div class="card lab-emerg"><h3 style="margin-top:0">🆘 وضع الطوارئ · أهم 20 نقطة</h3><p class="small" dir="rtl">أهم 20 نقطة في المادة (من الـNotes، مترتبة بالأهمية) في صفحة واحدة تقراها قبل الامتحان بدقايق.</p>${sbtn("labEmerg",false)}</div>`;
  h+=`<button class="card labrow lab-map" onclick="goLab('lab:map')"><b>🗺️ خريطة الأخطاء</b><span class="small">أضعف 3 محاضرات في كل مادة</span></button>`;
- h+=`<button class="card labrow lab-jokes" onclick="goLab('lab:jokes')"><b>😂 بنك النكت والتفاكير</b><span class="small">معلومة من المحاضرة في نكتة تفضل في الدماغ</span></button>`;
  h+=`<button class="card labrow lab-exam" onclick="goLab('lab:exam')"><b>⏳ عدّاد الامتحان وخطة اليوم</b><span class="small">دخّل تاريخ كل مادة والخطة تتحسب لوحدها</span></button>`;
  return h}
 window.labRescue=function(s){labGo("rescue",s)};window.labBlitz=function(s){labGo("blitz",s)};window.labEmerg=function(s){goLab("lab:emerg:"+s)};
@@ -1224,12 +1223,16 @@ function mapView(){
   rows.forEach(l=>{const e=st2[l],acc=pct(e.a-e.w,e.a);h+=`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[l].lec}</b><div class="small">${e.w} غلط من ${e.a} · دقة ${acc}%</div></div><div class="bar"><div style="width:${acc}%;background:#ef4444"></div></div><button class="btn ghost" onclick="labMist('${l}')">تمرّن على أخطائها</button></div>`});
   h+=`</div>`}
  return h}
-function jokesView(){
- const J=window.JOKES||[];let h=`<div class="card jk"><h3 style="margin-top:0">😂 بنك النكت والتفاكير</h3><p class="small" dir="rtl">كل واحدة مربوطة بمعلومة من محاضرة حقيقية. اتأكد من المعلومة تحت كل نكتة.</p><button class="btn" onclick="labJoke()">نكتة عشوائية 🎲</button><div id="jrand"></div></div>`;
- for(const s of SUBJ){const L=J.filter(j=>subjOf(j.l)===s);if(!L.length)continue;
-  h+=`<div class="card"><b>${SUBJECTS[s].name}</b>`+L.map(j=>`<div class="jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f} · <a href="#" onclick="goLec('${j.l}','notes');return false">${DATA[j.l]?DATA[j.l].lec:j.l}</a></div></div>`).join("")+`</div>`}
- return h}
-window.labJoke=function(){const J=window.JOKES||[];if(!J.length)return;const j=J[Math.floor(Math.random()*J.length)];document.getElementById("jrand").innerHTML=`<div class="jitem" dir="rtl" style="margin-top:10px"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`};
+function jkOn(lid){return !!(LB().jk&&LB().jk[lid])}
+window.jkOn=jkOn;
+window.toggleJk=function(lid){const L=LB();L.jk=L.jk||{};L.jk[lid]=!L.jk[lid];save();const y=window.scrollY;render();window.scrollTo(0,y)};
+function jokesBlock(lid){
+ if(!jkOn(lid))return "";
+ const L=(window.JOKES||[]).filter(j=>j.l===lid);
+ let h=`<div class="card jk"><h3 style="margin-top:0">😂 نكت وتفاكير المحاضرة</h3><p class="small" dir="rtl">كل نكتة مربوطة بمعلومة من المحاضرة دي. المعلومة الأصلية تحت كل واحدة.</p></div>`;
+ if(!L.length)return h+`<div class="card center small" dir="rtl">مفيش نكت للمحاضرة دي لسه. هتتضاف قريب.</div>`;
+ return h+L.map(j=>`<div class="card jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`).join("")}
+window.jokesBlock=jokesBlock;
 function daysTo(s){if(!s)return null;const a=new Date(dkey()+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
 window.labExam=function(s,v){LB().exam[s]=v||"";save();render()};
 function examView(){
@@ -1252,7 +1255,6 @@ function labRender(){
  if(c==="lab"){labHdr("Jino Lab 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
  else if(c==="lab:run"){labHdr("جلسة","");app.innerHTML=runView()}
  else if(c==="lab:map"){labHdr("خريطة الأخطاء","");app.innerHTML=mapView()}
- else if(c==="lab:jokes"){labHdr("بنك النكت","");app.innerHTML=jokesView()}
  else if(c==="lab:exam"){labHdr("عدّاد الامتحان","");app.innerHTML=examView()}
  else if(c.indexOf("lab:emerg:")===0){labHdr("وضع الطوارئ","");app.innerHTML=emergView(c.slice(10))}
  else{cur="lab";labRender()}
