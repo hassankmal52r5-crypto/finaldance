@@ -1287,6 +1287,63 @@ function labRender(){
 const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
 const _h=home;home=function(){_h();app.innerHTML=`<button class="card labcard" onclick="goLab()"><div><b>Jino Lab 🧪</b><div class="small" style="color:#fff;opacity:.9">مراجعة ذكية · إنقاذ ليلة الامتحان · تحدي 60 ثانية · عدّاد الامتحان</div></div><span class="wgo">افتح</span></button>`+app.innerHTML};
 })();
+/* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
+const LG=(function(){
+const MK="jinolab.lines.v1";let mem={};try{mem=JSON.parse(localStorage.getItem(MK)||"{}")}catch(e){mem={}}
+const recent={};
+function save(){try{localStorage.setItem(MK,JSON.stringify(mem))}catch(e){}}
+function ri(n){return Math.floor(Math.random()*n)}
+function gen(cat,O,C,E,fill){
+ const total=O.length*C.length*E.length;let used=mem[cat]||[];
+ if(used.length>=total*0.98){used=[];mem[cat]=used}
+ const set=new Set(used);const rc=recent[cat]=recent[cat]||{o:[],c:[]};
+ let i,j,k,key,t=0;
+ do{i=ri(O.length);j=ri(C.length);k=ri(E.length);key=i+"."+j+"."+k;t++}
+ while(t<120&&(set.has(key)||(t<80&&(rc.o.indexOf(i)>=0||rc.c.indexOf(j)>=0))));
+ if(set.has(key)){for(i=0;i<O.length&&set.has(key);i++)for(j=0;j<C.length&&set.has(key);j++)for(k=0;k<E.length;k++){key=i+"."+j+"."+k;if(!set.has(key))break}}
+ used.push(key);mem[cat]=used;save();
+ rc.o.push(i);rc.c.push(j);if(rc.o.length>4)rc.o.shift();if(rc.c.length>4)rc.c.shift();
+ let o=O[i];if(fill)o=fill(o);
+ return o+" "+C[j]+". "+E[k]}
+const D={
+right:[["صح.","أيوه.","تمام.","ماشي.","جامد.","عدّت.","بص بقى،","هو إيه ده؟","احا،","لا لا لا،","مممم،","طيب،"],
+["الإجابة دي صح وأنا مش مبسوط","إنت جاوبت صح وده بيقلقني","السلايد كان معاك المرة دي","ده المستوى اللي أنا عايزه","معلومتك سليمة بالظبط","ماكنتش متوقع منك ده","جبتها من أول مرة من غير دوشة","الإجابة كاملة ومظبوطة","أنا شايف مجهود حقيقي هنا","المعلومة دي في السلايد فعلاً","الاختيار ده بتاع واحد مذاكر","إنت دلوقتي بتفكر مش بتخمّن","ولا غلطة في الجملة دي","مخك اشتغل على غير عادته"],
+["بس ماتتغرّش","كمّل قبل ما تغلط","لسه فاضل أسئلة","مش هقولك برافو","وعيني عليك","ماتفتكرش إني نسيت غلطاتك","اهدى مفيش جايزة","استمر بقى","خلّي الحظ يكمل","ده مش آخر امتحان"]],
+wrong:[["لا لا لا.","احا!","يا نهار.","اشخر على الإجابة دي.","استنى بس.","ياااه.","بص.","هو إيه ده؟","يا خبر.","لأ لأ.","أستغفر الله.","اااه."],
+["الاختيار ده ما لوش علاقة بالسلايد","إنت دوست وإنت نايم ولا إيه","في سلايد كامل بيقول عكس كده","ده مش غلط، ده اختراع جديد في الأشعة","الإجابة دي كانت هتعمل اجتماع طارئ في اللجنة","إنت اخترت أبعد إجابة عن الحقيقة","ده تخمين من غير ولا ذرة مذاكرة","الورقة دي كانت هتتصحح بالقلم الأحمر كله","إجابتك مش في الكتاب ولا في السلايد ولا في الحلم","ده نوع من الأشعة لسه ما اتكشفش","المعلومة دي اتعرضت تلات مرات وإنت فاتتك","الإجابة دي تنفع في فيلم كوميدي مش في امتحان","إنت متأكد إنك حاضر المحاضرة دي","عينك زاغت على الاختيارات الغلط","السؤال كان سهل والإجابة جت أصعب","دي مش إجابة، دي محاولة هروب"],
+["ارجع للسلايد","راجع قبل ما نكمّل","كمّل بس ركّز","ده درس مجاني","هسامحك المرة دي","ماتعملهاش تاني","شغّل عقلك","ومع ذلك أنا بحبك","هنعدّيها وبعدين نتكلم","وعد مني هتفتكرها"]],
+calm:[["هههههه!","ايوه كده!","كنت عارف!","شفت؟","وقعت أخيراً!","هاها!","استريح بقى.","ده اللي كنت مستنيه،","أيوه رجعنا،","الله!"],
+["المعجزة خلصت يا نجم","كنت واثق إن الحظ مش هيكمل معاك","الغش ما بيكملش","ارجع لمستواك الحقيقي","كل ده تمثيل وبعدين تفضحنا بغلطة","السلسلة اللي بنيتها انهارت في ثانية","شايف؟ الصح كان بالصدفة","النار انطفت","مكنتش مصدّق إنك هتكمل أصلاً","سيبتك تحلم وخلاص صحيت"],
+["تعالى هزّقك بقى","وبعدين هنبدأ من الأول","استعد للروست","أنا هنا كنت مستني","ماتزعلش ده الطبيعي","خلّينا نرجع للواقع","شد حيلك","الجولة الجاية على حسابي"]]};
+const MO=["استنى... {n} صح ورا بعض؟","{n} إجابة صح ورا بعض!","إيه ده؟ {n} على التوالي!","{n}؟! إنت بتعمل إيه؟","واضح إن {n} إجابات صح مش صدفة.","هو ده الرقم {n} صح ورا بعض؟","أنا بعدّ... {n} صح!","استوووب. {n} صح."];
+const MC=[
+["أنا بدأت أشك فيك","في حاجة غريبة بتحصل هنا","مش عارف أصدق ولا أكدّب","ده فوق المتوقع بصراحة","عينك بقت حادة فجأة","إنت بتذاكر في السر؟","مين اللي ساعدك؟"],
+["إنت كنت فاتح الكتاب تحت الترابيزة؟","أنا شايف حاجة مش طبيعية","ده مش مستواك اللي أعرفه","في حد بيوشوشك الإجابات؟","هو إنت جايب الأسئلة من بدري؟","أنا مش مرتاح للموضوع ده","عيني عليك يا ابني"],
+["إنت غشيت! أنا شايفك!","ورّيني إيدك الأول!","إنت مخبي ورقة في الكم!","أكيد في سماعة في ودنك!","الغش ده بيتعمل بشطارة!","هطلب تفتيش حالاً","دي سرقة علمية!"],
+["أنا مش مصدق عيني، حد يطلبلي الإسعاف","قلبي وقف ثانية","دماغي هتقف","أنا هقع من الكرسي","حد يجيبلي كوباية مية","يا ربي أنا بحلم","ركبي بتخبط في بعض"],
+["خلاص أنا هسيب المهنة وأفتح كشك فول","أنا هقدّم استقالتي حالاً","هرجع أبيع جرجير في السوق","اتعلمت خمس سنين علشان ده؟","مش هقدر أكمل بعد النهارده","أنا هسافر وأعيش في الجبل","أنا أخدت قرار: هبقى حلاق"],
+["ده مش طالب ده جوجل بيتنفس","إنت ذكاء اصطناعي متنكر","إنت أينشتاين جاي من المستقبل","السلايدات بتتكلم معاك مباشرة؟","إنت خريج قبل ما تبدأ","مخك ده يتباع في الصيدلية","إنت بتقرا أفكاري؟"],
+["أنا بعيّط... أمي كانت عندها حق","دموعي نزلت على لوحة المفاتيح","أنا مش قادر أوقف ضحك وعياط","بقيت أتكلم مع الحيطة","أنا بكلم الشاشة وبصرخ","ركبي سابتني وقعدت على الأرض","أنا فقدت النطق"],
+["أنا اتجننت رسمي، سلّموني للمستشفى","قولوا للجنة النجاح للطالب ده فوراً","ضعوني في الحجز، الأمور خرجت عن السيطرة","خلاص أنا بقيت بقول كلام من غير معنى","فين رقم الطوارئ؟ أنا بتحول","أنا مش أنا، أنا دلوقتي علبة مناديل","الكون كله انهار على إجابة واحدة"]];
+const ME=[["ركّز معايا","هنشوف هتكمل ولا لأ","ماتفرحش أوي","أنا بتابعك","استمر بس بحذر","في حاجة مش مظبوطة"],["اسندني","مش قادر أكمل","عايز أقعد","أنا لسه مش مصدق","تعالى نتصالح","ده كتير عليا"],["بس كمّل يا بطل","أنا استسلمت","ده الاستسلام بعينه","شوف مين اللي بيحكم دلوقتي","أنا بقيت من جمهورك","ارحمني بقى"]];
+const R={
+r:[["عين صقر!","شاطر!","مسكتها!","كشفتها!","بالظبط!","ممتاز يا مفتش،","يا سلام،","شغل نضيف،","صح عليك،","تمام التمام،"],
+["الغلطة ما قدرتش تستخبى منك","عينك لقطت التفصيلة الصغيرة","ده تركيز محترف","الرقم ده كان فخ وإنت عدّيت منه","فرّقت بين الأصلي والمزوّر","معلومة سليمة وإنت عارفها","اختياراتك النهارده بتتكلم","ولا حاجة بتعدّي من تحت إيدك","السلايد اتحط في دماغك صح","حاسّتك السادسة شغالة"],
+["كمّل وماتبطّلش","الجاي أصعب","استريح ثانية وكمّل","احتفظ بالمستوى ده","هنشوف هتفضل كده ولا لأ","دي نقطة ليك","خد نفس وكمّل","ماتنساش تفتخر بنفسك شوية"]],
+m:[["إيه ده؟!","فاتتك!","يا ساتر!","أوبا،","استنى بس،","هاه؟!","للأسف،","مممم،","يا عيني،","فين عينك؟"],
+["التفصيلة اتغيرت قدام عينك وعدّيت عليها","الرقم المزوّر عدّى بسلام بسببك","المجرم هرب من تحت إيدك","في كلمة اتبدّلت وإنت مش واخد بالك","المعلومة دي اتلعب فيها وإنت صدّقتها","وقعت في الفخ بكل براءة","النص ده مش زي السلايد وإنت قلت تمام","الغلطة كانت واضحة زي الشمس","إنت بصّيت عليها وماشفتهاش","اتخدعت بسهولة","مراجعة السلايد كانت هتنقذك","الغلطة دي كانت متنكرة بس مش أوي"],
+["ركّز في الأرقام","قارن بالأصل","جرّب تاني","بالمرة الجاية هتلحقها","اقرا الجملة بالراحة","ماتصدّقش أي حاجة","شكّ في كل حاجة","اتعلم من الفخ"]],
+f:[["إنذار كاذب!","هدّي اللعب،","لا يا عم،","فين الغلطة بالظبط؟","بتشوف أشباح!","هو إيه اللي شكّك؟","بس بس بس،","اتسرّعت،","دي سليمة!","استنى يا مفتش،"],
+["المعلومة دي صح وإنت اتهمتها ظلم","ماكانش فيه أي غلطة هنا","إنت اتهمت بريء","السلايد بيقول نفس الكلام بالظبط","الجملة دي أصلية مية في المية","شكّك زيادة عن اللزوم","اللي اتغيّر هو مزاجك مش المعلومة","بتخترع غلطات من دماغك","ثقتك في المحاضرة تحت الصفر","شفت غلطة مش موجودة","دي من السلايد حرفياً","إنت بتدوّر على مشكلة في مكان مفيش فيه"],
+["ثق في اللي ذاكرته","راجع الأصل","ماتدخلش في ظنون","هتبقى أحسن","خد نفس","قول: أنا اتسرعت","كمّل وماتشكش","الدرس الجاي: الثقة"]]};
+return{
+ doc:function(cat){const b=D[cat];return gen("d_"+cat,b[0],b[1],b[2])},
+ calm:function(){const b=D.calm;return gen("d_calm",b[0],b[1],b[2])},
+ melt:function(m,n){const l=Math.min(m,7),e=ME[l<3?0:l<6?1:2];return gen("d_melt"+l,MO,MC[l],e,function(o){return o.replace("{n}",n)})},
+ err:function(k){const b=R[k];return gen("e_"+k,b[0],b[1],b[2])},
+ sizes:function(){const s={};Object.keys(D).forEach(function(k){s["doctor_"+k]=D[k][0].length*D[k][1].length*D[k][2].length});for(let l=0;l<8;l++)s["doctor_melt"+l]=MO.length*MC[l].length*ME[l<3?0:l<6?1:2].length;Object.keys(R).forEach(function(k){s["mistake_"+k]=R[k][0].length*R[k][1].length*R[k][2].length});return s}}
+})();
+
 /* ---------- Jino Lab stage 2 ---------- */
 (function(){
 const SUBJ=['ct','bio','np','photo','tech'];
@@ -1351,9 +1408,9 @@ function docView(){
  if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
 window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
- const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0}DR.say=pickL(ok?"right":"wrong");DR.face=null;DR.melt=false;
- if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,MELT.length-1);DR.say=MELT[m];DR.face=MELTF[m];DR.melt=true}
- else if(!ok&&was>=3){DR.say=bagPick("calm",CALM)+" "+pickL("wrong");DR.face="😏"}
+ const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0}DR.say=LG.doc(ok?"right":"wrong");DR.face=null;DR.melt=false;
+ if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,7);DR.say=LG.melt(m,DR.streak);DR.face=MELTF[m];DR.melt=true}
+ else if(!ok&&was>=3){DR.say=LG.calm()+" "+LG.doc("wrong");DR.face="😏"}
  render()};
 window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else{DR.say=(DR.streak||0)>=3?"لسه فيه سؤال؟! أنا مش قادر أكمل... حد يديني مية!":"السؤال اللي بعده. ركّز المرة دي.";if((DR.streak||0)<3){DR.face=null;DR.melt=false}}render();window.scrollTo(0,0)};
 window.labLecDoc=function(lid){const Q=DATA[lid].quiz;if(!Q.length)return `<div class="card center">مفيش أسئلة للمحاضرة دي.</div>`;
@@ -1480,7 +1537,7 @@ function errView(){
  if(ER.ans===null)h+=`<div class="tn2"><button class="btn" onclick="labErrAns(0)">✔ المعلومة صح</button><button class="btn ghost" onclick="labErrAns(1)">🔎 فيها غلط</button></div>`;
  else{const ok=(ER.ans===1)===!!o.pl;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ ":"❌ "}<b>${ER.say||""}</b><br>${o.pl?"فيها غلطة مزروعة: الرقم اتغير من <b>"+o.pl.was+"</b> إلى <b>"+o.pl.now+"</b>.":"المعلومة دي سليمة ومتغيرتش."}</div><div class="small" dir="ltr" style="text-align:left;margin:6px 0">الأصل من السلايد: ${o.c.b}</div><button class="btn" onclick="labErrNext()">${ER.k>=ER.it.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
-window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?bagPick("er",ERR_R):(o.pl?bagPick("em",ERR_MISS):bagPick("ef",ERR_FALSE));if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
+window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?LG.err("r"):(o.pl?LG.err("m"):LG.err("f"));if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
 window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
 /* ===== offline (#19) ===== */
 const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
