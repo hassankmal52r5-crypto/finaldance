@@ -971,6 +971,7 @@ const TOUR=[
   {go:"home",sel:".labcard",text:"زرار Jino Lab (الدايرة الزرقا تحت في النص): بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
  {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
  {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
+ {go:"lab",sel:".lab-trap",text:"بنك الفخاخ: أي سؤال اختيار من متعدد غلطت فيه (في الدكتور أو المراجعة أو غيرهم) بيتسجل كفخ باختيارك الغلط، ويرجعلك بعد يوم ثم 3 ثم 7 ثم 14. لما يرجع بيتعلّم 🪤، وبعد ما تحله بيبيّنلك الفخ اللي وقعت فيه. 4 مرات صح ورا بعض والفخ بيتشال."},
  {go:"lab",sel:".lab-blitz",text:"تحدي الـ60 ثانية: اختار المادة وجاوب أكبر عدد صح في دقيقة. الإجابة بتتحسب وتنتقل للسؤال اللي بعده لوحدها، وأفضل رقم ليك بيتحفظ لكل مادة."},
  {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
@@ -1101,6 +1102,12 @@ function LB(){if(!S.lab)S.lab={srs:{},best60:{},exam:{}};if(!S.lab.srs)S.lab.srs
 const IV=[0,1,2,4,8,16];
 function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return dkey(d)}
 function rec(key,ok){const L=LB(),e=L.srs[key]||{b:0,d:dkey(),a:0,w:0};e.a++;if(ok){e.b=Math.min(5,e.b+1)}else{e.b=0;e.w++}e.d=addDays(IV[e.b]);L.srs[key]=e;save()}
+const TIV=[1,3,7,14];
+function trapRec(key,pick,ok){const L=LB();if(!L.traps)L.traps={};const e=L.traps[key];
+ if(ok){if(e){e.n++;if(e.n>=TIV.length)delete L.traps[key];else e.d=addDays(TIV[e.n]);save()}}
+ else{L.traps[key]={p:pick,n:0,d:addDays(TIV[0]),w:(e?e.w:0)+1};save()}}
+window.__trapRec=trapRec;
+function trapKeys(sj,onlyDue){const L=LB(),T=L.traps||{},t=dkey(),ls=new Set(lecs(sj));return Object.keys(T).filter(k=>ls.has(k.split("|")[0])&&(!onlyDue||T[k].d<=t)).sort((a,b)=>T[b].w-T[a].w)}
 function lecs(sj){return sj==="all"?SUBJ.reduce((a,s)=>a.concat(builtLecs(s)),[]):builtLecs(sj)}
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
 function sname(sj){return sj==="all"?"كل المواد":SUBJECTS[sj].short}
@@ -1119,7 +1126,7 @@ function dueKeys(sj){const L=LB(),t=dkey(),ls=new Set(lecs(sj));return Object.ke
 function weakKeys(sj){const L=LB(),ls=new Set(lecs(sj));return Object.keys(L.srs).filter(k=>ls.has(k.split("|")[0])&&(L.srs[k].w>0||L.srs[k].b<=1)).sort((a,b)=>(L.srs[b].w-L.srs[a].w)||(L.srs[a].b-L.srs[b].b))}
 /* ---------- runner ---------- */
 let R=null,TM=0,AT=0;
-const MODEN={srs:"مراجعة النهاردة",rescue:"إنقاذ ليلة الامتحان",blitz:"تحدي الـ60 ثانية",mist:"تمرين على أخطائك"};
+const MODEN={trap:"بنك الفخاخ",srs:"مراجعة النهاردة",rescue:"إنقاذ ليلة الامتحان",blitz:"تحدي الـ60 ثانية",mist:"تمرين على أخطائك"};
 function start(mode,sj,keys,secs){keys=keys.filter(k=>itemOf(k));R={mode:mode,sj:sj,keys:keys,k:0,score:0,n:0,lock:false,sel:null,show:false,secs:secs||0,end:secs?Date.now()+secs*1000:0,done:false,wrong:[]};cur="lab:run";render();window.scrollTo(0,0);
  if(secs){clearInterval(TM);TM=setInterval(tick,250)}}
 function tick(){if(!R||R.done||!R.end){clearInterval(TM);TM=0;return}
@@ -1142,16 +1149,17 @@ function runView(){
   return h}
  const it=itemOf(R.keys[R.k]);
  let h=`<div class="card">`+cardTop()+`<div class="small">${DATA[it.lid].name} · ${DATA[it.lid].lec}</div><div class="q">${it.q}</div>`;
+ {const tp=(LB().traps||{})[R.keys[R.k]];if(tp&&!R.lock)h+=`<div class="small" dir="rtl" style="margin:4px 0;color:#b45309">🪤 سؤال فخ: وقعت فيه قبل كده. ركّز!</div>`;if(tp&&R.lock&&it.o&&tp.p!==it.a&&R.sel!==tp.p)h+=`<div class="small" dir="rtl" style="color:#b45309">الفخ كان: «${it.o[tp.p]}»</div>`}
  if(it.t==="q"){
   it.o.forEach((op,i)=>{let c="opt";if(R.lock){if(i===it.a)c+=" ok";else if(i===R.sel)c+=" bad"}h+=`<button class="${c}" ${R.lock?"disabled":""} onclick="labAns(${i})">${op}</button>`});
-  if(R.lock){const right=R.sel===it.a;h+=`<div class="fb ${right?"ok":"bad"}">${right?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div>`;if(R.mode!=="blitz")h+=`<button class="btn" onclick="labNext()">التالي</button>`}
+  if(R.lock){const right=R.sel===it.a;h+=`<div class="fb ${right?"ok":"bad"}">${right?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div>${right?"":`<div class="small" dir="rtl" style="color:#b45309;margin-top:4px">🪤 اتسجل في بنك الفخاخ، هيرجعلك بعد يوم.</div>`}`;if(R.mode!=="blitz")h+=`<button class="btn" onclick="labNext()">التالي</button>`}
  }else{
   if(!R.show)h+=`<button class="btn" onclick="labShow()">اعرض الإجابة</button>`;
   else h+=`<div class="fb ok" style="direction:ltr;text-align:left">${it.ans}${it.w?`<span class="ar">${it.w}</span>`:""}</div><div class="tn2"><button class="btn" onclick="labGrade(1)">عرفتها ✅</button><button class="btn ghost" onclick="labGrade(0)">ماعرفتهاش ❌</button></div>`;
  }
  return h+`</div>`}
 function advance(){R.k++;R.lock=false;R.sel=null;R.show=false;if(R.k>=R.keys.length)finish();else render()}
-window.labAns=function(i){if(!R||R.lock||R.done)return;const it=itemOf(R.keys[R.k]),ok=i===it.a;R.lock=true;R.sel=i;R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,ok);logAct("q",ok,it.lid);render();
+window.labAns=function(i){if(!R||R.lock||R.done)return;const it=itemOf(R.keys[R.k]),ok=i===it.a;R.lock=true;R.sel=i;R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,ok);trapRec(it.k,i,ok);logAct("q",ok,it.lid);render();
  if(R.mode==="blitz"){clearTimeout(AT);AT=setTimeout(function(){if(R&&!R.done)advance()},ok?600:1400)}};
 window.labNext=function(){advance()};
 window.labShow=function(){R.show=true;render()};
@@ -1160,6 +1168,7 @@ window.labAgain=function(){if(R)labGo(R.mode,R.sj)};
 /* ---------- starters ---------- */
 function labGo(mode,sj){
  if(mode==="srs"){let k=dueKeys(sj);if(!k.length){const L=LB();k=shuf(allQKeys(sj).filter(x=>!L.srs[x])).slice(0,10)}start("srs",sj,k.slice(0,20));return}
+ if(mode==="trap"){let k=trapKeys(sj,true);if(!k.length)k=trapKeys(sj,false);start("trap",sj,k.slice(0,15));return}
  if(mode==="rescue"){let k=weakKeys(sj);const L=LB();const rest=shuf(allQKeys(sj).filter(x=>k.indexOf(x)<0&&!(L.srs[x]&&L.srs[x].b>=3)));k=k.concat(rest).slice(0,60);start("rescue",sj,k,600);return}
  if(mode==="blitz"){start("blitz",sj,shuf(allQKeys(sj)),60);return}
 }
@@ -1173,6 +1182,7 @@ function hub(){
  const due=dueKeys("all").length,tot=Object.keys(LB().srs).length;
  let h=`<div class="card lab-srs"><h3 style="margin-top:0">🔁 مراجعة النهاردة <span class="small">Spaced repetition</span></h3><p class="small" dir="rtl">الأسئلة اللي غلطت فيها بترجع بسرعة، واللي بتجاوبها صح بتتباعد (يوم، 2، 4، 8، 16). مستحق النهاردة: <b>${due}</b> من ${tot} سؤال متسجل.</p><button class="btn" onclick="labGo('srs','all')">${due?"ابدأ المراجعة":"ابدأ 10 أسئلة جديدة"}</button></div>`;
  h+=`<div class="card lab-rescue"><h3 style="margin-top:0">🚨 إنقاذ ليلة الامتحان · 10 دقايق</h3><p class="small" dir="rtl">10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). اختار المادة:</p>${sbtn("labRescue",true)}</div>`;
+ {const tn=trapKeys("all",false).length,td=trapKeys("all",true).length;h+=`<div class="card lab-trap"><h3 style="margin-top:0">🪤 بنك الفخاخ</h3><p class="small" dir="rtl">أي سؤال اتخدعت فيه بتختار إجابة غلط بيتسجل هنا ويرجعلك بعد يوم، 3، 7، 14. 4 مرات صح ورا بعض والفخ بيتشال. في البنك: <b>${tn}</b> فخ · مستحق: <b>${td}</b>.</p><button class="btn" onclick="labGo('trap','all')">${tn?"افتح الفخاخ":"لسه مفيش فخاخ"}</button></div>`}
  h+=`<div class="card lab-blitz"><h3 style="margin-top:0">⚡ تحدي الـ60 ثانية</h3><p class="small" dir="rtl">أكبر عدد إجابات صح في دقيقة. اختار المادة:</p>${sbtn("labBlitz",true)}<div class="small" style="margin-top:6px">أفضل أرقامك: ${Object.keys(LB().best60).map(s=>sname(s)+" "+LB().best60[s]).join(" · ")||"لسه ما لعبتش"}</div></div>`;
  h+=`<div class="card lab-emerg"><h3 style="margin-top:0">🆘 وضع الطوارئ · أهم 20 نقطة</h3><p class="small" dir="rtl">أهم 20 نقطة في المادة (من الـNotes، مترتبة بالأهمية) في صفحة واحدة تقراها قبل الامتحان بدقايق.</p>${sbtn("labEmerg",false)}</div>`;
  h+=`<button class="card labrow lab-map" onclick="goLab('lab:map')"><b>🗺️ خريطة الأخطاء</b><span class="small">أضعف 3 محاضرات في كل مادة</span></button>`;
@@ -1368,7 +1378,7 @@ function docView(){
  it.o.forEach((op,i)=>{let c="opt";if(DR.lock){if(i===it.a)c+=" ok";else if(i===DR.sel)c+=" bad"}h+=`<button class="${c}" ${DR.lock?"disabled":""} onclick="labDocAns(${i})">${op}</button>`});
  if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
-window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
+window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);if(window.__trapRec)window.__trapRec(it.k,i,ok);logAct("q",ok,it.lid);
  const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1;DR.wrun=0}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0;DR.wrun=(DR.wrun||0)+1}DR.say=LG.doc(ok?"right":"wrong");DR.face=null;DR.melt=false;DR.glee=false;
  if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,7);DR.say=LG.melt(m,DR.streak);DR.face=MELTF[m];DR.melt=true}
  else if(!ok){const w=Math.min(DR.wrun,5);DR.face=ANGRY[w-1];DR.glee=true;DR.say=(was>=3?LG.calm()+" ":"")+LG.glee()+" "+LG.doc("wrong");if(w>=2)DR.say=ANGRY_L[Math.min(w-2,3)]+" "+LG.glee()}
