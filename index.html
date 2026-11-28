@@ -187,10 +187,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .sec .jitem{background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:10px 12px;margin-top:12px}
 .lvbig{font-size:18px;margin:6px 0}.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.badge{border:1px solid #e5e7eb;border-radius:12px;padding:8px;text-align:center;opacity:.55;background:#f9fafb}.badge.on{opacity:1;background:#faf5ff;border-color:#c4b5fd}.badge b{display:block;font-size:13px}.badge span{font-size:11px;color:#6b7280}
 .docrow{display:flex;gap:10px;align-items:center;margin-bottom:8px}.docface{font-size:44px}.docbub{background:#fef3c7;border-radius:14px;padding:10px 12px;font-weight:700;flex:1}
-.stbtn{display:block;width:100%;text-align:left;border:0;background:#f5f3ff;border-radius:10px;padding:10px;margin-top:8px;font-family:inherit;cursor:pointer}.stbtn span{display:block}
-.dots{display:flex;gap:6px;margin-bottom:10px}.dots span{flex:1;height:6px;border-radius:3px;background:#e5e7eb}.dots span.on{background:var(--purple)}.dots span.dn{background:#a78bfa}
 .stepbox{background:#faf5ff;border-radius:14px;padding:14px;margin-bottom:10px}.stepno{font-weight:800;color:var(--purple);margin-bottom:6px}.steptxt{font-size:16px;line-height:1.7}
-.stopt{display:block;width:100%;text-align:left;border:2px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px;margin-top:8px;font-family:inherit;font-size:14px;cursor:pointer}.stopt.pk{background:#ede9fe;border-color:#a78bfa}.stopt.bad{border-color:#ef4444;background:#fee2e2}
 .qgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.qn{width:34px;height:34px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-family:inherit;cursor:pointer}.qn.dn{background:#ede9fe;border-color:#a78bfa}.qn.on{outline:2px solid var(--purple)}
 .opt.pk2{background:#ede9fe;border-color:#7c3aed}mark{background:#fde68a;border-radius:3px;padding:0 2px}
 .tabs button{font-size:10.5px!important;padding:9px 0!important;white-space:nowrap}.tabs{gap:4px!important}
@@ -972,7 +969,6 @@ const TOUR=[
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
  {go:"lab",sel:".lab-lvl",text:"مستواك وأوسمتك: نقط من إجاباتك الصح ونقط الألعاب، ومستوى السرعة من أفضل تحدي 60 ثانية. الأوسمة الرمادي لسه مقفولة وتحت كل واحد شرطه."},
  {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك. ولو جاوبت 3 صح ورا بعض بيتجنن وكل صح زيادة بيزود هيستيريا، ولو غلطت بعدها بيرجع هادي ويضحك عليك."},
- {go:"lab",sel:".lab-steps",text:"وضع المعمل: إجراءات ومراحل مرقمة من السلايدات، تتعلمها خطوة بخطوة وبعدها تختبر نفسك بترتيبها. القايمة بتطلع من الأقسام اللي فيها خطوات مرقمة فعلاً."},
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
  {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من المحاضرة، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
  {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
@@ -1317,8 +1313,7 @@ const BADGES=[
  ["⚡ 10 في دقيقة","10 صح في تحدي الـ60 ثانية",t=>t.best>=10],["🚀 20 في دقيقة","20 صح في تحدي الـ60 ثانية",t=>t.best>=20],
  ["كل المواد","جاوب في المواد الخمسة",t=>t.subs>=5],
  ["📝 خلصت امتحان","امتحان تجريبي كامل",t=>Z2().ach.mock>=1],["🎯 امتحان 80%+","درجة 80% أو أكتر في امتحان تجريبي",t=>Z2().ach.mock80>=1],
- ["🕵️ مناظرة نضيفة","10/10 في مناظرة الغلطة",t=>Z2().ach.errPerfect>=1],["👨‍⚕️ عدّيت الدكتور","عدّيت امتحان الدكتور الغاضب",t=>Z2().ach.docPass>=1],
- ["🧪 وضع المعمل","خلصت ترتيب خطوات إجراء",t=>Z2().ach.steps>=1]];
+ ["🕵️ مناظرة نضيفة","10/10 في مناظرة الغلطة",t=>Z2().ach.errPerfect>=1],["👨‍⚕️ عدّيت الدكتور","عدّيت امتحان الدكتور الغاضب",t=>Z2().ach.docPass>=1]];
 function lvlCard(){
  const t=totals();let li=0;LV.forEach((x,i)=>{if(t.xp>=x[0])li=i});
  const cur0=LV[li],nxt=LV[li+1],pc=nxt?Math.round((t.xp-cur0[0])/(nxt[0]-cur0[0])*100):100;
@@ -1379,39 +1374,6 @@ window.labLecErrNew=function(){ER=null;render();window.scrollTo(0,0)};
 var _stab=setTab;setTab=function(t){DR=(t==="quiz"&&DR&&DR.lid&&!DR.done)?DR:null;ER=(t==="err"&&ER&&ER.lid&&!ER.done)?ER:null;_stab(t)};
 var _glec=goLec;goLec=function(l,t){DR=null;ER=null;_glec(l,t)};
 /* ===== step mode (#13) ===== */
-let ST=null;
-function parseSteps(html,title){
- const hasOl=/<ol/.test(html);
- let items=[...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(x=>x[1]);
- if(items.length>=3&&(hasOl||/\bsteps?\b|step by step|process|procedure|stages?|sequence|acquisition|workflow|path/i.test(title)))return items;
- const parts=html.split(/\(\d+\)\s*/);
- if(parts.length>=4&&/\(1\)/.test(html)){const r=parts.slice(1).map(s=>s.replace(/[;؛،,.\s]+$|<\/p>\s*$/g,"").replace(/\s*(and|و)\s*$/,""));return r}
- return null}
-let _stepList=null;
-function stepList(){if(_stepList)return _stepList;const r=[];
- SUBJ.forEach(sj=>lecsOf(sj).forEach(l=>DATA[l].sections.forEach((sec,si)=>sec.blocks.forEach((b,bi)=>{const st=parseSteps(b.en,sec.title_en);if(st&&st.length>=3&&st.length<=12){let ar=parseSteps(b.ar||"",sec.title_en+" steps");if(!ar||ar.length!==st.length)ar=null;r.push({sj:sj,lid:l,si:si,bi:bi,title:sec.title_en,steps:st,ar:ar})}}))));
- return _stepList=r}
-window.labStepsList=function(){goLabTo("lab2:steps")};
-function stepsListView(){const L=stepList();let h=`<div class="card"><h3 style="margin-top:0">🧪 وضع المعمل · خطوة بخطوة</h3><p class="small" dir="rtl">إجراءات ومراحل مرقمة من السلايدات (${L.length} إجراء). افتح واحد تتعلمه خطوة بخطوة، وبعدها اختبر ترتيبه.</p></div>`;
- SUBJ.forEach(sj=>{const rows=L.map((x,i)=>({x:x,i:i})).filter(o=>o.x.sj===sj);if(!rows.length)return;
-  h+=`<details class="card"><summary><b>${sname(sj)}</b> <span class="small">· ${rows.length}</span></summary>`+rows.map(o=>`<button class="stbtn" onclick="labStep(${o.i})" dir="ltr"><b>${o.x.title}</b><span class="small">${DATA[o.x.lid].lec} · ${o.x.steps.length} steps</span></button>`).join("")+`</details>`});
- return h}
-window.labStep=function(i){const x=stepList()[i];ST={i:i,x:x,k:0,mode:"learn",order:[],picked:[],bad:0};goLabTo("lab2:step")};
-function stepView(){
- if(!ST)return `<div class="card center">اختار إجراء الأول.</div>`;
- const x=ST.x,n=x.steps.length;
- if(ST.mode==="learn"){
-  let h=`<div class="card"><div class="small" dir="ltr">${DATA[x.lid].lec}</div><h3 style="margin:4px 0 10px" dir="ltr">${x.title}</h3><div class="dots">`+x.steps.map((_,j)=>`<span class="${j===ST.k?"on":j<ST.k?"dn":""}"></span>`).join("")+`</div><div class="stepbox" dir="ltr"><div class="stepno">Step ${ST.k+1} / ${n}</div><div class="steptxt">${x.steps[ST.k]}</div>${x.ar?`<div class="ar" dir="rtl" style="text-align:right;margin-top:8px">${x.ar[ST.k]}</div>`:""}</div><div class="tn2"><button class="btn ghost" ${ST.k?"":"disabled"} onclick="labStepGo(-1)">السابق</button>`;
-  if(ST.k<n-1)h+=`<button class="btn" onclick="labStepGo(1)">التالي</button>`;else h+=`<button class="btn" onclick="labStepQuiz()">اختبرني في الترتيب</button>`;
-  return h+`</div></div>`}
- if(ST.mode==="quiz"){
-  let h=`<div class="card"><h3 style="margin-top:0" dir="ltr">${x.title}</h3><p class="small" dir="rtl">دوس على الخطوات بالترتيب الصح. اللي اخترته بيظهر مرقّم. غلطات: <b>${ST.bad}</b></p>`;
-  ST.order.forEach(j=>{const pk=ST.picked.indexOf(j);h+=`<button class="stopt ${pk>=0?"pk":""} ${ST.flash===j?"bad":""}" ${pk>=0?"disabled":""} onclick="labStepPick(${j})" dir="ltr">${pk>=0?"<b>"+(pk+1)+".</b> ":""}${strip(x.steps[j]).slice(0,110)}</button>`});
-  return h+`</div>`}
- return `<div class="card center"><div class="score-big">${ST.bad===0?"🎯":"✅"}</div><p><b>${ST.bad===0?"ترتيب صح من أول مرة!":"خلصت الترتيب بـ "+ST.bad+" غلطة"}</b></p><button class="btn" onclick="labStep(${ST.i})">من الأول</button><button class="btn ghost" onclick="goLabTo('lab2:steps')">إجراء تاني</button></div>`}
-window.labStepGo=function(d){ST.k=Math.max(0,Math.min(ST.x.steps.length-1,ST.k+d));render()};
-window.labStepQuiz=function(){const n=ST.x.steps.length;ST.mode="quiz";ST.order=shuf([...Array(n).keys()]);if(ST.order.every((v,i)=>v===i))ST.order.reverse();ST.picked=[];ST.bad=0;ST.flash=-1;render()};
-window.labStepPick=function(j){if(j===ST.picked.length){ST.picked.push(j);ST.flash=-1;if(ST.picked.length===ST.x.steps.length){ST.mode="done";ach("steps");addXP(3)}}else{ST.bad++;ST.flash=j}render()};
 /* ===== mock exam per subject (#23) ===== */
 let MK=null;
 window.labMockSetup=function(sj){MK={sj:sj,phase:"setup",n:Math.min(30,qpool(sj).length),min:45}; goLabTo("lab2:mock")};
@@ -1474,7 +1436,6 @@ window.__s2=function(){return{CH:CH,MK:MK,DR:DR,ER:ER,ST:ST}};
 /* ===== hub additions + router ===== */
 function hub2(){
  let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هو اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
- h+=`<button class="card labrow lab-steps" onclick="labStepsList()"><b>🧪 وضع المعمل · خطوة بخطوة</b><span class="small">إجراءات مرقمة وبعدها اختبار ترتيب</span></button>`;
  h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
  h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
  h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
@@ -1482,8 +1443,6 @@ function hub2(){
 function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
 function s2render(){const c=cur;
  if(c==="lab2:doc"){s2hdr("الدكتور الغاضب");app.innerHTML=docView()}
- else if(c==="lab2:steps"){s2hdr("وضع المعمل");app.innerHTML=stepsListView()}
- else if(c==="lab2:step"){s2hdr("وضع المعمل");app.innerHTML=stepView()}
  else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
  else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
  else{cur="lab";render()}}
