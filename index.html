@@ -193,6 +193,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .jitem{border-top:1px solid #e5e7eb;padding:10px 0}.jt{font-size:15px;line-height:1.8;font-weight:700}
 .erow{display:flex;align-items:center;gap:10px;direction:rtl;margin:8px 0}.erow input{flex:1;padding:8px;border:1px solid #c4b5fd;border-radius:10px;font-size:14px}
 .prow2{border-top:1px solid #e5e7eb;padding:10px 0;direction:rtl;text-align:right}.prow3{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.prow3 .btn{width:auto;padding:6px 14px}
+.sec .jitem{background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:10px 12px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -352,11 +353,11 @@ window.hydrate=hydrate;
 new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
 function learn(sid){
  const d=DATA[sid], s=st(sid);
- let h=jokesBlock(sid);let secIdx=0;
+ let h="";let secIdx=0;
  for(const sec of d.sections){
   const arOn=!!S.lang[sec.id];
   h+=`<div class="card sec ${arOn?'show-ar':''}" data-sec="${sec.id}">
-   <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button><button class="langbtn jkbtn ${jkOn(sid)?'on':''}" role="switch" aria-checked="${jkOn(sid)?'true':'false'}" aria-label="نكت" onclick="toggleJk('${sid}')"><span class="knob">😂</span></button></div>
+   <div class="sechead"><h3>${sec.title_en}</h3><button class="langbtn ${arOn?'on':''}" role="switch" aria-checked="${arOn?'true':'false'}" aria-label="Arabic translation" onclick="toggleLang(this,'${sec.id}')"><span class="knob">${arOn?'ع':'EN'}</span></button></div>
    <div class="sec-ar-title">${sec.title_ar||""}</div>`;
   sec.blocks.forEach((b,i)=>{
    h+=`<div class="blk" data-bid="${sec.id}-${i}">${b.en}<div class="arb">${b.ar}</div></div>`;
@@ -366,6 +367,7 @@ function learn(sid){
   if(sec.terms&&sec.terms.length){
    h+=`<div class="chips">`+sec.terms.map(t=>`<button class="chip" onclick="toggleTerm(this)">${t[0]}</button><div class="termdef" style="display:none">${t[1]}<span class="ar">${t[2]||""}</span></div>`).join("")+`</div>`;
   }
+  h+=jokesUnder(sid,secIdx-1);
   h+=`</div>`;
  }
  return h;
@@ -1005,7 +1007,7 @@ const TOUR=[
  {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
- {go:["ct1","learn"],sel:".jkbtn",text:"سويتش النكت 😂: جنب سويتش الترجمة في كل قسم. افتحه تظهرلك نكت وتفاكير المحاضرة دي مربوطة بمعلوماتها، واقفله تختفي. المحاضرات اللي لسه ما اتكتبلهاش نكت بتقولك كده."},
+ {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم ده بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
 ];
 let tourI=0;
@@ -1223,16 +1225,23 @@ function mapView(){
   rows.forEach(l=>{const e=st2[l],acc=pct(e.a-e.w,e.a);h+=`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[l].lec}</b><div class="small">${e.w} غلط من ${e.a} · دقة ${acc}%</div></div><div class="bar"><div style="width:${acc}%;background:#ef4444"></div></div><button class="btn ghost" onclick="labMist('${l}')">تمرّن على أخطائها</button></div>`});
   h+=`</div>`}
  return h}
-function jkOn(lid){return !!(LB().jk&&LB().jk[lid])}
-window.jkOn=jkOn;
-window.toggleJk=function(lid){const L=LB();L.jk=L.jk||{};L.jk[lid]=!L.jk[lid];save();const y=window.scrollY;render();window.scrollTo(0,y)};
-function jokesBlock(lid){
- if(!jkOn(lid))return "";
- const L=(window.JOKES||[]).filter(j=>j.l===lid);
- let h=`<div class="card jk"><h3 style="margin-top:0">😂 نكت وتفاكير المحاضرة</h3><p class="small" dir="rtl">كل نكتة مربوطة بمعلومة من المحاضرة دي. المعلومة الأصلية تحت كل واحدة.</p></div>`;
- if(!L.length)return h+`<div class="card center small" dir="rtl">مفيش نكت للمحاضرة دي لسه. هتتضاف قريب.</div>`;
- return h+L.map(j=>`<div class="card jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`).join("")}
-window.jokesBlock=jokesBlock;
+const _jsec={};
+function jokeSecs(lid){
+ if(_jsec[lid])return _jsec[lid];
+ const d=DATA[lid],res={};
+ const strip=s=>s.replace(/<[^>]+>/g," ").toLowerCase();
+ const txt=d.sections.map(s=>strip(s.title_en+" "+s.blocks.map(b=>b.en).join(" ")));
+ (window.JOKES||[]).filter(j=>j.l===lid).forEach(j=>{
+  const w=j.f.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>3);
+  let best=0,bs=-1;
+  txt.forEach((t,k)=>{const sc=w.filter(x=>t.includes(x)).length;if(sc>bs){bs=sc;best=k}});
+  (res[best]=res[best]||[]).push(j)});
+ return _jsec[lid]=res}
+function jokesUnder(lid,k){
+ const L=jokeSecs(lid)[k];
+ if(!L)return "";
+ return L.map(j=>`<div class="jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`).join("")}
+window.jokesUnder=jokesUnder;
 function daysTo(s){if(!s)return null;const a=new Date(dkey()+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
 window.labExam=function(s,v){LB().exam[s]=v||"";save();render()};
 function examView(){
