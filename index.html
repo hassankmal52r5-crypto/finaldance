@@ -167,7 +167,15 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .note .ntag{display:inline-block;font-size:10.5px;color:#92400e;background:#fef3c7;border-radius:8px;padding:1px 7px;margin-top:6px}
 .nterm{padding:7px 2px;border-bottom:1px solid #e5e7eb;font-size:13.5px}.nterm b{color:#3730a3}.nterm .ar{display:block;direction:rtl;text-align:right;color:#57534e;font-size:12.5px}
 .sess.late{border-color:#fca5a5;background:#fef2f2}.sess .ltag{display:inline-block;background:#dc2626;color:#fff;border-radius:8px;font-size:10.5px;font-weight:800;padding:1px 7px;margin-right:6px}.sess .lnote{display:block;color:#b91c1c;font-size:11px}
-.wrp{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;cursor:pointer}
+
+.dockbg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(300px,92vw);height:92px;border-radius:46px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(76,29,149,.25);z-index:40}
+button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-index:41;width:78px;height:78px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28);font-family:inherit}
+.dock.labcard{left:calc(50% - 86px);background:linear-gradient(135deg,#0ea5e9,#7c3aed)}
+.dock.wrp{left:calc(50% + 8px);background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.dock .di{font-size:28px;line-height:1}.dock .dl{font-size:10.5px;font-weight:800;line-height:1}
+.dock:active{transform:scale(.94)}
+#app:has(.dockbg){padding-bottom:120px}
+.wrp0{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;cursor:pointer}
 .wrp .wgo{background:rgba(255,255,255,.25);border-radius:99px;padding:7px 16px;font-weight:800}
 #wrapov{position:fixed;inset:0;z-index:9999;background:rgba(15,10,40,.92);display:flex;align-items:center;justify-content:center;padding:20px}
 .wcard{width:100%;max-width:380px;min-height:62vh;border-radius:24px;background:linear-gradient(160deg,#4c1d95,#be185d);color:#fff;padding:26px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;direction:rtl;cursor:pointer}
@@ -942,7 +950,7 @@ window.planDel=planDel;
 const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Jino Lab! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
- {go:"home",sel:".wrp",text:"Wrapped الأسبوع: دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
+ {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
@@ -960,7 +968,7 @@ const TOUR=[
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
  {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر عدد محاضرات اليوم ده وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمت عليها «تم» الأسبوع ده، وتقدر تعدّلها بإيدك."},
-  {go:"home",sel:".labcard",text:"Jino Lab: بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
+  {go:"home",sel:".labcard",text:"زرار Jino Lab (الدايرة الزرقا تحت في النص): بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
  {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
  {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
  {go:"lab",sel:".lab-blitz",text:"تحدي الـ60 ثانية: اختار المادة وجاوب أكبر عدد صح في دقيقة. الإجابة بتتحسب وتنتقل للسؤال اللي بعده لوحدها، وأفضل رقم ليك بيتحفظ لكل مادة."},
@@ -1046,7 +1054,7 @@ function weekStats(){
 }
 function wrappedCard(){
  const w=weekStats();
- return `<button class="card wrp" onclick="wrapOpen()"><div><b>Wrapped الأسبوع ✨</b><div class="small" style="color:#fff;opacity:.85">${w.days} يوم · ${w.q} سؤال · ${w.r} سؤال تسميع</div></div><span class="wgo">شوف</span></button>`;
+ return `<button class="dock wrp" onclick="wrapOpen()" aria-label="Wrapped"><span class="di">✨</span><span class="dl">الأسبوع</span></button>`;
 }
 let wrapI=0;
 function wrapSlides(){
@@ -1232,7 +1240,7 @@ function labRender(){
  else{cur="lab";labRender()}
 }
 const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
-const _h=home;home=function(){_h();app.innerHTML=`<button class="card labcard" onclick="goLab()"><div><b>Jino Lab 🧪</b><div class="small" style="color:#fff;opacity:.9">مراجعة ذكية · إنقاذ ليلة الامتحان · تحدي 60 ثانية · عدّاد الامتحان</div></div><span class="wgo">افتح</span></button>`+app.innerHTML};
+const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"></div><button class="dock labcard" onclick="goLab()" aria-label="Jino Lab"><span class="di">🧪</span><span class="dl">Jino Lab</span></button>`+app.innerHTML};
 })();
 /* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
 const LG=(function(){
