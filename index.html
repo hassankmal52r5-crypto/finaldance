@@ -182,6 +182,17 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .wcard{width:100%;max-width:380px;min-height:62vh;border-radius:24px;background:linear-gradient(160deg,#4c1d95,#be185d);color:#fff;padding:26px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;direction:rtl;cursor:pointer}
 .wdots{display:flex;gap:5px;width:100%;margin-bottom:auto}.wdots i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.3)}.wdots i.on{background:#fff}
 .wh{font-size:18px;opacity:.9;margin-top:20px}.wbig{font-size:76px;font-weight:900;margin:14px 0}.wt{font-size:16px;line-height:1.7}.wtap{margin-top:auto;font-size:12px;opacity:.7;padding-top:20px}
+.labcard{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;background:linear-gradient(135deg,#0ea5e9,#7c3aed);color:#fff;cursor:pointer}
+.labcard .wgo{background:rgba(255,255,255,.25);border-radius:99px;padding:7px 16px;font-weight:800}
+.lgrid{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}.lbtn{flex:1 1 30%;min-width:84px;border:0;border-radius:12px;padding:11px 6px;font-weight:800;font-size:13.5px;background:#ede9fe;color:#4c1d95;cursor:pointer}
+.labrow{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;cursor:pointer;background:#fff}
+.ltop{display:flex;justify-content:space-between;align-items:center;direction:rtl;margin-bottom:4px}.ltime{font-size:22px;font-weight:900;color:#4c1d95;font-variant-numeric:tabular-nums}.ltime.hot{color:#dc2626}
+.tn2{display:flex;gap:8px;margin-top:8px}.tn2 .btn{flex:1}
+.emn{cursor:pointer}.emn .emb{display:none}.emn.open .emb{display:block}
+.mrow{border-top:1px solid #e5e7eb;padding:10px 0}.mrow .bar{margin:6px 0}
+.jitem{border-top:1px solid #e5e7eb;padding:10px 0}.jt{font-size:15px;line-height:1.8;font-weight:700}
+.erow{display:flex;align-items:center;gap:10px;direction:rtl;margin:8px 0}.erow input{flex:1;padding:8px;border:1px solid #c4b5fd;border-radius:10px;font-size:14px}
+.prow2{border-top:1px solid #e5e7eb;padding:10px 0;direction:rtl;text-align:right}.prow3{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.prow3 .btn{width:auto;padding:6px 14px}
 </style>
 </head>
 <body>
@@ -987,6 +998,14 @@ const TOUR=[
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
  {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر عدد محاضرات اليوم ده وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمت عليها «تم» الأسبوع ده، وتقدر تعدّلها بإيدك."},
+  {go:"home",sel:".labcard",text:"Jino Lab: بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، بنك النكت، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
+ {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو الكروت أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
+ {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
+ {go:"lab",sel:".lab-blitz",text:"تحدي الـ60 ثانية: اختار المادة وجاوب أكبر عدد صح في دقيقة. الإجابة بتتحسب وتنتقل للسؤال اللي بعده لوحدها، وأفضل رقم ليك بيتحفظ لكل مادة."},
+ {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
+ {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
+ {go:"lab:jokes",sel:".jk",text:"بنك النكت والتفاكير: نكتة أو تفكيرة مصرية مربوطة بمعلومة من محاضرة حقيقية، تحت كل واحدة المعلومة الأصلية ورابط يفتح الـNotes بتاعة المحاضرة. وزرار «نكتة عشوائية» يطلعلك واحدة."},
+ {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
 ];
 let tourI=0;
@@ -994,7 +1013,7 @@ function tourStart(){tourI=0;showTourStep()}
 window.tourStart=tourStart;
 function showTourStep(){
  const s=TOUR[tourI];
- if(s.go){if(s.go==="home"){if(cur)goHome()}else if(s.go==="plan"){if(cur!=="plan")goPlan()}else if(typeof s.go==="string"){if(cur!==s.go)goSubj(s.go.slice(5))}else if(cur!==s.go[0]||tab!==s.go[1])goLec(s.go[0],s.go[1]);}
+ if(s.go){if(s.go==="home"){if(cur)goHome()}else if(s.go==="plan"){if(cur!=="plan")goPlan()}else if(typeof s.go==="string"&&s.go.indexOf("lab")===0){if(cur!==s.go)goLabTo(s.go)}else if(typeof s.go==="string"){if(cur!==s.go)goSubj(s.go.slice(5))}else if(cur!==s.go[0]||tab!==s.go[1])goLec(s.go[0],s.go[1]);}
  setTimeout(()=>{
   $("#tourbg").style.display="block";
   const card=$("#tourcard");
@@ -1099,6 +1118,148 @@ window.wrapNext=wrapNext;
  var l=S.last&&DATA[S.last]?S.last:builtLecs("ct")[0];
  S.tourDone=S.tourDone||0;cur=l;tab=m[1];render();
  try{history.replaceState(null,"",location.pathname)}catch(e){}})();
+
+window.JOKES=[{"l": "ct1", "t": "توموجرافي: tomo معناها مقطع. يعني لما الجهاز يقطّعك شرايح، ده تصوير مش خناقة 😅", "f": "tomo = cross-section, layer, cut; graph = something written or drawn"}, {"l": "ct2", "t": "الجيل التالت: الأنبوبة والديتكتور بيلفوا سوا زي الثنائي اللي مابيسيبوش بعض. أما الرابع: الكواشف قاعدة مرتاحة والأنبوبة هي اللي بتتعب وتلف 😂", "f": "3rd rotate/rotate, 4th rotate/stationary"}, {"l": "ct5", "t": "السرير بيشيل 450 رطل (204 كجم). فكّر قبل ما تاخد الطبق التاني من الكشري قبل التصوير 🍚", "f": "Couch weight limit = 450 LBS (204 kg)"}, {"l": "ct8", "t": "الضوضاء (Noise) هي عدو الصورة رقم 1، زي الجار اللي مشغّل الأغاني الساعة 2 الفجر 🎧", "f": "Noise: the number one limiting factor of CT image quality"}, {"l": "ct9", "t": "المعدن في السي تي بيعمل خطوط (streaks). شيل السلسلة والحلق قبل ما الجهاز يرسملك شعر دايرة 😆", "f": "Metal artifact: remove metal before scanning"}, {"l": "ct9", "t": "المريض اتحرك؟ أحسن علاج مش الزعيق، ده تقليل وقت المسح. اللي بيجري ما بيتصورش كويس 🏃", "f": "Motion artifact: the most efficient reduction is shorter scanning time"}, {"l": "ct12", "t": "الـPitch = حركة السرير في لفة واحدة ÷ سُمك الشريحة. السرير ماشي والأنبوبة بتلف: زي ما العربية بتتحرك وانت بتلف الدريكسيون 🚗", "f": "Pitch = table distance per tube revolution / slice thickness"}, {"l": "bio3", "t": "46 كروموسوم = 23 زوج. حتى الكروموسومات متجوزة 💍", "f": "Human chromosome number: 46 chromosomes (23 pairs)"}, {"l": "bio4", "t": "حوالي 2 متر DNA جوه خلية 0.005 مم! زي شنطة السفر لما ماما تحشّي فيها كل حاجة 🧳 (علشان كده بيتلف كروموسومات)", "f": "About 2 m of DNA inside a 0.005 mm cell"}, {"l": "bio6", "t": "رونتجن لقى أشعة جديدة سنة 1895 وأول أشعة اتصورت في يناير 1896. مفيش سيلفي قبل كده 🤳", "f": "1895 - Roentgen discovers 'a new kind of ray'; first radiograph January 1896"}, {"l": "bio8", "t": "الإشعاع بيضرب 85% غير مباشر (عن طريق الماية) و15% مباشر بس. يعني الماية هي الجاني الحقيقي 💧🕵️", "f": "Direct ~15%, indirect ~85%; water is the most important radical source"}, {"l": "bio8", "t": "الأكسجين بيثبّت الضرر، والسلفهيدريل بيساعد على الإصلاح. أكسجين = المخرّب، سلفهيدريل = السبّاك 🔧", "f": "O2 fixates injury; sulfhydryl compounds promote repair"}, {"l": "bio9", "t": "LET و RBE و OER: ثلاث مفاهيم، والتانية RBE اقرأها 'ربّي' وادعي بيها قبل الامتحان 🤲", "f": "Three key concepts: LET, RBE, OER"}, {"l": "bio10", "t": "متلازمات الإشعاع الكلي P-C-G-H: بيتزا (Prodromal)، تشيكن (Cerebrovascular)، جريل (GI)، حواوشي (Hematopoietic) 🍕🍗🥩. وللمعلومة: الـCerebrovascular أكتر من 100 Gy والموت في ساعات.", "f": "TBI syndromes: Prodromal, cerebrovascular, gastrointestinal, hematopoietic"}, {"l": "bio11", "t": "زيجوت ثم إمبريو ثم فيتس. وأول خبر حلو: القلب بيبدأ ينبض في الشهر الأول 💓", "f": "Three stages: Zygote, embryo, fetus; heart starts beating in month 1"}, {"l": "bio12", "t": "خطر الإشعاع على الحمل زي حماسك في الترم: عالي في الأول (Organogenesis)، بيهدّى في التاني، وأقل حاجة في التالت 😴", "f": "Riskiest stage: organogenesis and early fetal period; less in 2nd trimester; least in 3rd"}, {"l": "np3", "t": "الرونتجن (R) بيتقاس في الهوا بس وللأشعة السينية وجاما بس. ما تسألوش عليه في الميّة 🌬️", "f": "Roentgen limits: only gamma and X-rays, only in air"}, {"l": "np4", "t": "النشاط الإشعاعي بيقل زي رصيدك آخر الشهر: N = N0 e^(-λt) 💸", "f": "Decay law: N(t) = N0 e^(-λt)"}, {"l": "np5", "t": "اللي بيطلّع النظائر ثلاثة: المولّد (Generator)، السيكلوترون (Cyclotron)، الريأكتور (Reactor). تلاتة وأخوهم الكبير 😎", "f": "Three ways to produce isotopes: generator, cyclotron, reactor"}, {"l": "np8", "t": "Tc-99m مع tin colloid بيروح الكبد. القصدير راح الكبدة 🥫", "f": "Tc-99m tin colloid goes to the liver"}, {"l": "np9", "t": "SPECT = فوتون واحد (Single Photon) و PET = بوزيترون. لو نسيت: الأول 'سنجل' زي حالتك قبل الامتحان 😂", "f": "SPECT: Single Photon Emission CT; PET: Positron Emission Tomography"}, {"l": "np10", "t": "الـPET بيشوف أزواج أشعة جاما الناتجة من فناء البوزيترون. البوزيترون والإلكترون بيتقابلوا ويطلعوا اتنين جاما 💥", "f": "PET detects pairs of gamma rays from positron annihilation"}, {"l": "np12", "t": "ثلاث مبادئ ICRP: Justification و Optimization و Limitation. أول حرف من كل واحد J-O-L: قولها 'جول' وانت داخل الامتحان ⚽", "f": "Three ICRP principles: justification, optimization, limitation"}, {"l": "photo2", "t": "فيلم الأشعة سندوتش: قاعدة بوليستر + طبقة هاليد الفضة في الجيلاتين 🥪", "f": "Film components: base (polyester) and emulsion (silver halide in gelatin)"}, {"l": "photo3", "t": "الفيلم بيتفاعل مع أقل من 1% من الأشعة والشاشة مع 30%. يعني الشاشة بتشتغل والفيلم قاعد يتفرج 🍿", "f": "X-rays interacting with film <1%; with screen ~30%"}, {"l": "photo7", "t": "في التثبيت: اليدوي Sodium thiosulphate والأوتوماتيك Ammonium thiosulphate. الأوتوماتيك والأمونيوم: A و A زي 'آه آه' من الفيلم 😆", "f": "Fixer clearing agent: sodium thiosulphate (manual), ammonium thiosulphate (automatic)"}, {"l": "photo8", "t": "المعالجة السريعة 90 إلى 115 ثانية: أسرع من انتظارك للمكروباص 🚌", "f": "Rapid cycle: 90-115 seconds"}, {"l": "photo10", "t": "بيانات الفيلم: الاسم والتاريخ ورقم الأشعة وتاريخ الميلاد وعلامة Rt/Lt. حتى الفيلم له بطاقة 🪪", "f": "Film ID: name, date/time, X-ray no., DOB, Rt/Lt marker"}, {"l": "photo11", "t": "خطوط Pi: بتتكرر بمسافة محيط الرولر. π يعني محيط الدايرة، شفت إزاي الاسم اتسمّى؟ 🥧", "f": "Pi lines: spaced at roller circumference"}, {"l": "tech2", "t": "الـkVp في أشعة الأسنان 60 إلى 70 بس، أهدى من أشعة الصدر 🦷", "f": "Dental kVp range: 60-70 kVp"}, {"l": "tech4", "t": "في الـParalleling: الفيلم موازي لمحور السن والشعاع عمودي على الاتنين. صاحبين ماشيين جنب بعض والأشعة جاية تقطع عليهم بزاوية 90 درجة 🚦", "f": "Paralleling: film parallel to tooth long axis; beam at right angles to tooth and film"}, {"l": "tech5", "t": "أشعة البطن: على الزفير (Expiration) وبين 70 و80 kVp. خد نفس واطلعه بقى 😮‍💨", "f": "Abdomen exposure phase: expiration; kVp 70-80"}, {"l": "tech11", "t": "الضلوع 12 زوج: 7 حقيقيين و3 مزيّفين و2 عايمين (floating). زي شلة الأصحاب بالظبط 😂", "f": "Ribs: 12 pairs: 7 true, 3 false, 2 floating"}, {"l": "tech12", "t": "أشعة الصدر PA: 80 kV و 2.5 mAs. الـLateral أعلى شوية: 85 إلى 90 kV 🫁", "f": "PA chest 80 kV, 2.5 mAs; lateral chest 85-90 kV"}, {"l": "tech13", "t": "الجمجمة 22 عظمة: 8 للمخ و14 للوش. الوش أكتر من المخ في العظام، وبعدين يقولوا الشكل مش مهم 😎", "f": "Skull bones: 22 (8 cranial, 14 facial)"}, {"l": "tech15", "t": "الجيوب الأنفية الأربعة M-F-E-S: Maxillary و Frontal و Ethmoid و Sphenoid. اقرأها 'مفيش' ... مفيش حاجة تنساها 😄", "f": "Paranasal sinuses: maxillary, frontal, ethmoid, sphenoid"}, {"l": "tech17", "t": "النخاع الشوكي بيخلص عند L1 (conus medullaris). لسه بدري على الفقرات اللي بعدها يا عم 😅", "f": "Spinal cord ends at the lower border of L1 (conus medullaris)"}, {"l": "tech18", "t": "1-5-7: C1 عند الماستويد، C5 عند الغضروف الدرقي، C7 هو Vertebra prominens. اعتبرها رقم موبايل صاحبك 📱", "f": "Mastoid C1; thyroid cartilage C5; vertebra prominens C7"}];
+/* ---------- Jino Lab ---------- */
+(function(){
+const SUBJ=['ct','bio','np','photo','tech'];
+function LB(){if(!S.lab)S.lab={srs:{},best60:{},exam:{}};if(!S.lab.srs)S.lab.srs={};if(!S.lab.best60)S.lab.best60={};if(!S.lab.exam)S.lab.exam={};return S.lab}
+const IV=[0,1,2,4,8,16];
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return dkey(d)}
+function rec(key,ok){const L=LB(),e=L.srs[key]||{b:0,d:dkey(),a:0,w:0};e.a++;if(ok){e.b=Math.min(5,e.b+1)}else{e.b=0;e.w++}e.d=addDays(IV[e.b]);L.srs[key]=e;save()}
+function lecs(sj){return sj==="all"?SUBJ.reduce((a,s)=>a.concat(builtLecs(s)),[]):builtLecs(sj)}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function sname(sj){return sj==="all"?"كل المواد":SUBJECTS[sj].short}
+function subjOf(lid){return lid.replace(/\d+$/,"")}
+/* hooks: record every answer */
+(function(){
+ const oa=window.ans;window.ans=function(sid,i){const q=DATA[sid].quiz[qi],was=qlock;oa(sid,i);if(!was&&q)rec(sid+"|q|"+qi,i===q.a)};
+ const of=window.flashAns;window.flashAns=function(sid,ok){const idx=getDeck(sid)[fi];rec(sid+"|f|"+idx,ok);of(sid,ok)};
+ const orr=window.recallAns;window.recallAns=function(sid,ok){const idx=getRdeck(sid)[ri];rec(sid+"|r|"+idx,ok);orr(sid,ok)};
+})();
+function itemOf(k){const p=k.split("|"),lid=p[0],t=p[1],i=+p[2],d=DATA[lid];if(!d)return null;
+ if(t==="q"){const q=d.quiz[i];return q?{lid:lid,t:t,k:k,q:q.q,o:q.o,a:q.a,w:q.w}:null}
+ if(t==="f"){const c=d.flash[i];return c?{lid:lid,t:t,k:k,q:c.f,ans:c.b}:null}
+ const c=d.recall[i];return c?{lid:lid,t:t,k:k,q:c.q,ans:c.a,w:c.w}:null}
+function allQKeys(sj){const r=[];lecs(sj).forEach(l=>DATA[l].quiz.forEach((q,i)=>r.push(l+"|q|"+i)));return r}
+function dueKeys(sj){const L=LB(),t=dkey(),ls=new Set(lecs(sj));return Object.keys(L.srs).filter(k=>ls.has(k.split("|")[0])&&L.srs[k].d<=t).sort((a,b)=>L.srs[a].b-L.srs[b].b)}
+function weakKeys(sj){const L=LB(),ls=new Set(lecs(sj));return Object.keys(L.srs).filter(k=>ls.has(k.split("|")[0])&&(L.srs[k].w>0||L.srs[k].b<=1)).sort((a,b)=>(L.srs[b].w-L.srs[a].w)||(L.srs[a].b-L.srs[b].b))}
+/* ---------- runner ---------- */
+let R=null,TM=0,AT=0;
+const MODEN={srs:"مراجعة النهاردة",rescue:"إنقاذ ليلة الامتحان",blitz:"تحدي الـ60 ثانية",mist:"تمرين على أخطائك"};
+function start(mode,sj,keys,secs){keys=keys.filter(k=>itemOf(k));R={mode:mode,sj:sj,keys:keys,k:0,score:0,n:0,lock:false,sel:null,show:false,secs:secs||0,end:secs?Date.now()+secs*1000:0,done:false,wrong:[]};cur="lab:run";render();window.scrollTo(0,0);
+ if(secs){clearInterval(TM);TM=setInterval(tick,250)}}
+function tick(){if(!R||R.done||!R.end){clearInterval(TM);TM=0;return}
+ const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));const el=document.getElementById("ltime");
+ if(el){el.textContent=pad2(Math.floor(left/60))+":"+pad2(left%60);if(left<=10)el.classList.add("hot")}
+ if(left<=0){finish()}}
+function finish(){if(!R)return;R.done=true;clearInterval(TM);TM=0;clearTimeout(AT);
+ if(R.mode==="blitz"){const L=LB(),b=L.best60[R.sj]||0;R.newBest=R.score>b;if(R.newBest){L.best60[R.sj]=R.score}save()}
+ render()}
+function cardTop(){const left=R.end?Math.max(0,Math.ceil((R.end-Date.now())/1000)):0;
+ return `<div class="ltop"><b>${MODEN[R.mode]} · ${sname(R.sj)}</b>${R.end?`<span id="ltime" class="ltime">${pad2(Math.floor(left/60))+":"+pad2(left%60)}</span>`:`<span class="small">${Math.min(R.k+1,R.keys.length)}/${R.keys.length}</span>`}</div><div class="small" style="margin-bottom:6px">الصح: ${R.score} · اللي جاوبته: ${R.n}</div>`}
+function runView(){
+ if(!R)return `<div class="card center">مفيش جلسة شغالة.</div>`;
+ if(R.done||R.k>=R.keys.length){
+  const p=pct(R.score,R.n);
+  let h=`<div class="card center"><div class="score-big">${R.score}/${R.n}</div><p><b>${p}%</b> · ${R.n?(p>=80?"جامد جداً 🔥":p>=60?"كويس، كمّل 👌":"محتاج مراجعة، بس هتظبط 💪"):"لسه ما جاوبتش حاجة"}</p>`;
+  if(R.mode==="blitz")h+=`<p>${R.newBest?"🏆 رقم قياسي جديد!":"أفضل رقم ليك"}: <b>${LB().best60[R.sj]||0}</b> إجابة صح في 60 ثانية</p>`;
+  h+=`<button class="btn" onclick="labAgain()">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+  if(R.wrong.length){h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+R.wrong.map(it=>`<div class="missed"><b>${it.q}</b><br>${it.o?"Correct: "+it.o[it.a]:it.ans}${it.w?`<span class="ar" style="display:block;direction:rtl;text-align:right">${it.w}</span>`:""}</div>`).join("")+`</div>`}
+  return h}
+ const it=itemOf(R.keys[R.k]);
+ let h=`<div class="card">`+cardTop()+`<div class="small">${DATA[it.lid].name} · ${DATA[it.lid].lec}</div><div class="q">${it.q}</div>`;
+ if(it.t==="q"){
+  it.o.forEach((op,i)=>{let c="opt";if(R.lock){if(i===it.a)c+=" ok";else if(i===R.sel)c+=" bad"}h+=`<button class="${c}" ${R.lock?"disabled":""} onclick="labAns(${i})">${op}</button>`});
+  if(R.lock){const right=R.sel===it.a;h+=`<div class="fb ${right?"ok":"bad"}">${right?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div>`;if(R.mode!=="blitz")h+=`<button class="btn" onclick="labNext()">التالي</button>`}
+ }else{
+  if(!R.show)h+=`<button class="btn" onclick="labShow()">اعرض الإجابة</button>`;
+  else h+=`<div class="fb ok" style="direction:ltr;text-align:left">${it.ans}${it.w?`<span class="ar">${it.w}</span>`:""}</div><div class="tn2"><button class="btn" onclick="labGrade(1)">عرفتها ✅</button><button class="btn ghost" onclick="labGrade(0)">ماعرفتهاش ❌</button></div>`;
+ }
+ return h+`</div>`}
+function advance(){R.k++;R.lock=false;R.sel=null;R.show=false;if(R.k>=R.keys.length)finish();else render()}
+window.labAns=function(i){if(!R||R.lock||R.done)return;const it=itemOf(R.keys[R.k]),ok=i===it.a;R.lock=true;R.sel=i;R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,ok);logAct("q",ok,it.lid);render();
+ if(R.mode==="blitz"){clearTimeout(AT);AT=setTimeout(function(){if(R&&!R.done)advance()},ok?600:1400)}};
+window.labNext=function(){advance()};
+window.labShow=function(){R.show=true;render()};
+window.labGrade=function(ok){const it=itemOf(R.keys[R.k]);R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,!!ok);logAct(it.t==="f"?"f":"r",!!ok,it.lid);advance()};
+window.labAgain=function(){if(R)labGo(R.mode,R.sj)};
+/* ---------- starters ---------- */
+function labGo(mode,sj){
+ if(mode==="srs"){let k=dueKeys(sj);if(!k.length){const L=LB();k=shuf(allQKeys(sj).filter(x=>!L.srs[x])).slice(0,10)}start("srs",sj,k.slice(0,20));return}
+ if(mode==="rescue"){let k=weakKeys(sj);const L=LB();const rest=shuf(allQKeys(sj).filter(x=>k.indexOf(x)<0&&!(L.srs[x]&&L.srs[x].b>=3)));k=k.concat(rest).slice(0,60);start("rescue",sj,k,600);return}
+ if(mode==="blitz"){start("blitz",sj,shuf(allQKeys(sj)),60);return}
+}
+window.labGo=labGo;window.__labR=function(){return R};
+window.labMist=function(lid){const L=LB();const k=Object.keys(L.srs).filter(x=>x.split("|")[0]===lid&&L.srs[x].w>0).sort((a,b)=>L.srs[b].w-L.srs[a].w).slice(0,15);start("mist",subjOf(lid),k)};
+window.goLab=function(x){cur=x||"lab";render();window.scrollTo(0,0)};
+window.goLabTo=function(x){cur=x;render();window.scrollTo(0,0)};
+/* ---------- views ---------- */
+function sbtn(fn,all){return `<div class="lgrid">`+(all?`<button class="lbtn" onclick="${fn}('all')">كل المواد</button>`:"")+SUBJ.map(s=>`<button class="lbtn" onclick="${fn}('${s}')">${SUBJECTS[s].short}</button>`).join("")+`</div>`}
+function hub(){
+ const due=dueKeys("all").length,tot=Object.keys(LB().srs).length;
+ let h=`<div class="card lab-srs"><h3 style="margin-top:0">🔁 مراجعة النهاردة <span class="small">Spaced repetition</span></h3><p class="small" dir="rtl">الأسئلة اللي غلطت فيها بترجع بسرعة، واللي بتجاوبها صح بتتباعد (يوم، 2، 4، 8، 16). مستحق النهاردة: <b>${due}</b> من ${tot} سؤال متسجل.</p><button class="btn" onclick="labGo('srs','all')">${due?"ابدأ المراجعة":"ابدأ 10 أسئلة جديدة"}</button></div>`;
+ h+=`<div class="card lab-rescue"><h3 style="margin-top:0">🚨 إنقاذ ليلة الامتحان · 10 دقايق</h3><p class="small" dir="rtl">10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). اختار المادة:</p>${sbtn("labRescue",true)}</div>`;
+ h+=`<div class="card lab-blitz"><h3 style="margin-top:0">⚡ تحدي الـ60 ثانية</h3><p class="small" dir="rtl">أكبر عدد إجابات صح في دقيقة. اختار المادة:</p>${sbtn("labBlitz",true)}<div class="small" style="margin-top:6px">أفضل أرقامك: ${Object.keys(LB().best60).map(s=>sname(s)+" "+LB().best60[s]).join(" · ")||"لسه ما لعبتش"}</div></div>`;
+ h+=`<div class="card lab-emerg"><h3 style="margin-top:0">🆘 وضع الطوارئ · أهم 20 نقطة</h3><p class="small" dir="rtl">أهم 20 نقطة في المادة (من الـNotes، مترتبة بالأهمية) في صفحة واحدة تقراها قبل الامتحان بدقايق.</p>${sbtn("labEmerg",false)}</div>`;
+ h+=`<button class="card labrow lab-map" onclick="goLab('lab:map')"><b>🗺️ خريطة الأخطاء</b><span class="small">أضعف 3 محاضرات في كل مادة</span></button>`;
+ h+=`<button class="card labrow lab-jokes" onclick="goLab('lab:jokes')"><b>😂 بنك النكت والتفاكير</b><span class="small">معلومة من المحاضرة في نكتة تفضل في الدماغ</span></button>`;
+ h+=`<button class="card labrow lab-exam" onclick="goLab('lab:exam')"><b>⏳ عدّاد الامتحان وخطة اليوم</b><span class="small">دخّل تاريخ كل مادة والخطة تتحسب لوحدها</span></button>`;
+ return h}
+window.labRescue=function(s){labGo("rescue",s)};window.labBlitz=function(s){labGo("blitz",s)};window.labEmerg=function(s){goLab("lab:emerg:"+s)};
+function emergView(sj){
+ let all=[];lecs(sj).forEach(l=>{try{noteData(l).cards.forEach(c=>all.push({l:l,f:c.f,b:c.b,t:c.tier,h:c.hits||0}))}catch(e){}});
+ all.sort((a,b)=>(a.t-b.t)||(b.h-a.h));const top=all.slice(0,20);
+ let h=`<div class="card"><h3 style="margin-top:0">🆘 أهم ${top.length} نقطة · ${SUBJECTS[sj].name}</h3><p class="small" dir="rtl">مترتبة من الأهم (★) حسب بيظهر قد إيه في الكويز والتسميع. دوس على أي نقطة تظهرلك إجابتها.</p></div>`;
+ top.forEach((c,i)=>{h+=`<div class="card emn" onclick="this.classList.toggle('open')"><div class="nq"><span class="nn">${i+1}</span>${c.f}</div><div class="na emb">${c.b}</div><div class="small">${DATA[c.l].lec}</div></div>`});
+ return h}
+function mapView(){
+ const L=LB();let h=`<div class="card labmap"><h3 style="margin-top:0">🗺️ خريطة الأخطاء</h3><p class="small" dir="rtl">أضعف 3 محاضرات في كل مادة حسب إجاباتك. الخريطة بتتملي كل ما تحل أسئلة في الكويز أو الكروت أو التسميع.</p></div>`;
+ for(const s of SUBJ){
+  const st2={};Object.keys(L.srs).forEach(k=>{const l=k.split("|")[0];if(subjOf(l)!==s)return;const e=L.srs[k];(st2[l]=st2[l]||{a:0,w:0});st2[l].a+=e.a;st2[l].w+=e.w});
+  const rows=Object.keys(st2).filter(l=>st2[l].w>0).sort((a,b)=>(st2[b].w/st2[b].a-st2[a].w/st2[a].a)||(st2[b].w-st2[a].w)).slice(0,3);
+  h+=`<div class="card"><b>${SUBJECTS[s].name}</b>`;
+  if(!Object.keys(st2).length)h+=`<div class="small">لسه مفيش إجابات متسجلة. حل كويز وتعالى.</div>`;
+  else if(!rows.length)h+=`<div class="small">✅ مفيش أخطاء متسجلة لحد دلوقتي.</div>`;
+  rows.forEach(l=>{const e=st2[l],acc=pct(e.a-e.w,e.a);h+=`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[l].lec}</b><div class="small">${e.w} غلط من ${e.a} · دقة ${acc}%</div></div><div class="bar"><div style="width:${acc}%;background:#ef4444"></div></div><button class="btn ghost" onclick="labMist('${l}')">تمرّن على أخطائها</button></div>`});
+  h+=`</div>`}
+ return h}
+function jokesView(){
+ const J=window.JOKES||[];let h=`<div class="card jk"><h3 style="margin-top:0">😂 بنك النكت والتفاكير</h3><p class="small" dir="rtl">كل واحدة مربوطة بمعلومة من محاضرة حقيقية. اتأكد من المعلومة تحت كل نكتة.</p><button class="btn" onclick="labJoke()">نكتة عشوائية 🎲</button><div id="jrand"></div></div>`;
+ for(const s of SUBJ){const L=J.filter(j=>subjOf(j.l)===s);if(!L.length)continue;
+  h+=`<div class="card"><b>${SUBJECTS[s].name}</b>`+L.map(j=>`<div class="jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f} · <a href="#" onclick="goLec('${j.l}','notes');return false">${DATA[j.l]?DATA[j.l].lec:j.l}</a></div></div>`).join("")+`</div>`}
+ return h}
+window.labJoke=function(){const J=window.JOKES||[];if(!J.length)return;const j=J[Math.floor(Math.random()*J.length)];document.getElementById("jrand").innerHTML=`<div class="jitem" dir="rtl" style="margin-top:10px"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`};
+function daysTo(s){if(!s)return null;const a=new Date(dkey()+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
+window.labExam=function(s,v){LB().exam[s]=v||"";save();render()};
+function examView(){
+ const E=LB().exam;let h=`<div class="card labexam"><h3 style="margin-top:0">⏳ عدّاد الامتحان</h3><p class="small" dir="rtl">دخّل تاريخ امتحان كل مادة (لو لسه مش معروف سيبه فاضي، التطبيق مش بيخمّن). الخطة بتوزع المحاضرات اللي لسه ماخلصتهاش على الأيام اللي فاضلة.</p>`;
+ for(const s of SUBJ){const d=daysTo(E[s]);h+=`<div class="erow"><b>${SUBJECTS[s].short}</b><input type="date" value="${E[s]||""}" onchange="labExam('${s}',this.value)"><span class="small">${E[s]?(d>0?"فاضل "+d+" يوم":d===0?"الامتحان النهاردة!":"عدّى"):"حدد التاريخ"}</span></div>`}
+ h+=`</div>`;
+ const act=SUBJ.filter(s=>E[s]&&daysTo(E[s])>=0).sort((a,b)=>daysTo(E[a])-daysTo(E[b]));
+ if(!act.length){return h+`<div class="card center small" dir="rtl">دخّل تاريخ مادة واحدة على الأقل عشان تظهرلك خطة النهاردة.</div>`}
+ h+=`<div class="card"><h3 style="margin-top:0">📋 خطة النهاردة</h3>`;
+ for(const s of act){const d=daysTo(E[s]),left=builtLecs(s).filter(l=>lecProgress(l)<100).sort((a,b)=>lecProgress(a)-lecProgress(b));
+  const per=left.length?Math.ceil(left.length/Math.max(1,d)):0,today=left.slice(0,per);
+  h+=`<div class="prow2"><b>${SUBJECTS[s].name}</b> <span class="small">· فاضل ${d} يوم · ${left.length} محاضرة لسه · النهاردة ${today.length}</span>`;
+  h+=today.map(l=>`<div class="prow3"><span dir="ltr">${DATA[l].lec} <span class="small">(${lecProgress(l)}%)</span></span><button class="btn ghost" onclick="goLec('${l}','learn')">افتح</button></div>`).join("")||`<div class="small">✅ كل محاضرات المادة خلصت.</div>`;
+  h+=`</div>`}
+ return h+`</div>`}
+/* ---------- render ---------- */
+function labHdr(t,sub){hdr.innerHTML=`<button class="back" onclick="${cur==="lab"?"goHome()":"goLab()"}">&#8592; ${cur==="lab"?"All subjects":"المعمل"}</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${sub}</p>`}
+function labRender(){
+ const c=cur;
+ if(c==="lab"){labHdr("Jino Lab 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
+ else if(c==="lab:run"){labHdr("جلسة","");app.innerHTML=runView()}
+ else if(c==="lab:map"){labHdr("خريطة الأخطاء","");app.innerHTML=mapView()}
+ else if(c==="lab:jokes"){labHdr("بنك النكت","");app.innerHTML=jokesView()}
+ else if(c==="lab:exam"){labHdr("عدّاد الامتحان","");app.innerHTML=examView()}
+ else if(c.indexOf("lab:emerg:")===0){labHdr("وضع الطوارئ","");app.innerHTML=emergView(c.slice(10))}
+ else{cur="lab";labRender()}
+}
+const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
+const _h=home;home=function(){_h();app.innerHTML=`<button class="card labcard" onclick="goLab()"><div><b>Jino Lab 🧪</b><div class="small" style="color:#fff;opacity:.9">مراجعة ذكية · إنقاذ ليلة الامتحان · تحدي 60 ثانية · عدّاد الامتحان</div></div><span class="wgo">افتح</span></button>`+app.innerHTML};
+})();
 
 render();
 if(!S.tourDone){setTimeout(tourStart,700)}
