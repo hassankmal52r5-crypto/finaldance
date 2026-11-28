@@ -205,6 +205,9 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .opt.pk2{background:#ede9fe;border-color:#7c3aed}mark{background:#fde68a;border-radius:3px;padding:0 2px}
 .tabs button{font-size:10.5px!important;padding:9px 0!important;white-space:nowrap}.tabs{gap:4px!important}
 @keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-8deg)}50%{transform:translate(3px,-2px) rotate(8deg)}75%{transform:translate(-2px,-2px) rotate(-5deg)}100%{transform:translate(0,0) rotate(0)}}.docface.melt{animation:shk .3s infinite;font-size:44px}
+.roomhd{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.meters{display:flex;gap:12px;flex-wrap:wrap;font-weight:700;font-size:13px;margin-bottom:8px}
+.story p{margin:6px 0;padding:8px 10px;border-radius:10px;background:#f5f3ff}.chap{margin:10px 0;padding:8px;border-radius:12px;background:#faf8ff;border:1px solid #e5def8}.chap p{margin:4px 0;font-size:13.5px}.chap .gd{color:#166534}.chap .bd{color:#991b1b}
+.ctcv{width:100%;max-width:340px;display:block;margin:8px auto;border-radius:12px;background:#000;image-rendering:pixelated}.ctrd{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:13px;justify-content:center;margin:6px 0}.ctctl label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;margin:6px 0}.ctctl input{flex:1;max-width:60%}
 </style>
 </head>
 <body>
@@ -1023,6 +1026,10 @@ const TOUR=[
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
  {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من الكروت، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
  {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
+ {go:"lab",sel:".lab-room",text:"أوضة الأشعة: مريض بيدخل وقدامك 5 قرارات من أسئلة المحاضرات (وضعية، حماية، تحميض...). كل قرار غلط بيقلل ثقة المريض ويعمل إعادة تعريض، وكل قرار بيتسجل كسطر في قصته."},
+ {go:"lab",sel:".lab-story",text:"قصة المرضى: كل زيارة وقراراتها محفوظة على جهازك بتكبر مع الوقت، الصح بالأخضر والغلط بالأحمر."},
+ {go:"lab",sel:".lab-ct",text:"كونسول CT: محاكاة تقريبية للتعلم بس. حرّك kVp وmAs والـ slice والـ pitch والـ window وشوف الـ noise والجرعة النسبية والصورة تتغير. مش جهاز حقيقي."},
+ {go:"lab",sel:".lab-voice",text:"كويز صوتي: اختار المادة، بيقرا السؤال بصوت عالي وتجاوب بصوتك A أو B أو C أو D (أو تدوس). التعرف على الصوت محتاج إنترنت على أندرويد كروم."},
  {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم ده بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
 ];
@@ -1369,7 +1376,8 @@ const BADGES=[
  ["كل المواد","جاوب في المواد الخمسة",t=>t.subs>=5],
  ["📝 خلصت امتحان","امتحان تجريبي كامل",t=>Z2().ach.mock>=1],["🎯 امتحان 80%+","درجة 80% أو أكتر في امتحان تجريبي",t=>Z2().ach.mock80>=1],
  ["🕵️ مناظرة نضيفة","10/10 في مناظرة الغلطة",t=>Z2().ach.errPerfect>=1],["👨‍⚕️ عدّيت الدكتور","عدّيت امتحان الدكتور الغاضب",t=>Z2().ach.docPass>=1],
- ["🤝 تحدي صحاب","لعبت تحدي بكود",t=>Z2().ach.chal>=1],["🧪 وضع المعمل","خلصت ترتيب خطوات إجراء",t=>Z2().ach.steps>=1]];
+ ["🤝 تحدي صحاب","لعبت تحدي بكود",t=>Z2().ach.chal>=1],["🧪 وضع المعمل","خلصت ترتيب خطوات إجراء",t=>Z2().ach.steps>=1],
+ ["🏥 زيارة أوضة","خلصت زيارة مريض في أوضة الأشعة",t=>Z2().ach.room>=1],["🖥️ كونسول CT","جرّبت كونسول الـ CT",t=>Z2().ach.ct>=1],["🎙️ كويز صوتي","جاوبت سؤال بصوتك أو باللمس في الكويز الصوتي",t=>Z2().ach.voice>=1]];
 function lvlCard(){
  const t=totals();let li=0;LV.forEach((x,i)=>{if(t.xp>=x[0])li=i});
  const cur0=LV[li],nxt=LV[li+1],pc=nxt?Math.round((t.xp-cur0[0])/(nxt[0]-cur0[0])*100):100;
@@ -1552,6 +1560,99 @@ window.labOffRefresh=async function(){const o=document.getElementById("offres");
   let p="";try{if(navigator.storage.persist)p=(await navigator.storage.persist())?" وطلبت تخزين دائم وانقبل.":" وطلبت تخزين دائم والمتصفح مارضيش."}catch(e){}
   o.innerHTML=`<div class="small" dir="rtl">✅ اتحدّثت كل الملفات.${p}</div>`;}catch(e){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">فشل التحميل (محتاج نت): ${e.message}</div>`}};
 window.__s2=function(){return{CH:CH,MK:MK,DR:DR,ER:ER,ST:ST}};
+/* ===== stage 3: room decisions (#3) + growing patient story (#22) + CT console (#21) + voice quiz (#4) ===== */
+const S3K="jinolab.s3.v1";let S3={visit:0,story:[],pf:[],used:{}};try{const x=JSON.parse(localStorage.getItem(S3K)||"null");if(x)S3=Object.assign(S3,x)}catch(e){}
+function s3save(){try{localStorage.setItem(S3K,JSON.stringify(S3))}catch(e){}}
+function s3pick(name,L){const u=S3.used[name]=S3.used[name]||[];while(u.length<L.length)u.push(0);const m=Math.min.apply(null,u);const c=[];u.forEach((v,i)=>{if(v===m)c.push(i)});const i=c[Math.floor(Math.random()*c.length)];u[i]++;return L[i]}
+const ROOMSJ=["tech","ct10","bio12","np12","photo11"];
+const PNAME=["أستاذ سمير","ست منى","الطفل ياسين","الحاج عبد الرحمن","نهى","كريم","الأستاذة هالة","عم صلاح","مريم","أيمن","الحاجة فاطمة","طارق"];
+const PROB=["جاي من الاستقبال ومش مرتاح","واقف قدام باب الأوضة متوتر","وصل بالكرسي المتحرك","معاه ورقة الطلب ومستعجل","بيسأل هتاخد وقت قد إيه","ماسك الكاسيت ومش عارف يعمل إيه","جاي لوحده ومحتاج شرح بسيط","اتأخر وبيعتذر عن التأخير"];
+const GOOD=["شرحتله اللي هيحصل بهدوء، واطمّن.","قراره كان مظبوط، وحس إنه في إيدين أمينة.","الوضعية طلعت صح من أول مرة.","وفّرت عليه إعادة تعريض.","هز راسه وقال: كده أحسن بكتير.","الأوضة هدّت وكمّلتوا الفحص بسلاسة.","الإجراء مشي في طريقه الصح.","ابتسم لأول مرة النهارده.","ثقته فيك زادت شوية.","الصورة الأولى طلعت نضيفة.","الفحص خلص بدري عن المتوقع.","طلع من الأوضة وهو مرتاح."];
+const BAD=["القرار ده محتاج مراجعة، والمريض لاحظ التردد.","الصورة محتاجة تتعاد وده جرعة زيادة.","المريض بدأ يقلق من الإعادة.","اضطريت تشرح تاني من الأول.","الفحص أخد وقت أطول من اللازم.","المشرف عدّى وبصّلك بنظرة.","اتأخر باقي الدور بسبب القرار ده.","المريض سأل: هو في مشكلة؟","لازم تراجع المعلومة دي في السلايد.","الأوضة اتوترت شوية.","كمّلت الفحص بس بشيء من الارتباك.","اتعلمت الدرس للمرة الجاية."];
+let RM=null;
+function roomPool(){const r=[];ROOMSJ.forEach(sj=>{if(sj.length>2||sj==="ct"){}});
+ [["tech",1],["ct10",0],["bio12",0],["np12",0],["photo11",0]].forEach(x=>{const lids=x[1]?lecsOf(x[0]):[x[0]];lids.forEach(l=>{if(!DATA[l])return;DATA[l].quiz.forEach((q,i)=>r.push({lid:l,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:l+"|q|"+i}))})});return r}
+window.labRoom=function(){const pool=shuf(roomPool()).slice(0,5);S3.visit++;RM={q:pool,k:0,sel:null,lock:false,trust:3,rep:0,pts:0,name:PNAME[(S3.visit-1)%PNAME.length],prob:s3pick("prob",PROB),line:"",done:false,chap:[]};s3save();goLabTo("lab2:room")};
+function roomView(){if(!RM)return `<div class="card center">ابدأ مناوبة من المعمل.</div>`;
+ const q=RM.q[RM.k];
+ let h=`<div class="card"><div class="roomhd" dir="rtl"><b>🏥 زيارة ${S3.visit}: ${RM.name}</b><span class="small">${RM.prob}</span></div><div class="meters" dir="rtl"><span>❤️ ثقة المريض ${"●".repeat(RM.trust)}${"○".repeat(3-RM.trust)}</span><span>☢️ إعادات ${RM.rep}</span><span class="small">قرار ${Math.min(RM.k+1,RM.q.length)}/${RM.q.length}</span></div>`;
+ if(RM.done){const ok=RM.trust>0&&RM.rep<3;h+=`<div class="score-big">${ok?"✅":"⚠️"}</div><p><b>${ok?"المريض خرج مرتاح":"الزيارة كانت صعبة"}</b> · ${RM.pts}/${RM.q.length} قرار صح · ${RM.rep} إعادة</p><div class="story" dir="rtl">${RM.chap.map(c=>`<p>${c}</p>`).join("")}</div><button class="btn" onclick="labRoom()">زيارة جديدة (المريض اللي بعده)</button><button class="btn ghost" onclick="goLabTo('lab2:story')">📖 قصة المريض</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;return h}
+ h+=`<div class="small" dir="ltr">${DATA[q.lid].lec}</div><div class="q" style="margin-top:6px" dir="ltr">${q.q}</div><p class="small" dir="rtl">قرار في أوضة الأشعة: اختار الصح من المحاضرة.</p>`;
+ q.o.forEach((op,i)=>{let c="opt";if(RM.lock){if(i===q.a)c+=" ok";else if(i===RM.sel)c+=" bad"}h+=`<button class="${c}" ${RM.lock?"disabled":""} onclick="labRoomAns(${i})">${op}</button>`});
+ if(RM.lock){const ok=RM.sel===q.a;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl"><b>${ok?"✅ قرار صح":"❌ قرار غلط"}</b> ${RM.line}<span class="ar" dir="ltr" style="display:block;text-align:left">${q.w||""}</span></div><button class="btn" onclick="labRoomNext()">${RM.k>=RM.q.length-1?"نهاية الزيارة":"القرار اللي بعده"}</button>`}
+ return h+`</div>`}
+window.labRoomAns=function(i){if(!RM||RM.lock)return;const q=RM.q[RM.k],ok=i===q.a;RM.lock=true;RM.sel=i;if(window.labRec)labRec(q.k,ok);logAct("q",ok,q.lid);
+ if(ok){RM.pts++;addXP(1)}else{RM.trust=Math.max(0,RM.trust-1);RM.rep++}
+ RM.line=s3pick(ok?"good":"bad",ok?GOOD:BAD);const line=RM.name+": "+RM.line;RM.chap.push(line);S3.story.push({v:S3.visit,t:line,ok:ok});if(S3.story.length>80)S3.story.shift();s3save();render()};
+window.labRoomNext=function(){RM.k++;RM.lock=false;RM.sel=null;if(RM.k>=RM.q.length){RM.done=true;S3.pf.push({v:S3.visit,n:RM.name,pts:RM.pts,of:RM.q.length,rep:RM.rep});if(S3.pf.length>40)S3.pf.shift();s3save();ach("room");if(RM.pts===RM.q.length)ach("roomPerfect")}render();window.scrollTo(0,0)};
+function storyView(){let h=`<div class="card"><h3 style="margin-top:0">📖 قصة المرضى</h3><p class="small" dir="rtl">كل قرار بتاخده في الأوضة بيتضاف هنا كسطر جديد. القصة بتكبر مع كل زيارة وبتفضل محفوظة على جهازك.</p>`;
+ if(!S3.story.length)h+=`<p class="small" dir="rtl">لسه مفيش زيارات. ابدأ من «أوضة الأشعة».</p><button class="btn" onclick="labRoom()">ابدأ أول زيارة</button>`;
+ else{h+=`<div class="small" dir="rtl">${S3.pf.length} زيارة خلصت · ${S3.story.length} سطر</div>`;const by={};S3.story.forEach(s=>{(by[s.v]=by[s.v]||[]).push(s)});Object.keys(by).reverse().forEach(v=>{const pf=S3.pf.filter(p=>p.v==+v)[0];h+=`<div class="chap" dir="rtl"><b>زيارة ${v}${pf?" · "+pf.pts+"/"+pf.of+" صح":""}</b>`+by[v].map(s=>`<p class="${s.ok?"gd":"bd"}">${s.ok?"✔":"✖"} ${s.t}</p>`).join("")+`</div>`});h+=`<button class="btn" onclick="labRoom()">زيارة جديدة</button>`}
+ return h+`<button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
+/* ---- CT console (approximate teaching simulation) ---- */
+let CT={kv:120,mas:200,sl:5,pi:1,ww:400,wl:40,seed:7};
+function rnd(){CT.seed=(CT.seed*1664525+1013904223)>>>0;return CT.seed/4294967296}
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function ctNoise(){return 14*Math.sqrt(200/CT.mas)*Math.sqrt(2.5/CT.sl)*Math.pow(120/CT.kv,1.2)}
+function ctDose(){return Math.round(100*(CT.mas/200)*Math.pow(CT.kv/120,2)/CT.pi)}
+function ctView(){return `<div class="card"><h3 style="margin-top:0">🖥️ كونسول CT (محاكاة تقريبية للتعلم)</h3><p class="small" dir="rtl"><b>تنبيه:</b> دي محاكاة تقريبية لفهم العلاقات اللي في المحاضرات، مش حسابات جهاز حقيقي ولا لتشخيص. الأرقام نسبية.</p>
+<canvas id="ctcv" width="220" height="220" class="ctcv"></canvas>
+<div class="ctrd" id="ctrd" dir="rtl"></div>
+<div class="ctctl" dir="ltr">
+<label>kVp <b id="v_kv"></b><input type="range" min="0" max="3" step="1" id="s_kv"></label>
+<label>mAs <b id="v_mas"></b><input type="range" min="50" max="400" step="10" id="s_mas"></label>
+<label>Slice thickness <b id="v_sl"></b><input type="range" min="0" max="3" step="1" id="s_sl"></label>
+<label>Pitch <b id="v_pi"></b><input type="range" min="0.5" max="2" step="0.25" id="s_pi"></label>
+<label>Window width <b id="v_ww"></b><input type="range" min="50" max="2000" step="10" id="s_ww"></label>
+<label>Window level <b id="v_wl"></b><input type="range" min="-700" max="600" step="10" id="s_wl"></label></div>
+<div class="tn2"><button class="btn ghost" onclick="ctPre(400,40)">Soft tissue (500/40)</button><button class="btn ghost" onclick="ctPre(1500,-530)">Lung (1500/-530)</button><button class="btn ghost" onclick="ctPre(200,50)">Narrow 200/50</button></div>
+<div class="small" dir="rtl" style="margin-top:8px">القواعد من السلايدات: الجرعة بتزيد خطيًا مع الـ mAs وبتقل مع الـ pitch (1/pitch)، وlower mAs = dose أقل وnoise أكتر. شريحة أرفع من غير تكنيك أعلى = noise أكتر. window أضيق = contrast أعلى. بتكشف lesion صغير واطي الكونتراست بصعوبة لما الـ noise يعلى.</div>
+<div class="small" dir="rtl" id="ctq"></div></div>`}
+const KVS=[80,100,120,140],SLS=[1,2.5,5,10];
+function ctDraw(){const cv=document.getElementById("ctcv");if(!cv)return;const g=cv.getContext("2d"),N=220,img=g.createImageData(N,N);CT.seed=7;const sig=ctNoise(),blur=(CT.sl>=5?1:0)+(CT.pi>1.25?1:0);
+ function hu(x,y){const dx=x-110,dy=y-110;let v=-1000;if((dx*dx)/(95*95)+(dy*dy)/(80*80)<=1)v=40;
+  if(v===40){if(((dx+42)*(dx+42))/(34*34)+((dy+5)*(dy+5))/(48*48)<=1)v=-800;if(((dx-42)*(dx-42))/(34*34)+((dy+5)*(dy+5))/(48*48)<=1)v=-800;
+   if(dx*dx+(dy-52)*(dy-52)<=14*14)v=1000;if(dx*dx+(dy-52)*(dy-52)<=5*5)v=20;
+   if(((dx-6)*(dx-6)+(dy+22)*(dy+22))<=10*10)v=70;
+   if(((dx+2)*(dx+2)+(dy-12)*(dy-12))<=6*6)v=60;
+   if(dx>-20&&dx<20&&dy>66&&dy<76){const stripe=Math.floor((dx+20)/(blur?4:2))%2;v=stripe?400:40}
+   if(((dx+30)*(dx+30)+(dy+60)*(dy+60))<=9*9)v=60}
+  return v}
+ const base=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)base[y*N+x]=hu(x,y);
+ const sm=new Float32Array(N*N);const r=blur;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<N&&yy<N){s+=base[yy*N+xx];c++}}sm[y*N+x]=s/c}
+ const lo=CT.wl-CT.ww/2;for(let k=0;k<N*N;k++){const inb=base[k]>-999;const v=sm[k]+(inb?gauss()*sig:gauss()*sig*0.4);let p=(v-lo)/CT.ww;p=Math.max(0,Math.min(1,p))*255;img.data[k*4]=img.data[k*4+1]=img.data[k*4+2]=p;img.data[k*4+3]=255}
+ g.putImageData(img,0,0);
+ document.getElementById("ctrd").innerHTML=`<span>Noise ≈ <b>${sig.toFixed(1)} HU</b></span><span>Dose index ≈ <b>${ctDose()}%</b> <span class="small">(100% = 120 kVp · 200 mAs · pitch 1)</span></span>`;
+ const q=document.getElementById("ctq");if(q)q.textContent=(sig>25?"الـ noise عالي: الـ lesion الصغير ممكن يضيع. ارفع mAs أو استخدم شريحة أسمك.":sig<8?"صورة نضيفة جدًا بس الجرعة عالية، شوف إيه اللي ممكن تقلله.":"توازن معقول بين الـ noise والجرعة.")}
+function ctWire(){const $=id=>document.getElementById(id);const sy=()=>{$("v_kv").textContent=CT.kv;$("v_mas").textContent=CT.mas;$("v_sl").textContent=CT.sl+" mm";$("v_pi").textContent=CT.pi;$("v_ww").textContent=CT.ww;$("v_wl").textContent=CT.wl;$("s_kv").value=KVS.indexOf(CT.kv);$("s_mas").value=CT.mas;$("s_sl").value=SLS.indexOf(CT.sl);$("s_pi").value=CT.pi;$("s_ww").value=CT.ww;$("s_wl").value=CT.wl};
+ const on=(id,f)=>$(id).addEventListener("input",()=>{f(+$(id).value);sy();ctDraw();ach("ct")});
+ on("s_kv",v=>CT.kv=KVS[v]);on("s_mas",v=>CT.mas=v);on("s_sl",v=>CT.sl=SLS[v]);on("s_pi",v=>CT.pi=v);on("s_ww",v=>CT.ww=v);on("s_wl",v=>CT.wl=v);sy();ctDraw();window.__ctsy=sy}
+window.ctPre=function(w,l){CT.ww=w;CT.wl=l;window.__ctsy&&window.__ctsy();ctDraw()};
+window.labCT=function(){goLabTo("lab2:ct")};
+/* ---- voice quiz (#4) ---- */
+let VQ=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+window.labVoice=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length)return;VQ={q:p,k:0,pts:0,lock:false,sel:null,heard:"",on:false,say:"",done:false};goLabTo("lab2:voice");setTimeout(vqSpeak,500)};
+function vqView(){if(!VQ)return "";
+ if(VQ.done)return `<div class="card center"><div class="score-big">🎙️</div><p><b>${VQ.pts}/${VQ.q.length}</b></p><button class="btn" onclick="labVoice('${VQ.q[0].lid.replace(/\d+$/,"")}')">من الأول</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ const q=VQ.q[VQ.k],L=["A","B","C","D"];
+ let h=`<div class="card"><div class="small" dir="rtl">🎙️ كويز صوتي · سؤال ${VQ.k+1}/${VQ.q.length} · ${DATA[q.lid].lec}</div>`;
+ if(!SR)h+=`<div class="fb bad" dir="rtl">المتصفح ده مش بيدعم التعرف على الصوت. تقدر تسمع السؤال وتجاوب باللمس.</div>`;
+ h+=`<div class="q" style="margin-top:8px" dir="ltr">${q.q}</div>`;
+ q.o.forEach((op,i)=>{let c="opt";if(VQ.lock){if(i===q.a)c+=" ok";else if(i===VQ.sel)c+=" bad"}h+=`<button class="${c}" ${VQ.lock?"disabled":""} onclick="vqAns(${i})" dir="ltr"><b>${L[i]}.</b> ${op}</button>`});
+ h+=`<div class="tn2"><button class="btn ${VQ.on?"":"ghost"}" onclick="vqListen()">${VQ.on?"🎤 بسمعك...":"🎤 جاوب بصوتك"}</button><button class="btn ghost" onclick="vqSpeak()">🔊 اسمع السؤال</button></div><div class="small" dir="rtl">${VQ.heard?"سمعت: «"+VQ.heard+"»":"قول: A أو B أو C أو D، أو اقرا الإجابة."} <br>التعرف على الصوت محتاج إنترنت على أندرويد كروم.</div>`;
+ if(VQ.lock){const ok=VQ.sel===q.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${q.w||""}</span></div><button class="btn" onclick="vqNext()">${VQ.k>=VQ.q.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+window.vqSpeak=function(){if(!VQ||VQ.done||!window.speechSynthesis)return;const q=VQ.q[VQ.k],L=["A","B","C","D"];try{speechSynthesis.cancel();const t=strip(q.q)+". "+q.o.map((o,i)=>L[i]+". "+strip(o)).join(". ");const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=0.95;speechSynthesis.speak(u)}catch(e){}};
+function vqMatch(t){t=t.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff ]/g," ");const q=VQ.q[VQ.k];const W=t.split(/\s+/);
+ const map=[["a","ay","eh","one","1","أ","ألف","اول","الاول"],["b","be","bee","two","2","ب","باء","تاني","الثاني"],["c","see","sea","si","three","3","ج","جيم","تالت","الثالث"],["d","dee","de","four","for","4","د","دال","رابع","الرابع"]];
+ for(let i=0;i<4;i++)if(map[i].some(m=>W.indexOf(m)>=0)&&W.length<=4)return i;
+ let best=-1,bs=0;q.o.forEach((o,i)=>{const ow=strip(o).toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(x=>x.length>2);if(!ow.length)return;const s=ow.filter(x=>W.indexOf(x)>=0).length/ow.length;if(s>bs){bs=s;best=i}});return bs>=0.5?best:-1}
+window.vqListen=function(){if(!VQ||VQ.lock||!SR)return;try{speechSynthesis.cancel()}catch(e){}const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=3;VQ.on=true;render();
+ r.onresult=e=>{const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript);VQ.heard=alts[0];let m=-1;alts.forEach(a=>{if(m<0)m=vqMatch(a)});VQ.on=false;if(m>=0)vqAns(m);else{VQ.heard+=" (مفهمتش، جرّب تاني أو اضغط)";render()}};
+ r.onerror=()=>{VQ.on=false;VQ.heard="(مفيش صوت أو مفيش نت)";render()};r.onend=()=>{if(VQ&&VQ.on){VQ.on=false;render()}};try{r.start()}catch(e){VQ.on=false}};
+window.vqAns=function(i){if(!VQ||VQ.lock)return;const q=VQ.q[VQ.k];VQ.lock=true;VQ.sel=i;const ok=i===q.a;if(ok){VQ.pts++;addXP(1)}if(window.labRec)labRec(q.k,ok);logAct("q",ok,q.lid);ach("voice");render();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ok?"Correct":"Not quite. The answer is "+strip(q.o[q.a]));u.lang="en-US";speechSynthesis.speak(u)}catch(e){}};
+window.vqNext=function(){VQ.k++;VQ.lock=false;VQ.sel=null;VQ.heard="";if(VQ.k>=VQ.q.length)VQ.done=true;render();window.scrollTo(0,0);if(!VQ.done)setTimeout(vqSpeak,400)};
+
 /* ===== hub additions + router ===== */
 function hub2(){
  let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هو اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
@@ -1559,6 +1660,10 @@ function hub2(){
  h+=`<button class="card labrow lab-chal" onclick="goLab('lab2:chal')"><b>🤝 تحدي الصحاب</b><span class="small">كود + نتيجة، من غير سيرفر</span></button>`;
  h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
  h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
+ h+=`<button class="card labrow lab-room" onclick="labRoom()"><b>🏥 أوضة الأشعة · قرارات المريض</b><span class="small">5 قرارات من المحاضرات، وقصة المريض بتكبر</span></button>`;
+ h+=`<button class="card labrow lab-story" onclick="goLab('lab2:story')"><b>📖 قصة المرضى</b><span class="small">كل زياراتك وقراراتك محفوظة</span></button>`;
+ h+=`<button class="card labrow lab-ct" onclick="labCT()"><b>🖥️ كونسول CT (محاكاة تقريبية)</b><span class="small">kVp وmAs وpitch وwindow وشوف الأثر</span></button>`;
+ h+=`<div class="card lab-voice"><h3 style="margin-top:0">🎙️ كويز صوتي</h3><p class="small" dir="rtl">بيقرا السؤال بصوت عالي وتجاوب بصوتك (A/B/C/D). محتاج إنترنت على أندرويد كروم.</p>${subjBtns("labVoice")}</div>`;
  h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
  return h}
 function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
@@ -1569,6 +1674,10 @@ function s2render(){const c=cur;
  else if(c==="lab2:chal"){s2hdr("تحدي الصحاب");app.innerHTML=chIntro()}
  else if(c==="lab2:chal:play"){s2hdr("تحدي الصحاب");app.innerHTML=chView()}
  else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
+ else if(c==="lab2:room"){s2hdr("أوضة الأشعة");app.innerHTML=roomView()}
+ else if(c==="lab2:story"){s2hdr("قصة المرضى");app.innerHTML=storyView()}
+ else if(c==="lab2:ct"){s2hdr("كونسول CT");app.innerHTML=ctView();ctWire()}
+ else if(c==="lab2:voice"){s2hdr("كويز صوتي");app.innerHTML=vqView()}
  else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
  else{cur="lab";render()}}
 const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();if(cur&&cur.indexOf("lab2:")===0){s2render();return}_r2();if(cur==="lab"){app.insertAdjacentHTML("afterbegin",lvlCard());app.insertAdjacentHTML("beforeend",hub2())}};
