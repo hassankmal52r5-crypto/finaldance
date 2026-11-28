@@ -1328,6 +1328,7 @@ const LINES={
  self0:["اعترفت إنك غلطت. الصراحة أول خطوة، التاني المذاكرة.","غلط وبتعترف؟ احترمت الصراحة، مش الإجابة."]};
 const FINAL={top:["عدّيت بتفوق. حاسس إنك اتجهزت؟ لأ ده أنا اللي مبسوط على غير العادة.","نتيجة محترمة. ماتخليش ده يعمل لك غرور."],pass:["عدّيت... بالعافية. مش هديك لقب الفنان.","عدّيت، بس لسه في ثغرات. روح اقفلها."],low:["رسبت. روح راجع وارجع، ومعاك قلم المرة الجاية.","النتيجة دي محتاجة مراجعة جدية، مش دعاء."],zero:["ده مش امتحان، ده تمرين على الغلط بالظبط! ابدأ من السلايد الأول."]};
 function pickL(cat){DR.bag=DR.bag||{};const L=LINES[cat];if(!DR.bag[cat]||!DR.bag[cat].length){let b=shuf(L.map((_,i)=>i));if(L.length>1&&b[b.length-1]===DR.last[cat])b.unshift(b.pop());DR.bag[cat]=b}const i=DR.bag[cat].pop();DR.last[cat]=i;return L[i]}
+const MOOD=["😡","😠","😐","🙂","😊"];
 let DR=null;
 window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:"اجلس. هسألك واختار صح، وماتحاولش تضحك عليا.",done:false,last:{}};goLabTo("lab2:doc")};
 function docView(){
