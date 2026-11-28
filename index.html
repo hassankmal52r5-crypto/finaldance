@@ -1014,7 +1014,7 @@ const TOUR=[
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
  {go:"lab",sel:".lab-lvl",text:"مستواك وأوسمتك: نقط من إجاباتك الصح ونقط الألعاب، ومستوى السرعة من أفضل تحدي 60 ثانية. الأوسمة الرمادي لسه مقفولة وتحت كل واحد شرطه."},
- {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة تسميع. جاوب بصوت عالي، اعرض الإجابة النموذجية وقيّم نفسك بصدق، ومزاجه بيتغير حسب أدائك."},
+ {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك."},
  {go:"lab",sel:".lab-steps",text:"وضع المعمل: إجراءات ومراحل مرقمة من السلايدات، تتعلمها خطوة بخطوة وبعدها تختبر نفسك بترتيبها. القايمة بتطلع من الأقسام اللي فيها خطوات مرقمة فعلاً."},
  {go:"lab",sel:".lab-chal",text:"تحدي الصحاب: بتولّد كود لمادة، صاحبك يكتبه، الاتنين تلعبوا نفس الـ10 أسئلة وتبعتوا لبعض نص النتيجة وتقارنوا. من غير سيرفر، فهو للمرح."},
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
@@ -1319,24 +1319,29 @@ function lvlCard(){
  BADGES.forEach(b=>{const on=b[2](t);h+=`<div class="badge ${on?"on":""}" title="${b[1]}"><b>${b[0]}</b><span>${on?"✅":b[1]}</span></div>`});
  return h+`</div></div>`}
 /* ===== angry doctor (#7) ===== */
-const GOOD=["ممم... صح. بس ماتفرحش.","أيوه كده. كمّل.","حلو. أول مرة أسمع حاجة صح النهاردة.","صح. اللي بعده.","تمام، بس كنت عايزها أسرع."];
-const BAD=["إيه ده؟! ده كلام يتقال قدامي؟!","غلط! ارجع اقرا السلايد!","مين اللي علّمك كده؟ استغفر الله.","لأ لأ لأ... هنعيدها.","دا أنا كنت بحسبك أحسن من كده!"];
-const MOOD=["😡","😠","😐","🙂","😊"];
+const LINES={
+ right:["صح... ماتتعودش على المدح ده.","أيوه كده! كنت هتسمع مني لو غلطت.","إجابة محترمة. أنا مصدوم زيك.","تمام. ده المستوى اللي أنا عايزه كل مرة مش مرة كل ميت سنة.","صح، بس أنا لسه مش مبسوط، فاضل أسئلة.","حلو. اهدى بقى مفيش داعي تتفاخر.","عدّت. كمّل قبل ما تغلط."],
+ part:["نص إجابة... زي ورقة امتحان نص مليانة بالظبط.","قربت، بس «قربت» ما بتجيبش درجات.","ناقصك كلمات أساسية. الإجابة دي كوباية شاي نص مليانة.","فاضل شوية، ماتقفش عند أول سطر زي كل مرة.","إنت عارف الموضوع من بعيد لبعيد. قرّب."],
+ wrong:["الاختيار ده ما لوش علاقة بالسلايد، كأنك دوست وإنت نايم.","ده مش غلط بس، ده اختراع جديد في علم الأشعة!","لو الإجابة دي اتعرضت على اللجنة هيعملوا اجتماع طارئ.","في سلايد كامل بيقول عكس كده. اتفرجت عليه؟","الإجابة دي خدت وقتها بس ما خدتش الصح."],
+ empty:["سيبت الورقة فاضية؟ على الأقل اكتب اسمك!","الصمت مش إجابة يا بطل.","وده رد فعل مين؟ اكتب حاجة."],
+ self1:["بتقول إنك عرفتها؟ ماشي، هصدقك المرة دي.","صح بحسب كلامك. أنا هعدّيها بس عيني عليك."],
+ self0:["اعترفت إنك غلطت. الصراحة أول خطوة، التاني المذاكرة.","غلط وبتعترف؟ احترمت الصراحة، مش الإجابة."]};
+const FINAL={top:["عدّيت بتفوق. حاسس إنك اتجهزت؟ لأ ده أنا اللي مبسوط على غير العادة.","نتيجة محترمة. ماتخليش ده يعمل لك غرور."],pass:["عدّيت... بالعافية. مش هديك لقب الفنان.","عدّيت، بس لسه في ثغرات. روح اقفلها."],low:["رسبت. روح راجع وارجع، ومعاك قلم المرة الجاية.","النتيجة دي محتاجة مراجعة جدية، مش دعاء."],zero:["ده مش امتحان، ده تمرين على الغلط بالظبط! ابدأ من السلايد الأول."]};
+function pickL(cat){DR.bag=DR.bag||{};const L=LINES[cat];if(!DR.bag[cat]||!DR.bag[cat].length){let b=shuf(L.map((_,i)=>i));if(L.length>1&&b[b.length-1]===DR.last[cat])b.unshift(b.pop());DR.bag[cat]=b}const i=DR.bag[cat].pop();DR.last[cat]=i;return L[i]}
 let DR=null;
-window.labDoc=function(sj){const p=shuf(rpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة تسميع للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,ok:0,show:false,say:"اجلس. هسألك وانت تجاوب. وماتحاولش تضحك عليا.",done:false};goLabTo("lab2:doc")};
+window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:"اجلس. هسألك واختار صح، وماتحاولش تضحك عليا.",done:false,last:{}};goLabTo("lab2:doc")};
 function docView(){
  if(!DR)return `<div class="card center">مفيش جلسة.</div>`;
- if(DR.done){const r=DR.ok/DR.q.length,pass=r>=0.6;
-  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.ok}/${DR.q.length}</div><p dir="rtl"><b>${pass?"عدّيت... المرة دي. ماتتعودش.":"ارجع ذاكر وتعالى تاني. مش هسمح لك تعدي كده."}</b></p><p class="small" dir="rtl">دي شخصية كوميدية بس، مش دكتور حقيقي. التقييم بتقيّمه انت بنفسك بعد ما تشوف الإجابة النموذجية.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
+ if(DR.done){const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=FINAL[cat][Math.floor(Math.random()*FINAL[cat].length)],pass=r>=0.6;
+  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><div class="docbub" dir="rtl" style="margin:10px 0">${msg}</div><p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
  const it=DR.q[DR.k];
  let h=`<div class="card"><div class="docrow"><div class="docface">${MOOD[DR.mood]}</div><div class="docbub" dir="rtl">${DR.say}</div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length} · ${DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
- if(!DR.show)h+=`<div class="small" dir="rtl" style="margin:8px 0">جاوب بصوت عالي أو في دماغك، وبعدين شوف الإجابة وقيّم نفسك بصدق.</div><button class="btn" onclick="labDocShow()">اعرض الإجابة النموذجية</button>`;
- else h+=`<div class="fb ok" style="direction:ltr;text-align:left">${it.ans}${it.w?`<span class="ar">${it.w}</span>`:""}</div><div class="tn2"><button class="btn" onclick="labDocGrade(1)">جاوبت صح ✅</button><button class="btn ghost" onclick="labDocGrade(0)">غلطت ❌</button></div>`;
+ it.o.forEach((op,i)=>{let c="opt";if(DR.lock){if(i===it.a)c+=" ok";else if(i===DR.sel)c+=" bad"}h+=`<button class="${c}" ${DR.lock?"disabled":""} onclick="labDocAns(${i})">${op}</button>`});
+ if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
-window.labDocShow=function(){DR.show=true;render()};
-window.labDocGrade=function(ok){const it=DR.q[DR.k];if(window.labRec)labRec(it.k,!!ok);logAct("r",!!ok,it.lid);
- if(ok){DR.ok++;DR.mood=Math.min(4,DR.mood+1);DR.say=GOOD[Math.floor(Math.random()*GOOD.length)]}else{DR.mood=Math.max(0,DR.mood-1);DR.say=BAD[Math.floor(Math.random()*BAD.length)]}
- DR.show=false;DR.k++;if(DR.k>=DR.q.length){DR.done=true;if(DR.ok/DR.q.length>=0.6)ach("docPass");save()}render();window.scrollTo(0,0)};
+window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
+ if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1)}else DR.mood=Math.max(0,DR.mood-1);DR.say=pickL(ok?"right":"wrong");render()};
+window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");save()}else DR.say="السؤال اللي بعده. ركّز المرة دي.";render();window.scrollTo(0,0)};
 /* ===== step mode (#13) ===== */
 let ST=null;
 function parseSteps(html,title){
@@ -1461,7 +1466,7 @@ window.labOffRefresh=async function(){const o=document.getElementById("offres");
 window.__s2=function(){return{CH:CH,MK:MK,DR:DR,ER:ER,ST:ST}};
 /* ===== hub additions + router ===== */
 function hub2(){
- let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. جاوب بصوت عالي، شوف الإجابة، وقيّم نفسك بصدق، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
+ let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هو اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
  h+=`<button class="card labrow lab-steps" onclick="labStepsList()"><b>🧪 وضع المعمل · خطوة بخطوة</b><span class="small">إجراءات مرقمة وبعدها اختبار ترتيب</span></button>`;
  h+=`<button class="card labrow lab-chal" onclick="goLab('lab2:chal')"><b>🤝 تحدي الصحاب</b><span class="small">كود + نتيجة، من غير سيرفر</span></button>`;
  h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
