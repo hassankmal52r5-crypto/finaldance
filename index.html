@@ -1290,21 +1290,20 @@ const _h=home;home=function(){_h();app.innerHTML=`<button class="card labcard" o
 /* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
 const LG=(function(){
 const MK="jinolab.lines.v1";let mem={};try{mem=JSON.parse(localStorage.getItem(MK)||"{}")}catch(e){mem={}}
-const recent={};
+
 function save(){try{localStorage.setItem(MK,JSON.stringify(mem))}catch(e){}}
 function ri(n){return Math.floor(Math.random()*n)}
 function gen(cat,O,C,E,fill){
  const total=O.length*C.length*E.length;let used=mem[cat]||[];
  if(used.length>=total*0.98){used=[];mem[cat]=used}
- const set=new Set(used);const rc=recent[cat]=recent[cat]||{o:[],c:[]};
+ const set=new Set(used);const cn=mem["n_"+cat]=mem["n_"+cat]||{o:[],c:[],e:[]};
+ function mn(a,L){while(a.length<L)a.push(0);const m=Math.min.apply(null,a.slice(0,L));const r=[];for(let x=0;x<L;x++)if(a[x]===m)r.push(x);return r}
  let i,j,k,key,t=0;
- do{i=ri(O.length);j=ri(C.length);k=ri(E.length);key=i+"."+j+"."+k;t++}
- while(t<120&&(set.has(key)||(t<80&&(rc.o.indexOf(i)>=0||rc.c.indexOf(j)>=0))));
- if(set.has(key)){for(i=0;i<O.length&&set.has(key);i++)for(j=0;j<C.length&&set.has(key);j++)for(k=0;k<E.length;k++){key=i+"."+j+"."+k;if(!set.has(key))break}}
- used.push(key);mem[cat]=used;save();
- rc.o.push(i);rc.c.push(j);if(rc.o.length>4)rc.o.shift();if(rc.c.length>4)rc.c.shift();
+ do{const po=mn(cn.o,O.length),pc=mn(cn.c,C.length),pe=mn(cn.e,E.length);i=po[ri(po.length)];j=pc[ri(pc.length)];k=pe[ri(pe.length)];key=i+"."+j+"."+k;t++;if(t>20&&set.has(key)){i=ri(O.length);j=ri(C.length);k=ri(E.length);key=i+"."+j+"."+k}}while(t<200&&set.has(key));
+ cn.o[i]++;cn.c[j]++;cn.e[k]++;used.push(key);mem[cat]=used;save();
  let o=O[i];if(fill)o=fill(o);
- return o+" "+C[j]+". "+E[k]}
+ const c=C[j];const sep=/[؟!.…]$/.test(c)?" ":". ";
+ return o+" "+c+sep+E[k]}
 const D={
 right:[["صح.","أيوه.","تمام.","ماشي.","جامد.","عدّت.","بص بقى،","هو إيه ده؟","احا،","لا لا لا،","مممم،","طيب،"],
 ["الإجابة دي صح وأنا مش مبسوط","إنت جاوبت صح وده بيقلقني","السلايد كان معاك المرة دي","ده المستوى اللي أنا عايزه","معلومتك سليمة بالظبط","ماكنتش متوقع منك ده","جبتها من أول مرة من غير دوشة","الإجابة كاملة ومظبوطة","أنا شايف مجهود حقيقي هنا","المعلومة دي في السلايد فعلاً","الاختيار ده بتاع واحد مذاكر","إنت دلوقتي بتفكر مش بتخمّن","ولا غلطة في الجملة دي","مخك اشتغل على غير عادته"],
