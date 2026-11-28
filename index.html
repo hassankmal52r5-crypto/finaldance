@@ -194,6 +194,15 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .erow{display:flex;align-items:center;gap:10px;direction:rtl;margin:8px 0}.erow input{flex:1;padding:8px;border:1px solid #c4b5fd;border-radius:10px;font-size:14px}
 .prow2{border-top:1px solid #e5e7eb;padding:10px 0;direction:rtl;text-align:right}.prow3{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.prow3 .btn{width:auto;padding:6px 14px}
 .sec .jitem{background:#faf5ff;border:1px solid #e9d5ff;border-radius:12px;padding:10px 12px;margin-top:12px}
+.lvbig{font-size:18px;margin:6px 0}.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.badge{border:1px solid #e5e7eb;border-radius:12px;padding:8px;text-align:center;opacity:.55;background:#f9fafb}.badge.on{opacity:1;background:#faf5ff;border-color:#c4b5fd}.badge b{display:block;font-size:13px}.badge span{font-size:11px;color:#6b7280}
+.docrow{display:flex;gap:10px;align-items:center;margin-bottom:8px}.docface{font-size:44px}.docbub{background:#fef3c7;border-radius:14px;padding:10px 12px;font-weight:700;flex:1}
+.stbtn{display:block;width:100%;text-align:left;border:0;background:#f5f3ff;border-radius:10px;padding:10px;margin-top:8px;font-family:inherit;cursor:pointer}.stbtn span{display:block}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots span{flex:1;height:6px;border-radius:3px;background:#e5e7eb}.dots span.on{background:var(--purple)}.dots span.dn{background:#a78bfa}
+.stepbox{background:#faf5ff;border-radius:14px;padding:14px;margin-bottom:10px}.stepno{font-weight:800;color:var(--purple);margin-bottom:6px}.steptxt{font-size:16px;line-height:1.7}
+.stopt{display:block;width:100%;text-align:left;border:2px solid #e5e7eb;background:#fff;border-radius:12px;padding:10px;margin-top:8px;font-family:inherit;font-size:14px;cursor:pointer}.stopt.pk{background:#ede9fe;border-color:#a78bfa}.stopt.bad{border-color:#ef4444;background:#fee2e2}
+.chin{width:100%;box-sizing:border-box;border:2px solid #e5e7eb;border-radius:10px;padding:8px;font-family:inherit;margin:6px 0;font-size:14px}
+.qgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.qn{width:34px;height:34px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-family:inherit;cursor:pointer}.qn.dn{background:#ede9fe;border-color:#a78bfa}.qn.on{outline:2px solid var(--purple)}
+.opt.pk2{background:#ede9fe;border-color:#7c3aed}mark{background:#fde68a;border-radius:3px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -1004,6 +1013,13 @@ const TOUR=[
  {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
+ {go:"lab",sel:".lab-lvl",text:"مستواك وأوسمتك: نقط من إجاباتك الصح ونقط الألعاب، ومستوى السرعة من أفضل تحدي 60 ثانية. الأوسمة الرمادي لسه مقفولة وتحت كل واحد شرطه."},
+ {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة تسميع. جاوب بصوت عالي، اعرض الإجابة النموذجية وقيّم نفسك بصدق، ومزاجه بيتغير حسب أدائك."},
+ {go:"lab",sel:".lab-steps",text:"وضع المعمل: إجراءات ومراحل مرقمة من السلايدات، تتعلمها خطوة بخطوة وبعدها تختبر نفسك بترتيبها. القايمة بتطلع من الأقسام اللي فيها خطوات مرقمة فعلاً."},
+ {go:"lab",sel:".lab-chal",text:"تحدي الصحاب: بتولّد كود لمادة، صاحبك يكتبه، الاتنين تلعبوا نفس الـ10 أسئلة وتبعتوا لبعض نص النتيجة وتقارنوا. من غير سيرفر، فهو للمرح."},
+ {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
+ {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من الكروت، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
+ {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
  {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم ده بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
 ];
@@ -1189,7 +1205,7 @@ function labGo(mode,sj){
  if(mode==="rescue"){let k=weakKeys(sj);const L=LB();const rest=shuf(allQKeys(sj).filter(x=>k.indexOf(x)<0&&!(L.srs[x]&&L.srs[x].b>=3)));k=k.concat(rest).slice(0,60);start("rescue",sj,k,600);return}
  if(mode==="blitz"){start("blitz",sj,shuf(allQKeys(sj)),60);return}
 }
-window.labGo=labGo;window.__labR=function(){return R};
+window.labGo=labGo;window.labRec=rec;window.__labR=function(){return R};
 window.labMist=function(lid){const L=LB();const k=Object.keys(L.srs).filter(x=>x.split("|")[0]===lid&&L.srs[x].w>0).sort((a,b)=>L.srs[b].w-L.srs[a].w).slice(0,15);start("mist",subjOf(lid),k)};
 window.goLab=function(x){cur=x||"lab";render();window.scrollTo(0,0)};
 window.goLabTo=function(x){cur=x;render();window.scrollTo(0,0)};
@@ -1267,6 +1283,202 @@ function labRender(){
 }
 const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
 const _h=home;home=function(){_h();app.innerHTML=`<button class="card labcard" onclick="goLab()"><div><b>Jino Lab 🧪</b><div class="small" style="color:#fff;opacity:.9">مراجعة ذكية · إنقاذ ليلة الامتحان · تحدي 60 ثانية · عدّاد الامتحان</div></div><span class="wgo">افتح</span></button>`+app.innerHTML};
+})();
+/* ---------- Jino Lab stage 2 ---------- */
+(function(){
+const SUBJ=['ct','bio','np','photo','tech'];
+function Z2(){const L=S.lab||(S.lab={});if(!L.s2)L.s2={};const z=L.s2;if(!z.ach)z.ach={};if(!z.chal)z.chal={};if(!z.mock)z.mock={};if(!z.xp)z.xp=0;if(!z.name)z.name="";if(!z.err)z.err={};return z}
+function lecsOf(sj){return builtLecs(sj)}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seedShuf(arr,seed){const r=mulb(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function strip(h){return h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}
+function sname(s){return SUBJECTS[s].name}
+function qpool(sj){const r=[];lecsOf(sj).forEach(l=>DATA[l].quiz.forEach((q,i)=>r.push({lid:l,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:l+"|q|"+i})));return r}
+function rpool(sj){const r=[];lecsOf(sj).forEach(l=>DATA[l].recall.forEach((q,i)=>r.push({lid:l,i:i,q:q.q,ans:q.a,w:q.w,k:l+"|r|"+i})));return r}
+function addXP(n){Z2().xp+=n;save()}
+function ach(k,v){const z=Z2();if(v===undefined)v=1;if((z.ach[k]||0)<v)z.ach[k]=v;save()}
+function subjBtns(fn){return `<div class="lgrid">`+SUBJ.map(s=>`<button class="lbtn" onclick="${fn}('${s}')">${SUBJECTS[s].short}</button>`).join("")+`</div>`}
+let TM2=0;function stopT(){clearInterval(TM2);TM2=0}
+/* ===== levels & badges (#20) ===== */
+const LV=[[0,"طالب مستجد"],[30,"متدرب أشعة"],[100,"فني تحميض"],[250,"فني أشعة"],[500,"أخصائي"],[900,"استشاري"],[1500,"أسطورة الأشعة"]];
+const SPD=[[0,"سلحفاة 🐢"],[5,"ماشي 🚶"],[10,"جري 🏃"],[15,"سريع ⚡"],[20,"صاروخ 🚀"],[30,"برق ⚡⚡"]];
+function totals(){const L=S.lab||{},srs=L.srs||{};let c=0;const subs={};Object.keys(srs).forEach(k=>{const e=srs[k];c+=e.a-e.w;subs[k.split("|")[0].replace(/\d+$/,"")]=1});const z=Z2();const b=Math.max.apply(null,[0].concat(Object.keys(L.best60||{}).map(k=>L.best60[k])));return{c:c,xp:c+z.xp,best:b,subs:Object.keys(subs).length}}
+const BADGES=[
+ ["أول 10 صح","10 إجابات صح",t=>t.c>=10],["100 إجابة صح","100 إجابة صح",t=>t.c>=100],["500 إجابة صح","500 إجابة صح",t=>t.c>=500],
+ ["⚡ 10 في دقيقة","10 صح في تحدي الـ60 ثانية",t=>t.best>=10],["🚀 20 في دقيقة","20 صح في تحدي الـ60 ثانية",t=>t.best>=20],
+ ["كل المواد","جاوب في المواد الخمسة",t=>t.subs>=5],
+ ["📝 خلصت امتحان","امتحان تجريبي كامل",t=>Z2().ach.mock>=1],["🎯 امتحان 80%+","درجة 80% أو أكتر في امتحان تجريبي",t=>Z2().ach.mock80>=1],
+ ["🕵️ مناظرة نضيفة","10/10 في مناظرة الغلطة",t=>Z2().ach.errPerfect>=1],["👨‍⚕️ عدّيت الدكتور","عدّيت امتحان الدكتور الغاضب",t=>Z2().ach.docPass>=1],
+ ["🤝 تحدي صحاب","لعبت تحدي بكود",t=>Z2().ach.chal>=1],["🧪 وضع المعمل","خلصت ترتيب خطوات إجراء",t=>Z2().ach.steps>=1]];
+function lvlCard(){
+ const t=totals();let li=0;LV.forEach((x,i)=>{if(t.xp>=x[0])li=i});
+ const cur0=LV[li],nxt=LV[li+1],pc=nxt?Math.round((t.xp-cur0[0])/(nxt[0]-cur0[0])*100):100;
+ let si=0;SPD.forEach((x,i)=>{if(t.best>=x[0])si=i});
+ let h=`<div class="card lab-lvl"><h3 style="margin-top:0">🏅 مستواك وأوسمتك</h3><div class="lvbig"><b>المستوى ${li+1}</b> · ${cur0[1]}</div><div class="bar"><div style="width:${pc}%"></div></div><div class="small" dir="rtl">${t.xp} نقطة${nxt?" · باقي "+(nxt[0]-t.xp)+" على "+nxt[1]:" · وصلت لآخر مستوى"}</div><div class="small" dir="rtl" style="margin-top:6px">مستوى السرعة: <b>${SPD[si][1]}</b> (أفضل تحدي 60 ثانية: ${t.best})</div><div class="small" dir="rtl" style="margin-top:4px">النقط = إجاباتك الصح + نقط الألعاب. الأوسمة بتتفتح لوحدها.</div><div class="bgrid">`;
+ BADGES.forEach(b=>{const on=b[2](t);h+=`<div class="badge ${on?"on":""}" title="${b[1]}"><b>${b[0]}</b><span>${on?"✅":b[1]}</span></div>`});
+ return h+`</div></div>`}
+/* ===== angry doctor (#7) ===== */
+const GOOD=["ممم... صح. بس ماتفرحش.","أيوه كده. كمّل.","حلو. أول مرة أسمع حاجة صح النهاردة.","صح. اللي بعده.","تمام، بس كنت عايزها أسرع."];
+const BAD=["إيه ده؟! ده كلام يتقال قدامي؟!","غلط! ارجع اقرا السلايد!","مين اللي علّمك كده؟ استغفر الله.","لأ لأ لأ... هنعيدها.","دا أنا كنت بحسبك أحسن من كده!"];
+const MOOD=["😡","😠","😐","🙂","😊"];
+let DR=null;
+window.labDoc=function(sj){const p=shuf(rpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة تسميع للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,ok:0,show:false,say:"اجلس. هسألك وانت تجاوب. وماتحاولش تضحك عليا.",done:false};goLabTo("lab2:doc")};
+function docView(){
+ if(!DR)return `<div class="card center">مفيش جلسة.</div>`;
+ if(DR.done){const r=DR.ok/DR.q.length,pass=r>=0.6;
+  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.ok}/${DR.q.length}</div><p dir="rtl"><b>${pass?"عدّيت... المرة دي. ماتتعودش.":"ارجع ذاكر وتعالى تاني. مش هسمح لك تعدي كده."}</b></p><p class="small" dir="rtl">دي شخصية كوميدية بس، مش دكتور حقيقي. التقييم بتقيّمه انت بنفسك بعد ما تشوف الإجابة النموذجية.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
+ const it=DR.q[DR.k];
+ let h=`<div class="card"><div class="docrow"><div class="docface">${MOOD[DR.mood]}</div><div class="docbub" dir="rtl">${DR.say}</div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length} · ${DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
+ if(!DR.show)h+=`<div class="small" dir="rtl" style="margin:8px 0">جاوب بصوت عالي أو في دماغك، وبعدين شوف الإجابة وقيّم نفسك بصدق.</div><button class="btn" onclick="labDocShow()">اعرض الإجابة النموذجية</button>`;
+ else h+=`<div class="fb ok" style="direction:ltr;text-align:left">${it.ans}${it.w?`<span class="ar">${it.w}</span>`:""}</div><div class="tn2"><button class="btn" onclick="labDocGrade(1)">جاوبت صح ✅</button><button class="btn ghost" onclick="labDocGrade(0)">غلطت ❌</button></div>`;
+ return h+`</div>`}
+window.labDocShow=function(){DR.show=true;render()};
+window.labDocGrade=function(ok){const it=DR.q[DR.k];if(window.labRec)labRec(it.k,!!ok);logAct("r",!!ok,it.lid);
+ if(ok){DR.ok++;DR.mood=Math.min(4,DR.mood+1);DR.say=GOOD[Math.floor(Math.random()*GOOD.length)]}else{DR.mood=Math.max(0,DR.mood-1);DR.say=BAD[Math.floor(Math.random()*BAD.length)]}
+ DR.show=false;DR.k++;if(DR.k>=DR.q.length){DR.done=true;if(DR.ok/DR.q.length>=0.6)ach("docPass");save()}render();window.scrollTo(0,0)};
+/* ===== step mode (#13) ===== */
+let ST=null;
+function parseSteps(html,title){
+ const hasOl=/<ol/.test(html);
+ let items=[...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(x=>x[1]);
+ if(items.length>=3&&(hasOl||/\bsteps?\b|step by step|process|procedure|stages?|sequence|acquisition|workflow|path/i.test(title)))return items;
+ const parts=html.split(/\(\d+\)\s*/);
+ if(parts.length>=4&&/\(1\)/.test(html)){const r=parts.slice(1).map(s=>s.replace(/[;؛،,.\s]+$|<\/p>\s*$/g,"").replace(/\s*(and|و)\s*$/,""));return r}
+ return null}
+let _stepList=null;
+function stepList(){if(_stepList)return _stepList;const r=[];
+ SUBJ.forEach(sj=>lecsOf(sj).forEach(l=>DATA[l].sections.forEach((sec,si)=>sec.blocks.forEach((b,bi)=>{const st=parseSteps(b.en,sec.title_en);if(st&&st.length>=3&&st.length<=12){let ar=parseSteps(b.ar||"",sec.title_en+" steps");if(!ar||ar.length!==st.length)ar=null;r.push({sj:sj,lid:l,si:si,bi:bi,title:sec.title_en,steps:st,ar:ar})}}))));
+ return _stepList=r}
+window.labStepsList=function(){goLabTo("lab2:steps")};
+function stepsListView(){const L=stepList();let h=`<div class="card"><h3 style="margin-top:0">🧪 وضع المعمل · خطوة بخطوة</h3><p class="small" dir="rtl">إجراءات ومراحل مرقمة من السلايدات (${L.length} إجراء). افتح واحد تتعلمه خطوة بخطوة، وبعدها اختبر ترتيبه.</p></div>`;
+ SUBJ.forEach(sj=>{const rows=L.map((x,i)=>({x:x,i:i})).filter(o=>o.x.sj===sj);if(!rows.length)return;
+  h+=`<details class="card"><summary><b>${sname(sj)}</b> <span class="small">· ${rows.length}</span></summary>`+rows.map(o=>`<button class="stbtn" onclick="labStep(${o.i})" dir="ltr"><b>${o.x.title}</b><span class="small">${DATA[o.x.lid].lec} · ${o.x.steps.length} steps</span></button>`).join("")+`</details>`});
+ return h}
+window.labStep=function(i){const x=stepList()[i];ST={i:i,x:x,k:0,mode:"learn",order:[],picked:[],bad:0};goLabTo("lab2:step")};
+function stepView(){
+ if(!ST)return `<div class="card center">اختار إجراء الأول.</div>`;
+ const x=ST.x,n=x.steps.length;
+ if(ST.mode==="learn"){
+  let h=`<div class="card"><div class="small" dir="ltr">${DATA[x.lid].lec}</div><h3 style="margin:4px 0 10px" dir="ltr">${x.title}</h3><div class="dots">`+x.steps.map((_,j)=>`<span class="${j===ST.k?"on":j<ST.k?"dn":""}"></span>`).join("")+`</div><div class="stepbox" dir="ltr"><div class="stepno">Step ${ST.k+1} / ${n}</div><div class="steptxt">${x.steps[ST.k]}</div>${x.ar?`<div class="ar" dir="rtl" style="text-align:right;margin-top:8px">${x.ar[ST.k]}</div>`:""}</div><div class="tn2"><button class="btn ghost" ${ST.k?"":"disabled"} onclick="labStepGo(-1)">السابق</button>`;
+  if(ST.k<n-1)h+=`<button class="btn" onclick="labStepGo(1)">التالي</button>`;else h+=`<button class="btn" onclick="labStepQuiz()">اختبرني في الترتيب</button>`;
+  return h+`</div></div>`}
+ if(ST.mode==="quiz"){
+  let h=`<div class="card"><h3 style="margin-top:0" dir="ltr">${x.title}</h3><p class="small" dir="rtl">دوس على الخطوات بالترتيب الصح. اللي اخترته بيظهر مرقّم. غلطات: <b>${ST.bad}</b></p>`;
+  ST.order.forEach(j=>{const pk=ST.picked.indexOf(j);h+=`<button class="stopt ${pk>=0?"pk":""} ${ST.flash===j?"bad":""}" ${pk>=0?"disabled":""} onclick="labStepPick(${j})" dir="ltr">${pk>=0?"<b>"+(pk+1)+".</b> ":""}${strip(x.steps[j]).slice(0,110)}</button>`});
+  return h+`</div>`}
+ return `<div class="card center"><div class="score-big">${ST.bad===0?"🎯":"✅"}</div><p><b>${ST.bad===0?"ترتيب صح من أول مرة!":"خلصت الترتيب بـ "+ST.bad+" غلطة"}</b></p><button class="btn" onclick="labStep(${ST.i})">من الأول</button><button class="btn ghost" onclick="goLabTo('lab2:steps')">إجراء تاني</button></div>`}
+window.labStepGo=function(d){ST.k=Math.max(0,Math.min(ST.x.steps.length-1,ST.k+d));render()};
+window.labStepQuiz=function(){const n=ST.x.steps.length;ST.mode="quiz";ST.order=shuf([...Array(n).keys()]);if(ST.order.every((v,i)=>v===i))ST.order.reverse();ST.picked=[];ST.bad=0;ST.flash=-1;render()};
+window.labStepPick=function(j){if(j===ST.picked.length){ST.picked.push(j);ST.flash=-1;if(ST.picked.length===ST.x.steps.length){ST.mode="done";ach("steps");addXP(3)}}else{ST.bad++;ST.flash=j}render()};
+/* ===== friends challenge (#14) ===== */
+let CH=null;
+function chQs(code){const m=/^JL-(ct|bio|np|photo|tech)-([0-9a-z]+)$/i.exec(code.trim());if(!m)return null;const sj=m[1].toLowerCase(),seed=parseInt(m[2],36),p=qpool(sj);if(!p.length)return null;return{sj:sj,seed:seed,code:"JL-"+sj+"-"+m[2].toLowerCase(),qs:seedShuf(p,seed).slice(0,10)}}
+window.labChalNew=function(sj){const seed=Math.floor(Math.random()*1e9)+1;chStart("JL-"+sj+"-"+seed.toString(36))};
+window.labChalJoin=function(){const v=(document.getElementById("chcode")||{}).value||"";if(!chQs(v)){alert("الكود مش مظبوط. شكله: JL-ct-xxxxx");return}chStart(v)};
+function chStart(code){const c=chQs(code);CH={c:c,k:0,score:0,sel:null,lock:false,t0:Date.now(),done:false};goLabTo("lab2:chal:play")}
+function chIntro(){const z=Z2();
+ let h=`<div class="card"><h3 style="margin-top:0">🤝 تحدي الصحاب</h3><p class="small" dir="rtl">من غير سيرفر: اختار مادة يتولد كود، ابعته لصاحبك، الاتنين تلعبوا نفس الـ10 أسئلة، وبعدين تبعتوا لبعض "نتيجة" وتقارنوا. ملحوظة: النتيجة نص بيتبعت يدوي فمفيش حاجة تمنع حد يغيّره، فهو للمرح مش لإثبات حاجة. ولازم الاتنين على نفس نسخة التطبيق.</p><div class="small" dir="rtl">اسمك في النتيجة:</div><input class="chin" id="chname" value="${(z.name||"").replace(/"/g,"")}" placeholder="اسمك" onchange="labChName(this.value)"><div class="small" dir="rtl" style="margin-top:10px">1) ابدأ تحدي جديد:</div>${subjBtns("labChalNew")}<div class="small" dir="rtl" style="margin-top:10px">2) عندك كود من صاحبك؟</div><input class="chin" id="chcode" dir="ltr" placeholder="JL-ct-xxxxx"><button class="btn" onclick="labChalJoin()">العب بالكود ده</button></div>`;
+ h+=`<div class="card"><div class="small" dir="rtl"><b>قارن نتيجتين:</b> الصق نتيجة صاحبك هنا (تبدأ بـ JLR)</div><textarea class="chin" id="chfr" dir="ltr" rows="2" placeholder="JLR:..."></textarea><button class="btn ghost" onclick="labChalCmp()">قارن</button><div id="chcmp"></div></div>`;
+ const ks=Object.keys(z.chal);if(ks.length)h+=`<div class="card"><b>آخر تحدياتك:</b>`+ks.slice(-5).reverse().map(k=>`<div class="small" dir="ltr">${k} → ${z.chal[k].score}/10 · ${z.chal[k].secs}s</div>`).join("")+`</div>`;
+ return h}
+window.labChName=function(v){Z2().name=v.replace(/[:\n]/g," ").slice(0,20);save()};
+function chResult(){const z=Z2(),secs=Math.round((CH.end-CH.t0)/1000);return "JLR:"+CH.c.code+":"+CH.score+"/10:"+secs+":"+(z.name||"?")}
+function chView(){
+ if(!CH)return `<div class="card center">ابدأ تحدي الأول.</div>`;
+ if(CH.done){const r=chResult();return `<div class="card center"><div class="score-big">${CH.score}/10</div><p class="small">الوقت: ${Math.round((CH.end-CH.t0)/1000)} ثانية · الكود ${CH.c.code}</p><p class="small" dir="rtl">ابعت النص ده لصاحبك:</p><textarea class="chin" id="chres" dir="ltr" rows="2" readonly onclick="this.select()">${r}</textarea><button class="btn" onclick="labChalCopy()">انسخ النتيجة</button><button class="btn ghost" onclick="goLabTo('lab2:chal')">رجوع للتحدي</button></div>`}
+ const q=CH.c.qs[CH.k];
+ let h=`<div class="card"><div class="ltop"><b>تحدي ${CH.c.code}</b><span class="small">${CH.k+1}/10</span></div><div class="small">${DATA[q.lid].name} · ${DATA[q.lid].lec}</div><div class="q">${q.q}</div>`;
+ q.o.forEach((op,i)=>{let c="opt";if(CH.lock){if(i===q.a)c+=" ok";else if(i===CH.sel)c+=" bad"}h+=`<button class="${c}" ${CH.lock?"disabled":""} onclick="labChalAns(${i})">${op}</button>`});
+ if(CH.lock)h+=`<div class="fb ${CH.sel===q.a?"ok":"bad"}">${CH.sel===q.a?"✅ Correct":"❌ Not quite"}<span class="ar">${q.w||""}</span></div><button class="btn" onclick="labChalNext()">${CH.k>=9?"النتيجة":"التالي"}</button>`;
+ return h+`</div>`}
+window.labChalAns=function(i){if(CH.lock)return;const q=CH.c.qs[CH.k],ok=i===q.a;CH.lock=true;CH.sel=i;if(ok)CH.score++;if(window.labRec)labRec(q.k,ok);logAct("q",ok,q.lid);render()};
+window.labChalNext=function(){CH.k++;CH.lock=false;CH.sel=null;if(CH.k>=10){CH.done=true;CH.end=Date.now();const z=Z2();z.chal[CH.c.code]={score:CH.score,secs:Math.round((CH.end-CH.t0)/1000)};ach("chal");save()}render();window.scrollTo(0,0)};
+window.labChalCopy=function(){const t=document.getElementById("chres");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}};
+window.labChalCmp=function(){const f=(document.getElementById("chfr").value||"").trim().split(":");const out=document.getElementById("chcmp");
+ if(f[0]!=="JLR"||f.length<5){out.innerHTML=`<div class="small" style="color:#dc2626">النص ده مش نتيجة تحدي.</div>`;return}
+ const code=f[1],sc=parseInt(f[2]),secs=parseInt(f[3]),nm=f.slice(4).join(":"),mine=Z2().chal[code];
+ if(!mine){out.innerHTML=`<div class="small" dir="rtl">لسه ما لعبتش التحدي ده (${code}). الصق الكود في خانة الكود واللعب الأول.</div>`;return}
+ const win=mine.score>sc||(mine.score===sc&&mine.secs<secs),tie=mine.score===sc&&mine.secs===secs;
+ out.innerHTML=`<div class="card center"><div><b>${Z2().name||"أنت"}</b>: ${mine.score}/10 · ${mine.secs}s</div><div><b>${nm}</b>: ${sc}/10 · ${secs}s</div><p><b>${tie?"تعادل 🤝":win?"كسبت 🏆":"صاحبك كسب 😅"}</b></p><div class="small" dir="rtl">الأعلى درجة يكسب، ولو تعادلتوا الأسرع.</div></div>`};
+/* ===== mock exam per subject (#23) ===== */
+let MK=null;
+window.labMockSetup=function(sj){MK={sj:sj,phase:"setup",n:Math.min(30,qpool(sj).length),min:45}; goLabTo("lab2:mock")};
+window.labMockCfg=function(){const n=+document.getElementById("mkn").value,m=+document.getElementById("mkm").value;MK.n=n;MK.min=m;labMockStart()};
+function mockPick(sj,n){const per={};qpool(sj).forEach(q=>{(per[q.lid]=per[q.lid]||[]).push(q)});Object.keys(per).forEach(k=>per[k]=shuf(per[k]));const lids=shuf(Object.keys(per)),out=[];let i=0;while(out.length<n&&lids.some(l=>per[l].length)){const l=lids[i%lids.length];i++;if(per[l].length)out.push(per[l].shift())}return shuf(out)}
+function labMockStart(){MK.qs=mockPick(MK.sj,MK.n);MK.ans={};MK.k=0;MK.phase="run";MK.end=Date.now()+MK.min*60000;render();window.scrollTo(0,0);stopT();TM2=setInterval(function(){if(!MK||MK.phase!=="run"){stopT();return}const left=Math.max(0,Math.ceil((MK.end-Date.now())/1000)),el=document.getElementById("mktime");if(el){el.textContent=pad2(Math.floor(left/60))+":"+pad2(left%60);if(left<=60)el.classList.add("hot")}if(left<=0)labMockSubmit()},500)}
+function mockView(){
+ if(!MK)return `<div class="card center">اختار مادة الأول.</div>`;
+ if(MK.phase==="setup"){const mx=qpool(MK.sj).length;
+  return `<div class="card"><h3 style="margin-top:0">📝 امتحان تجريبي · ${sname(MK.sj)}</h3><p class="small" dir="rtl">أسئلة من المادة دي بس، متوزعة على كل محاضراتها، وتتصحح في الآخر مع تحليل لكل محاضرة. معنديش مدة الامتحان الحقيقي ولا عدد أسئلته، فخليت الافتراضي 30 سؤال في 45 دقيقة وتقدر تغيّرهم لحد ما تعرف الصح.</p><div class="erow"><b>عدد الأسئلة</b><select id="mkn" class="chin">${[10,20,30,40,50,60].filter(x=>x<=mx).concat(mx<60&&[10,20,30,40,50,60].indexOf(mx)<0?[mx]:[]).map(x=>`<option ${x===MK.n?"selected":""}>${x}</option>`).join("")}</select></div><div class="erow"><b>المدة (دقيقة)</b><select id="mkm" class="chin">${[15,30,45,60,90,120].map(x=>`<option ${x===MK.min?"selected":""}>${x}</option>`).join("")}</select></div><button class="btn" onclick="labMockCfg()">ابدأ الامتحان</button></div>`}
+ if(MK.phase==="run"){const q=MK.qs[MK.k],left=Math.max(0,Math.ceil((MK.end-Date.now())/1000));
+  let h=`<div class="card"><div class="ltop"><b>امتحان ${SUBJECTS[MK.sj].short}</b><span id="mktime" class="ltime">${pad2(Math.floor(left/60))+":"+pad2(left%60)}</span></div><div class="small">سؤال ${MK.k+1}/${MK.qs.length} · اتجاوب ${Object.keys(MK.ans).length}</div><div class="q">${q.q}</div>`;
+  q.o.forEach((op,i)=>{h+=`<button class="opt ${MK.ans[MK.k]===i?"pk2":""}" onclick="labMockAns(${i})">${op}</button>`});
+  h+=`<div class="tn2"><button class="btn ghost" ${MK.k?"":"disabled"} onclick="labMockGo(-1)">السابق</button>${MK.k<MK.qs.length-1?`<button class="btn" onclick="labMockGo(1)">التالي</button>`:`<button class="btn" onclick="labMockSubmit()">سلّم الامتحان</button>`}</div><div class="qgrid">`+MK.qs.map((_,j)=>`<button class="qn ${MK.ans[j]!==undefined?"dn":""} ${j===MK.k?"on":""}" onclick="labMockJump(${j})">${j+1}</button>`).join("")+`</div><button class="btn ghost" onclick="if(confirm('تسلّم الامتحان دلوقتي؟'))labMockSubmit()">سلّم دلوقتي</button></div>`;return h}
+ const R=MK.res;let h=`<div class="card center"><div class="score-big">${R.c}/${R.n}</div><p><b>${R.p}%</b> · ${R.p>=80?"ممتاز 🔥":R.p>=60?"ناجح 👌":"محتاج مراجعة 💪"}</p><p class="small" dir="rtl">حد النجاح 60% افتراضي مني، مش من الكلية. وقت الحل: ${R.mins} دقيقة. ${R.un?`سؤال من غير إجابة: ${R.un}.`:""}</p><button class="btn" onclick="labMockSetup('${MK.sj}')">امتحان جديد</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ h+=`<div class="card"><b>تحليل المحاضرات:</b>`+R.per.map(o=>`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[o.l].lec}</b><div class="small">${o.c}/${o.n} صح</div></div><div class="bar"><div style="width:${pct(o.c,o.n)}%;background:${pct(o.c,o.n)>=60?"#22c55e":"#ef4444"}"></div></div></div>`).join("")+`</div>`;
+ if(R.wrong.length)h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+R.wrong.map(it=>`<div class="missed"><b>${it.q.q}</b><br>${it.pick===undefined?"<i>من غير إجابة</i>":"إجابتك: "+it.q.o[it.pick]}<br>Correct: ${it.q.o[it.q.a]}${it.q.w?`<span class="ar" style="display:block;direction:rtl;text-align:right">${it.q.w}</span>`:""}</div>`).join("")+`</div>`;
+ return h}
+window.labMockAns=function(i){MK.ans[MK.k]=i;render()};
+window.labMockGo=function(d){MK.k=Math.max(0,Math.min(MK.qs.length-1,MK.k+d));render();window.scrollTo(0,0)};
+window.labMockJump=function(j){MK.k=j;render();window.scrollTo(0,0)};
+window.labMockSubmit=function(){if(!MK||MK.phase!=="run")return;stopT();let c=0,un=0;const per={},wrong=[];
+ MK.qs.forEach((q,j)=>{const p=MK.ans[j],ok=p===q.a;(per[q.lid]=per[q.lid]||{l:q.lid,c:0,n:0});per[q.lid].n++;if(ok){c++;per[q.lid].c++}else wrong.push({q:q,pick:p});if(p===undefined)un++;else{if(window.labRec)labRec(q.k,ok);logAct("q",ok,q.lid)}});
+ const p=pct(c,MK.qs.length),mins=Math.max(1,Math.round((Date.now()-(MK.end-MK.min*60000))/60000));
+ MK.res={c:c,n:MK.qs.length,p:p,un:un,mins:mins,per:Object.values(per).sort((a,b)=>pct(a.c,a.n)-pct(b.c,b.n)),wrong:wrong};MK.phase="done";
+ const z=Z2(),best=z.mock[MK.sj]||0;if(p>best)z.mock[MK.sj]=p;ach("mock");if(p>=80)ach("mock80");save();render();window.scrollTo(0,0)};
+/* ===== spot the planted error (#24) ===== */
+let ER=null;
+function plant(b){const m=[...b.matchAll(/\d+(\.\d+)?/g)];if(!m.length)return null;const t=m[Math.floor(Math.random()*m.length)],v=parseFloat(t[0]);let c=[v+1,v-1,v*2,v+5,Math.round(v/2),v+10].filter(x=>x>=0&&x!==v);if(!c.length)return null;const nv=c[Math.floor(Math.random()*c.length)],ns=String(Number.isInteger(nv)?nv:Math.round(nv*10)/10);
+ return{html:b.slice(0,t.index)+"<mark>"+ns+"</mark>"+b.slice(t.index+t[0].length),was:t[0],now:ns}}
+window.labErr=function(sj){const cards=[];lecsOf(sj).forEach(l=>DATA[l].flash.forEach((c,i)=>{if(/\d/.test(c.b)&&c.b.length<260)cards.push({lid:l,f:c.f,b:c.b})}));
+ const pick=shuf(cards).slice(0,10).map((c,i)=>{const pl=i%2===0?plant(c.b):null;const p=shuf([1,0]);return{c:c,pl:pl}});
+ const items=shuf(pick.map((o,i)=>(i%2===0&&!o.pl)?{c:o.c,pl:null}:o));
+ ER={sj:sj,it:items,k:0,score:0,ans:null,done:false};goLabTo("lab2:err")};
+function errView(){
+ if(!ER)return `<div class="card center">اختار مادة.</div>`;
+ if(ER.done)return `<div class="card center"><div class="score-big">${ER.score}/${ER.it.length}</div><p><b>${ER.score===ER.it.length?"عينك ما بتفوتهاش حاجة 🕵️":ER.score>=7?"عين حلوة 👌":"محتاج تركّز أكتر في الأرقام 💪"}</b></p><p class="small" dir="rtl">الأخطاء المزروعة هنا أرقام متغيرة بس (التطبيق بيبدّل رقم في معلومة من الكروت)، فدي بتدرّبك على حفظ الأرقام.</p><button class="btn" onclick="labErr('${ER.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ const o=ER.it[ER.k];
+ let h=`<div class="card"><div class="ltop"><b>🕵️ مناظرة · ${SUBJECTS[ER.sj].short}</b><span class="small">${ER.k+1}/${ER.it.length}</span></div><div class="small">${DATA[o.c.lid].lec}</div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b>: ${ER.ans===null?(o.pl?o.pl.html.replace(/<\/?mark>/g,""):o.c.b):(o.pl?o.pl.html:o.c.b)}</div>`;
+ if(ER.ans===null)h+=`<div class="tn2"><button class="btn" onclick="labErrAns(0)">✔ المعلومة صح</button><button class="btn ghost" onclick="labErrAns(1)">🔎 فيها غلط</button></div>`;
+ else{const ok=(ER.ans===1)===!!o.pl;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ ":"❌ "}${o.pl?"فيها غلطة مزروعة: الرقم اتغير من <b>"+o.pl.was+"</b> إلى <b>"+o.pl.now+"</b>.":"المعلومة دي سليمة ومتغيرتش."}</div><div class="small" dir="ltr" style="text-align:left;margin:6px 0">الأصل من السلايد: ${o.c.b}</div><button class="btn" onclick="labErrNext()">${ER.k>=ER.it.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;if((a===1)===!!o.pl){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
+window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
+/* ===== offline (#19) ===== */
+const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
+async function cname(){const ks=await caches.keys();return ks.filter(k=>k.indexOf("jinolab")===0)[0]}
+window.labOffCheck=async function(){const o=document.getElementById("offres");o.innerHTML="بفحص...";
+ try{if(!("caches" in window))throw new Error("المتصفح مش بيدعم التخزين الأوفلاين");const n=await cname();if(!n){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">لسه مفيش نسخة متخزنة. افتح التطبيق مرة وهو أونلاين وسيبه ثواني، وبعدين افحص تاني.</div>`;return}
+  const c=await caches.open(n);let ok=0,miss=[];for(const a of ASSETS){const r=await c.match(a);if(r)ok++;else miss.push(a)}
+  let est="";try{const e=await navigator.storage.estimate();est=" · المساحة المستخدمة حوالي "+Math.round(e.usage/1048576*10)/10+" ميجا"}catch(e){}
+  let per="";try{if(navigator.storage.persisted)per=(await navigator.storage.persisted())?" · التخزين دائم ✅":" · التخزين مش مثبّت (ممكن المتصفح يمسحه لو المساحة قلّت)"}catch(e){}
+  o.innerHTML=`<div class="small" dir="rtl">${ok===ASSETS.length?"✅ كل الملفات ("+ok+"/"+ASSETS.length+") متخزنة. التطبيق هيشتغل من غير نت بكل المحاضرات والصور (الصور جوه ملف figs.js).":"⚠️ متخزن "+ok+" من "+ASSETS.length+". الناقص: "+miss.join(", ")+". دوس «حدّث» وانت أونلاين."}${est}${per}<br>نسخة الكاش: ${n}</div>`}catch(e){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">مقدرتش أفحص: ${e.message}</div>`}};
+window.labOffRefresh=async function(){const o=document.getElementById("offres");o.innerHTML="بحمّل...";
+ try{const n=await cname()||"jinolab-manual";const c=await caches.open(n);for(const a of ASSETS){const r=await fetch(new Request(a,{cache:"reload"}));if(r.ok)await c.put(a,r)}
+  let p="";try{if(navigator.storage.persist)p=(await navigator.storage.persist())?" وطلبت تخزين دائم وانقبل.":" وطلبت تخزين دائم والمتصفح مارضيش."}catch(e){}
+  o.innerHTML=`<div class="small" dir="rtl">✅ اتحدّثت كل الملفات.${p}</div>`;}catch(e){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">فشل التحميل (محتاج نت): ${e.message}</div>`}};
+window.__s2=function(){return{CH:CH,MK:MK,DR:DR,ER:ER,ST:ST}};
+/* ===== hub additions + router ===== */
+function hub2(){
+ let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. جاوب بصوت عالي، شوف الإجابة، وقيّم نفسك بصدق، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
+ h+=`<button class="card labrow lab-steps" onclick="labStepsList()"><b>🧪 وضع المعمل · خطوة بخطوة</b><span class="small">إجراءات مرقمة وبعدها اختبار ترتيب</span></button>`;
+ h+=`<button class="card labrow lab-chal" onclick="goLab('lab2:chal')"><b>🤝 تحدي الصحاب</b><span class="small">كود + نتيجة، من غير سيرفر</span></button>`;
+ h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
+ h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
+ h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
+ return h}
+function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
+function s2render(){const c=cur;
+ if(c==="lab2:doc"){s2hdr("الدكتور الغاضب");app.innerHTML=docView()}
+ else if(c==="lab2:steps"){s2hdr("وضع المعمل");app.innerHTML=stepsListView()}
+ else if(c==="lab2:step"){s2hdr("وضع المعمل");app.innerHTML=stepView()}
+ else if(c==="lab2:chal"){s2hdr("تحدي الصحاب");app.innerHTML=chIntro()}
+ else if(c==="lab2:chal:play"){s2hdr("تحدي الصحاب");app.innerHTML=chView()}
+ else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
+ else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
+ else{cur="lab";render()}}
+const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();if(cur&&cur.indexOf("lab2:")===0){s2render();return}_r2();if(cur==="lab"){app.insertAdjacentHTML("afterbegin",lvlCard());app.insertAdjacentHTML("beforeend",hub2())}};
 })();
 
 render();
