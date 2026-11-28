@@ -204,6 +204,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .qgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.qn{width:34px;height:34px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-family:inherit;cursor:pointer}.qn.dn{background:#ede9fe;border-color:#a78bfa}.qn.on{outline:2px solid var(--purple)}
 .opt.pk2{background:#ede9fe;border-color:#7c3aed}mark{background:#fde68a;border-radius:3px;padding:0 2px}
 .tabs button{font-size:10.5px!important;padding:9px 0!important;white-space:nowrap}.tabs{gap:4px!important}
+@keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-8deg)}50%{transform:translate(3px,-2px) rotate(8deg)}75%{transform:translate(-2px,-2px) rotate(-5deg)}100%{transform:translate(0,0) rotate(0)}}.docface.melt{animation:shk .3s infinite;font-size:44px}
 </style>
 </head>
 <body>
@@ -1001,9 +1002,9 @@ const TOUR=[
  {go:["ct1","learn"],sel:".pic",text:"صور من سلايدات المحاضرة: أشعة وصور أجهزة ورسومات حقيقية من السلايدات نفسها وسط السكاشن (مش كل محاضرة فيها صور). دوس على الصورة تفتح بالحجم الكبير، حرّكها بإصبعك وكبّرها بزراري + و −."},
  {go:["ct1","cards"],sel:".flash",text:"كروت الحفظ: دوس على الكارت يتقلب، وبعدين قيّم نفسك بصراحة: عرفتها ولا مش عرفتها."},
  {go:["ct1","notes"],sel:".nlist",text:"تبويب Notes (قبل الكويز): مراجعة سريعة، بيطلّعلك لوحده أهم نقاط المحاضرة مترتبة بالأهمية (★ الأهم الأول)، من غير ما تكتب حاجة. زرار «الأهم بس» يعرضلك أهم النقاط بس، ولو دوست «عرض الكل» تشوف الباقي والمصطلحات الأساسية."},
- {go:["ct1","quiz"],sel:".card",text:"تبويب Doctor (كان الكويز): أسئلة المحاضرة دي اختيار من متعدد، الدكتور يحكم على كل إجابة ويرد بروست، وبعد كل إجابة الشرح بالعربي. في الآخر درجتك وأفضل نتيجة وعدد المحاولات للمحاضرة دي لوحدها، وقايمة الأسئلة اللي غلطت فيها."},
+ {go:["ct1","quiz"],sel:".card",text:"تبويب Doctor (كان الكويز): أسئلة المحاضرة دي اختيار من متعدد، الدكتور يحكم على كل إجابة ويرد بروست، وبعد كل إجابة الشرح بالعربي. في الآخر درجتك وأفضل نتيجة وعدد المحاولات للمحاضرة دي لوحدها، وقايمة الأسئلة اللي غلطت فيها. وفيه نفس مفاجأة الهستيريا لو جاوبت 3 صح ورا بعض."},
  {go:["ct1","recall"],sel:".card",text:"التسميع: جاوب من دماغك الأول، وبعدين اعرض الإجابة النموذجية وقارن وقيّم نفسك."},
- {go:["ct1","err"],sel:".card",text:"تبويب Mistake (امسك الغلطة): معلومة من كروت المحاضرة دي، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي. الأقسام اللي كروتها من غير أرقام مش بتظهر هنا."},
+ {go:["ct1","err"],sel:".card",text:"تبويب Mistake (امسك الغلطة): معلومة من كروت المحاضرة دي، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي. لو غلطت بيتريق عليك بجملة مختلفة كل مرة، ولو صح بيحترمك على مضض. الأقسام اللي كروتها من غير أرقام مش بتظهر هنا."},
  {go:["ct1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال/كارت خلصت في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
@@ -1016,7 +1017,7 @@ const TOUR=[
  {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
  {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
  {go:"lab",sel:".lab-lvl",text:"مستواك وأوسمتك: نقط من إجاباتك الصح ونقط الألعاب، ومستوى السرعة من أفضل تحدي 60 ثانية. الأوسمة الرمادي لسه مقفولة وتحت كل واحد شرطه."},
- {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك."},
+ {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك. ولو جاوبت 3 صح ورا بعض بيتجنن وكل صح زيادة بيزود هيستيريا، ولو غلطت بعدها بيرجع هادي ويضحك عليك."},
  {go:"lab",sel:".lab-steps",text:"وضع المعمل: إجراءات ومراحل مرقمة من السلايدات، تتعلمها خطوة بخطوة وبعدها تختبر نفسك بترتيبها. القايمة بتطلع من الأقسام اللي فيها خطوات مرقمة فعلاً."},
  {go:"lab",sel:".lab-chal",text:"تحدي الصحاب: بتولّد كود لمادة، صاحبك يكتبه، الاتنين تلعبوا نفس الـ10 أسئلة وتبعتوا لبعض نص النتيجة وتقارنوا. من غير سيرفر، فهو للمرح."},
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
@@ -1330,6 +1331,13 @@ const LINES={
  self0:["اعترفت إنك غلطت. الصراحة أول خطوة، التاني المذاكرة.","غلط وبتعترف؟ احترمت الصراحة، مش الإجابة."]};
 const FINAL={top:["عدّيت بتفوق. حاسس إنك اتجهزت؟ لأ ده أنا اللي مبسوط على غير العادة.","نتيجة محترمة. ماتخليش ده يعمل لك غرور."],pass:["عدّيت... بالعافية. مش هديك لقب الفنان.","عدّيت، بس لسه في ثغرات. روح اقفلها."],low:["رسبت. روح راجع وارجع، ومعاك قلم المرة الجاية.","النتيجة دي محتاجة مراجعة جدية، مش دعاء."],zero:["ده مش امتحان، ده تمرين على الغلط بالظبط! ابدأ من السلايد الأول."]};
 function pickL(cat){DR.bag=DR.bag||{};const L=LINES[cat];if(!DR.bag[cat]||!DR.bag[cat].length){let b=shuf(L.map((_,i)=>i));if(L.length>1&&b[b.length-1]===DR.last[cat])b.unshift(b.pop());DR.bag[cat]=b}const i=DR.bag[cat].pop();DR.last[cat]=i;return L[i]}
+const MELT=["استنى... دي تالت إجابة صح ورا بعض. إنت بتعمل إيه؟","رابعة صح؟! أنا بدأت أشك فيك... إنت كنت فاتح الكتاب تحت الترابيزة؟","خامسة! إنت غشيت! أنا شايفك! ورّيني إيدك!","سادسة صح ورا بعض... أنا مش مصدق عيني. حد يطلبلي الإسعاف.","سابعة؟! خلاص، أنا هسيب المهنة وأفتح كشك فول!","ثامنة!!! أنا بتكلم مع إيه؟ ده مش طالب، ده جوجل بيتنفس!","تاسعة... أنا بعيّط. أمي كانت عندها حق، كان لازم أبقى حلاق.","عاشرة!!! أنا اتجننت رسمي. سلّموني للمستشفى وقولوا للجنة النجاح للطالب ده!"];
+const MELTF=["😳","🤨","😤","🤯","😵‍💫","🤪","😭","🫠"];
+const CALM=["هههههه! كنت عارف إنك هتقع! المعجزة خلصت يا نجم.","أيوه كده رجعنا للطبيعي. كنت واثق إن الحظ مش هيكمل معاك.","هههه شوفت؟ الغش ما بيكملش. ارجع لمستواك الحقيقي.","كنت عارف! كل ده تمثيل وبعدين تفضحنا بغلطة. تعالى هزّقك بقى."];
+let _bags={};function bagPick(n,L){const b=_bags[n]=_bags[n]&&_bags[n].length?_bags[n]:shuf(L.map((_,i)=>i));return L[b.pop()]}
+const ERR_R=["ماشي، عينك حلوة. بس ماتتغرّش.","صح. أنا محترمك... شوية.","جامد، ولا رقم فات عليك. كمّل.","تمام. شكلك فعلاً مذاكر المرة دي."];
+const ERR_MISS=["ازاي ماشفتهاش؟! الرقم كان متغير وعامل زي الشمس!","قلت «صح» على معلومة متغيرة؟ ده أنا اللي اتغيرت من الصدمة.","فاتتك الغلطة وإنت بتبص عليها! نضّف نضارتك.","وقعت في الفخ ببراءة الأطفال. الرقم اتغير يا بطل."];
+const ERR_FALSE=["المعلومة سليمة وإنت قلت فيها غلط؟ بتتخيل غلطات من نفسك!","إنذار كاذب! المعلومة تمام وإنت اللي مش تمام.","شككت في معلومة صح؟ ثقتك في المحاضرة تحت الصفر.","لأ ده انت بتشوف أشباح في الأرقام. المعلومة سليمة."];
 const MOOD=["😡","😠","😐","🙂","😊"];
 let DR=null;
 window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:"اجلس. هسألك واختار صح، وماتحاولش تضحك عليا.",done:false,last:{}};goLabTo("lab2:doc")};
@@ -1338,13 +1346,16 @@ function docView(){
  if(DR.done){if(DR.lid)return lecDocDone();const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=FINAL[cat][Math.floor(Math.random()*FINAL[cat].length)],pass=r>=0.6;
   return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><div class="docbub" dir="rtl" style="margin:10px 0">${msg}</div><p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
  const it=DR.q[DR.k];
- let h=`<div class="card"><div class="docrow"><div class="docface">${MOOD[DR.mood]}</div><div class="docbub" dir="rtl">${DR.say}</div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length}${DR.lid?"":" · "+DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
+ let h=`<div class="card"><div class="docrow"><div class="docface${DR.melt?" melt":""}">${DR.face||MOOD[DR.mood]}</div><div class="docbub" dir="rtl">${DR.say}</div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length}${DR.lid?"":" · "+DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
  it.o.forEach((op,i)=>{let c="opt";if(DR.lock){if(i===it.a)c+=" ok";else if(i===DR.sel)c+=" bad"}h+=`<button class="${c}" ${DR.lock?"disabled":""} onclick="labDocAns(${i})">${op}</button>`});
  if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
 window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
- if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1)}else DR.mood=Math.max(0,DR.mood-1);DR.say=pickL(ok?"right":"wrong");render()};
-window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else DR.say="السؤال اللي بعده. ركّز المرة دي.";render();window.scrollTo(0,0)};
+ const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0}DR.say=pickL(ok?"right":"wrong");DR.face=null;DR.melt=false;
+ if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,MELT.length-1);DR.say=MELT[m];DR.face=MELTF[m];DR.melt=true}
+ else if(!ok&&was>=3){DR.say=bagPick("calm",CALM)+" "+pickL("wrong");DR.face="😏"}
+ render()};
+window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else{DR.say=(DR.streak||0)>=3?"لسه فيه سؤال؟! أنا مش قادر أكمل... حد يديني مية!":"السؤال اللي بعده. ركّز المرة دي.";if((DR.streak||0)<3){DR.face=null;DR.melt=false}}render();window.scrollTo(0,0)};
 window.labLecDoc=function(lid){const Q=DATA[lid].quiz;if(!Q.length)return `<div class="card center">مفيش أسئلة للمحاضرة دي.</div>`;
  if(!DR||DR.lid!==lid||DR.fresh){const p=shuf(Q.map((q,i)=>({lid:lid,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:lid+"|q|"+i})));DR={sj:null,lid:lid,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:"اجلس. هسألك واختار صح، وماتحاولش تضحك عليا.",done:false,last:{},miss:[]}}
  return docView()};
@@ -1467,9 +1478,9 @@ function errView(){
  const o=ER.it[ER.k];
  let h=`<div class="card"><div class="ltop"><b>🕵️ امسك الغلطة${ER.lid?"":" · "+SUBJECTS[ER.sj].short}</b><span class="small">${ER.k+1}/${ER.it.length}</span></div><div class="small">${ER.lid?"":DATA[o.c.lid].lec}</div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b>: ${ER.ans===null?(o.pl?o.pl.html.replace(/<\/?mark>/g,""):o.c.b):(o.pl?o.pl.html:o.c.b)}</div>`;
  if(ER.ans===null)h+=`<div class="tn2"><button class="btn" onclick="labErrAns(0)">✔ المعلومة صح</button><button class="btn ghost" onclick="labErrAns(1)">🔎 فيها غلط</button></div>`;
- else{const ok=(ER.ans===1)===!!o.pl;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ ":"❌ "}${o.pl?"فيها غلطة مزروعة: الرقم اتغير من <b>"+o.pl.was+"</b> إلى <b>"+o.pl.now+"</b>.":"المعلومة دي سليمة ومتغيرتش."}</div><div class="small" dir="ltr" style="text-align:left;margin:6px 0">الأصل من السلايد: ${o.c.b}</div><button class="btn" onclick="labErrNext()">${ER.k>=ER.it.length-1?"النتيجة":"التالي"}</button>`}
+ else{const ok=(ER.ans===1)===!!o.pl;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ ":"❌ "}<b>${ER.say||""}</b><br>${o.pl?"فيها غلطة مزروعة: الرقم اتغير من <b>"+o.pl.was+"</b> إلى <b>"+o.pl.now+"</b>.":"المعلومة دي سليمة ومتغيرتش."}</div><div class="small" dir="ltr" style="text-align:left;margin:6px 0">الأصل من السلايد: ${o.c.b}</div><button class="btn" onclick="labErrNext()">${ER.k>=ER.it.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
-window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;if((a===1)===!!o.pl){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
+window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?bagPick("er",ERR_R):(o.pl?bagPick("em",ERR_MISS):bagPick("ef",ERR_FALSE));if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
 window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
 /* ===== offline (#19) ===== */
 const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
