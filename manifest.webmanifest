@@ -1,0 +1,47 @@
+{
+ "name": "Jino Lab",
+ "short_name": "Jino Lab",
+ "description": "Offline study app: CT, Radiobiology, Nuclear Medicine, Photography and Technique lectures with flashcards, quizzes and a study plan.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#eef0fb",
+ "theme_color": "#7c3aed",
+ "icons": [
+  {
+   "src": "icon-192.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Quiz",
+   "short_name": "Quiz",
+   "description": "كويز سريع",
+   "url": "./?go=quiz",
+   "icons": [
+    {
+     "src": "icon-quiz-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "id": "./jino-lab"
+}
