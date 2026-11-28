@@ -195,7 +195,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .opt.pk2{background:#ede9fe;border-color:#7c3aed}mark{background:#fde68a;border-radius:3px;padding:0 2px}
 .tabs button{font-size:10.5px!important;padding:9px 0!important;white-space:nowrap}.tabs{gap:4px!important}
 @keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-8deg)}50%{transform:translate(3px,-2px) rotate(8deg)}75%{transform:translate(-2px,-2px) rotate(-5deg)}100%{transform:translate(0,0) rotate(0)}}.docface.melt{animation:shk .3s infinite;font-size:44px}
-.subj.locked{opacity:.58;filter:grayscale(.55)}.subj.done{border:2px solid #22c55e}#lktoast{position:fixed;left:14px;right:14px;bottom:26px;z-index:99;background:#1e1b4b;color:#fff;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;direction:rtl;text-align:right;box-shadow:0 8px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s}#lktoast.on{opacity:1;transform:none}
+@keyframes flk{0%,100%{transform:scale(1) rotate(-3deg)}30%{transform:scale(1.12) rotate(3deg)}60%{transform:scale(.96) rotate(-2deg)}}@keyframes flp{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(-10deg)}100%{transform:scale(1)}}.flame{display:inline-block;line-height:1;cursor:pointer;vertical-align:middle;transform-origin:50% 90%;animation:flk 1.4s ease-in-out infinite;filter:drop-shadow(0 0 3px #f97316)}.flame.f3,.flame.f4{filter:drop-shadow(0 0 7px #f97316)}.flame.f5{filter:drop-shadow(0 0 11px #ef4444) drop-shadow(0 0 4px #fde047)}.flame.pop{animation:flp .55s ease-out}.subj.locked{opacity:.58;filter:grayscale(.55)}.subj.done{border:2px solid #22c55e}#lktoast{position:fixed;left:14px;right:14px;bottom:26px;z-index:99;background:#1e1b4b;color:#fff;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;direction:rtl;text-align:right;box-shadow:0 8px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s}#lktoast.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -290,15 +290,15 @@ function home(){
 function picker(subj){
  const d=SUBJECTS[subj];
  hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار المحاضرة · pick a lecture</p>`;
- let h="";
+ let h="",stk=0;
  d.titles.forEach((t,i)=>{
   const lid=subj+(i+1), built=!!DATA[lid];
   if(built){
    const dd=DATA[lid], p=lecProgress(lid);
-   const lk=window.lecLocked(lid),dn=window.lecDone(lid);
+   const lk=window.lecLocked(lid),dn=window.lecDone(lid);if(dn)stk++;
    h+=`<button class="card subj${lk?" locked":""}${dn?" done":""}" onclick="goLec('${lid}')">
-     <h2>${lk?"🔒 ":dn?"✅ ":""}Lecture ${i+1}</h2><div class="lec">${t}</div>
-     <div class="pct">${dd.slides?dd.slides+" slides · ":""}${dd.quiz.length} quiz Qs · ${dd.recall.length} recall Qs${dn?" · ✅ مكتملة":lk?" · 🔒 مقفولة":""}</div>
+     <h2>${lk?"🔒 ":dn?`<span class="flame f${Math.min(5,Math.ceil(stk/2))}" style="font-size:${Math.min(54,20+stk*5)}px" onclick="event.stopPropagation();flameTap(${stk},this)" role="button" aria-label="streak ${stk}">🔥</span> `:""}Lecture ${i+1}</h2><div class="lec">${t}</div>
+     <div class="pct">${dd.slides?dd.slides+" slides · ":""}${dd.quiz.length} quiz Qs · ${dd.recall.length} recall Qs${dn?" · مكتملة · ستريك "+stk:lk?" · 🔒 مقفولة":""}</div>
    </button>`;
   }else{
    h+=`<div class="card subj" style="opacity:.55;cursor:default">
@@ -947,7 +947,7 @@ const TOUR=[
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".wrp",text:"Wrapped الأسبوع: دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
- {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد ✅ وبتفضل مفتوحة. لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
+ {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
  {go:["ct1","learn"],sel:".sec .blk p",text:"دوس على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها ونطقها. ولو حددت جملة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس هتقولك بصراحة إن مفيش ترجمة."},
@@ -1492,13 +1492,13 @@ const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();i
 
 /* ===== lecture lock: lectures open in order per subject ===== */
 (function(){
- const NEED=85;
+ const NEED=85;window.flameTap=function(n,el){try{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(function(){el.classList.remove("pop")},600)}catch(e){}window.__lkt&&window.__lkt("🔥 ستريك "+n+(n>1?" محاضرات":" محاضرة")+" ورا بعض بامتحان 85% أو أكتر. كل محاضرة جديدة بتخلصها بتكبّر النار!")};
  function doneL(l){return !!(DATA[l]&&(st(l).quizBest||0)>=NEED)}
  function seq(l){const m=/^([a-z]+)\d+$/.exec(l);return m?builtLecs(m[1]):[]}
  window.lecDone=doneL;
  window.lecLocked=function(l){const L=seq(l),i=L.indexOf(l);return i>0&&!doneL(L[i-1])};
  let tt=0;function toast(msg){let b=document.getElementById("lktoast");if(!b){b=document.createElement("div");b.id="lktoast";document.body.appendChild(b)}b.textContent=msg;b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),3800)}
- const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. خلّص الامتحان بتاع "+DATA[pv].lec.replace(/^Lecture /,"محاضرة ")+" بـ "+NEED+"% أو أكتر عشان تتفتح.");return}og(l,t)};
+ window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. خلّص الامتحان بتاع "+DATA[pv].lec.replace(/^Lecture /,"محاضرة ")+" بـ "+NEED+"% أو أكتر عشان تتفتح.");return}og(l,t)};
  const ost=window.showTourStep||showTourStep;showTourStep=function(){window.__tg=1;try{ost()}finally{window.__tg=0}};
  const odn=window.labLecDocNext;
  if(odn)window.labLecDocNext=function(){const l=DR&&DR.lid,L=l?seq(l):[],nx=L[L.indexOf(l)+1],was=nx?window.lecLocked(nx):false;odn();if(nx&&was&&!window.lecLocked(nx))toast("🔓 اتفتحت: "+DATA[nx].lec.replace(/^Lecture /,"محاضرة "))};
