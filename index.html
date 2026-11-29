@@ -206,6 +206,10 @@ button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-ind
 .fcard button.fb{margin-top:12px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-family:inherit;font-size:15px}
 .shk{animation:shk .5s 2}
 @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+/*CSS:dex*/.dxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dxc{border:2px solid #cbd5e1;border-radius:14px;background:#f1f5f9;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;color:var(--ink)}
+.dxc.on{border-color:#7c3aed;background:linear-gradient(160deg,#ede9fe,#fce7f3)}.dxc.off{opacity:.55}.dxc small{font-size:10.5px;color:var(--muted)}.dxi{font-size:24px}
+.dxt{background:#f8f7ff;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:right}
 </style>
 </head>
 <body>
@@ -877,6 +881,7 @@ const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Jino Lab! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
+ {go:"home",sel:".htools .dexbtn",text:"Radi-dex 🧬: كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
  {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁 (فوق في الصفحة الرئيسية): مرة كل يوم تدوس عليه ويطلعلك كلمة علمية من القاموس بمعناها بالعربي. بتجمع الكلمات، وكل يوم تفتحه ورا بعض بيزود عدد الأيام. لو فتحته النهارده خلاص، دوسة تانية بتورّيك نفس الكلمة."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
@@ -1478,6 +1483,28 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
 })();
 /*END*/
 
+
+/*FEAT:dex*/
+(function(){
+ let TC=null;
+ function termsFor(){if(TC)return TC;TC={};const ks=Object.keys(GLOS).filter(k=>k.length>3&&GLOS[k]&&GLOS[k][0]);
+  Object.keys(DATA).forEach(function(lid){const t=JSON.stringify(DATA[lid]).toLowerCase(),sc=[];
+   ks.forEach(function(k){let n=0,i=-1;while((i=t.indexOf(k,i+1))>-1&&n<50)n++;if(n)sc.push([k,n])});
+   sc.sort((a,b)=>b[1]-a[1]);TC[lid]=sc.slice(0,8).map(x=>x[0])});return TC}
+ function lids(){return Object.keys(DATA).filter(l=>/^[a-z]+\d+$/.test(l)).sort((a,b)=>{const m=/^([a-z]+)(\d+)$/,x=m.exec(a),y=m.exec(b);const O=['ct','bio','np','photo','tech'];return x[1]===y[1]?x[2]-y[2]:(O.indexOf(x[1])-O.indexOf(y[1]))})}
+ window.dexOpen=function(){
+  const L=lids(),T=termsFor();let n=0;
+  const cards=L.map(function(lid){const dn=window.lecDone(lid),m=/^([a-z]+)(\d+)$/.exec(lid),sj=SUBJECTS[m[1]]?(SUBJECTS[m[1]].short||m[1]):m[1];if(dn)n++;
+   return `<button class="dxc ${dn?"on":"off"}" ${dn?`onclick="dexCard('${lid}')"`:""}><span class="dxi">${dn?"🧬":"🔒"}</span><b>${sj} ${m[2]}</b><small>${dn?T[lid].length+" كلمات":"خلّص المحاضرة"}</small></button>`}).join("");
+  const c=S.chest,w=c?Object.keys(c.got).filter(k=>GLOS[k]).length:0;
+  ovOpen("dexov",`<h3>🧬 Radi-dex</h3><div style="font-size:14px;color:var(--muted);margin-bottom:8px">كارت لكل محاضرة بتخلصها · ${n} من ${L.length} · كلمات الصندوق: ${w}</div><div class="dxg">${cards}</div><button class="fb" onclick="ovClose('dexov')">قفل</button>`);
+ };
+ window.dexCard=function(lid){const T=termsFor()[lid],d=DATA[lid];
+  ovOpen("dexov",`<h3>🧬 ${d.name}</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px;direction:ltr">${d.lec}</div>${T.map(k=>`<div class="dxt"><b style="direction:ltr;display:block">${k}</b>${GLOS[k][0]}<small style="display:block;direction:ltr;color:var(--muted)">${GLOS[k][1]||""}</small></div>`).join("")||"مفيش كلمات"}<button class="fb" onclick="dexOpen()">رجوع</button>`)};
+ HTB.push(function(){const L=lids();let n=0;L.forEach(l=>{if(window.lecDone(l))n++});
+  return `<button class="dexbtn" onclick="dexOpen()"><span class="em">🧬</span>Radi-dex<small>${n} من ${L.length} كارت</small></button>`});
+})();
+/*END*/
 
 render();
 if(!S.tourDone){setTimeout(tourStart,700)}
