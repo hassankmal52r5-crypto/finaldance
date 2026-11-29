@@ -161,19 +161,19 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .nterm{padding:7px 2px;border-bottom:1px solid #e5e7eb;font-size:13.5px}.nterm b{color:#3730a3}.nterm .ar{display:block;direction:rtl;text-align:right;color:#57534e;font-size:12.5px}
 .sess.late{border-color:#fca5a5;background:#fef2f2}.sess .ltag{display:inline-block;background:#dc2626;color:#fff;border-radius:8px;font-size:10.5px;font-weight:800;padding:1px 7px;margin-right:6px}.sess .lnote{display:block;color:#b91c1c;font-size:11px}
 
-.dockbg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(300px,92vw);height:92px;border-radius:46px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(76,29,149,.25);z-index:40}
-button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-index:41;width:78px;height:78px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28);font-family:inherit}
-.dock.labcard{left:calc(50% - 86px);background:linear-gradient(135deg,#0ea5e9,#7c3aed)}
-.dock.wrp{left:calc(50% + 8px);background:linear-gradient(135deg,#7c3aed,#ec4899)}
-.dock .di{font-size:28px;line-height:1}.dock .dl{font-size:10.5px;font-weight:800;line-height:1}
+.dockbg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(350px,97vw);height:80px;border-radius:40px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(76,29,149,.25);z-index:40;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;box-sizing:border-box}
+.dockbg button{flex:0 0 58px;width:58px;height:58px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.25);font-family:inherit;font-size:8.5px;font-weight:800;line-height:1.1;text-align:center;overflow:hidden;white-space:nowrap}
+.dockbg button small{display:none}
+.dockbg .em,.dock .di{font-size:22px;line-height:1}.dock .dl{font-size:9px;font-weight:800;line-height:1}
+.dock.labcard{background:linear-gradient(135deg,#0ea5e9,#7c3aed)}
+.dockbg .chest{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.dockbg .dexbtn{background:linear-gradient(135deg,#10b981,#0ea5e9)}
+.dockbg .weakbtn{background:linear-gradient(135deg,#ef4444,#be185d)}
+.dockbg .heatbtn{background:linear-gradient(135deg,#f97316,#16a34a)}
 .dock:active{transform:scale(.94)}
-#app:has(.dockbg){padding-bottom:120px}
+#app:has(.dockbg){padding-bottom:110px}
 .wrp0{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;cursor:pointer}
 .wrp .wgo{background:rgba(255,255,255,.25);border-radius:99px;padding:7px 16px;font-weight:800}
-#wrapov{position:fixed;inset:0;z-index:9999;background:rgba(15,10,40,.92);display:flex;align-items:center;justify-content:center;padding:20px}
-.wcard{width:100%;max-width:380px;min-height:62vh;border-radius:24px;background:linear-gradient(160deg,#4c1d95,#be185d);color:#fff;padding:26px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;direction:rtl;cursor:pointer}
-.wdots{display:flex;gap:5px;width:100%;margin-bottom:auto}.wdots i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.3)}.wdots i.on{background:#fff}
-.wh{font-size:18px;opacity:.9;margin-top:20px}.wbig{font-size:76px;font-weight:900;margin:14px 0}.wt{font-size:16px;line-height:1.7}.wtap{margin-top:auto;font-size:12px;opacity:.7;padding-top:20px}
 .labcard{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:right;direction:rtl;background:linear-gradient(135deg,#0ea5e9,#7c3aed);color:#fff;cursor:pointer}
 .labcard .wgo{background:rgba(255,255,255,.25);border-radius:99px;padding:7px 16px;font-weight:800}
 .lgrid{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}.lbtn{flex:1 1 30%;min-width:84px;border:0;border-radius:12px;padding:11px 6px;font-weight:800;font-size:13.5px;background:#ede9fe;color:#4c1d95;cursor:pointer}
@@ -194,11 +194,7 @@ button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-ind
 .tabs button{font-size:10.5px!important;padding:9px 0!important;white-space:nowrap}.tabs{gap:4px!important}
 @keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-8deg)}50%{transform:translate(3px,-2px) rotate(8deg)}75%{transform:translate(-2px,-2px) rotate(-5deg)}100%{transform:translate(0,0) rotate(0)}}.docface.melt{animation:shk .3s infinite;font-size:44px}@keyframes gl{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.25) rotate(-12deg)}70%{transform:scale(1.25) rotate(12deg)}}.docface.glee{animation:gl .5s 3}
 @keyframes flk{0%,100%{transform:scale(1) rotate(-3deg)}30%{transform:scale(1.12) rotate(3deg)}60%{transform:scale(.96) rotate(-2deg)}}@keyframes flp{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(-10deg)}100%{transform:scale(1)}}.flame{display:inline-block;line-height:1;cursor:pointer;vertical-align:middle;transform-origin:50% 90%;animation:flk 1.4s ease-in-out infinite;filter:drop-shadow(0 0 3px #f97316)}.flame.f3,.flame.f4{filter:drop-shadow(0 0 7px #f97316)}.flame.f5{filter:drop-shadow(0 0 11px #ef4444) drop-shadow(0 0 4px #fde047)}.flame.pop{animation:flp .55s ease-out}.subj.locked{opacity:.58;filter:grayscale(.55)}.subj.done{border:2px solid #22c55e}#lktoast{position:fixed;left:14px;right:14px;bottom:26px;z-index:99;background:#1e1b4b;color:#fff;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;direction:rtl;text-align:right;box-shadow:0 8px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s}#lktoast.on{opacity:1;transform:none}
-.htools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
-.htools button{background:var(--card);border:0;border-radius:16px;padding:12px 8px;font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 2px 10px rgba(30,27,75,.08);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit}
-.htools button small{font-size:11px;color:var(--muted);font-weight:600}
-.htools button .em{font-size:26px;line-height:1}
-.htools button.pulse{animation:hpulse 1.6s infinite}
+.dockbg button.pulse{animation:hpulse 1.6s infinite}
 @keyframes hpulse{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.5)}50%{box-shadow:0 0 0 8px rgba(124,58,237,0)}}
 .fov{position:fixed;inset:0;background:rgba(30,27,75,.62);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
 .fcard{background:#fff;border-radius:22px;padding:20px;width:min(360px,100%);max-height:88vh;overflow:auto;direction:rtl;text-align:center;color:var(--ink)}
@@ -888,11 +884,10 @@ window.planDel=planDel;
 const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Jino Lab! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
- {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
- {go:"home",sel:".htools .heatbtn",text:"خريطة قوتك 🌡️: صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسه مفيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
- {go:"home",sel:".htools .weakbtn",text:"أضعف 10 في دقيقة ⏱️: 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسه معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
- {go:"home",sel:".htools .dexbtn",text:"Radi-dex 🧬: كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
- {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁: مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر على الزرار."},
+ {go:"home",sel:".dockbg .heatbtn",text:"خريطة قوتك 🌡️ (دايرة تحت): صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسه مفيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
+ {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب Jino Lab): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسه معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
+ {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
+ {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوه صندوق اليوم لما تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
@@ -996,32 +991,9 @@ function weekStats(){
 }
 function wrappedCard(){
  const w=weekStats();
- return `<button class="dock wrp" onclick="wrapOpen()" aria-label="Wrapped"><span class="di">✨</span><span class="dl">الأسبوع</span></button>`;
+ return "";
 }
-let wrapI=0;
-function wrapSlides(){
- const w=weekStats();
- const tn=w.top&&DATA[w.top]?DATA[w.top].name+" · "+DATA[w.top].lec:"لسه مفيش";
- const em=w.q===0?"ابدأ وهتتملي أرقامك":w.acc>=80?"إجاباتك جامدة 🔥":w.acc>=60?"كويس، لسه فيه مجال 👌":"محتاج مراجعة، بس هتظبط 💪";
- return [
-  {h:"أسبوعك يا جينو",big:w.days+"/7",t:"أيام ذاكرت فيها آخر 7 أيام"},
-  {h:"الأسئلة",big:String(w.q),t:"سؤال جاوبته (كويز). الصح: "+w.c+" · الدقة "+w.acc+"%. "+em},
-  {h:"التسميع",big:String(w.r),t:w.r+" سؤال تسميع قيّمت نفسك فيهم"},
-  {h:"أكتر محاضرة ذاكرتها",big:"📚",t:tn}
- ];
-}
-function wrapOpen(){wrapI=0;wrapShow()}
-window.wrapOpen=wrapOpen;
-function wrapShow(){
- let o=document.getElementById("wrapov");
- if(!o){o=document.createElement("div");o.id="wrapov";document.body.appendChild(o)}
- const S2=wrapSlides();
- if(wrapI>=S2.length){o.remove();return}
- const s=S2[wrapI];
- o.innerHTML=`<div class="wcard" onclick="wrapNext()"><div class="wdots">${S2.map((x,i)=>`<i class="${i<=wrapI?"on":""}"></i>`).join("")}</div><div class="wh">${s.h}</div><div class="wbig">${s.big}</div><div class="wt">${s.t}</div><div class="wtap">${wrapI===S2.length-1?"دوس عشان تقفل":"دوس عشان تكمّل"}</div></div>`;
-}
-function wrapNext(){wrapI++;wrapShow()}
-window.wrapNext=wrapNext;
+
 
 /* hooks */
 (function(){
@@ -1191,7 +1163,7 @@ function labRender(){
  else{cur="lab";labRender()}
 }
 const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
-const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"></div><button class="dock labcard" onclick="goLab()" aria-label="Jino Lab"><span class="di">🧪</span><span class="dl">Jino Lab</span></button>`+app.innerHTML};
+const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"><button class="dock labcard" onclick="goLab()" aria-label="Jino Lab"><span class="di">🧪</span><span class="dl">Jino Lab</span></button></div>`+app.innerHTML};
 })();
 /* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
 const LG=(function(){
@@ -1464,7 +1436,7 @@ const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();i
 
 /*FEAT:base*/
 window.HTB=[];
-(function(){const _h=home;home=function(){_h();const b=HTB.map(f=>f()).join("");if(!b)return;const d=document.createElement("div");d.className="htools";d.innerHTML=b;app.insertBefore(d,app.firstChild)}})();
+(function(){const _h=home;home=function(){_h();const b=HTB.map(f=>f()).join("");if(!b)return;const d=app.querySelector(".dockbg");if(d)d.insertAdjacentHTML("beforeend",b)}})();
 window.ovOpen=function(id,html){let o=document.getElementById(id);if(!o){o=document.createElement("div");o.id=id;o.className="fov";document.body.appendChild(o)}o.innerHTML=`<div class="fcard">${html}</div>`;o.onclick=function(e){if(e.target===o)o.remove()};return o};
 window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()};
 /*END*/
@@ -1576,7 +1548,7 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
  window.__weakGo=function(){if(!W)return;W.end=Date.now()+60000;show()};
  window.weakStop=function(){clearInterval(tmr);W=null;ovClose("weakov")};
  HTB.push(function(){const srs=(S.lab&&S.lab.srs)||{};let n=0;for(const k in srs)if(srs[k].w>0)n++;
-  return `<button class="weakbtn" onclick="weakStart()"><span class="em">⏱️</span>أضعف 10 · دقيقة<small>${n?n+" سؤال ضعيف":"عشوائي لحد ما تغلط"}</small></button>`});
+  return `<button class="weakbtn" onclick="weakStart()"><span class="em">⏱️</span>أضعف 10<small>${n?n+" سؤال ضعيف":"عشوائي لحد ما تغلط"}</small></button>`});
 })();
 /*END*/
 
