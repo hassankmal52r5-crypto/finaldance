@@ -210,6 +210,11 @@ button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-ind
 .dxc{border:2px solid #cbd5e1;border-radius:14px;background:#f1f5f9;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;color:var(--ink)}
 .dxc.on{border-color:#7c3aed;background:linear-gradient(160deg,#ede9fe,#fce7f3)}.dxc.off{opacity:.55}.dxc small{font-size:10.5px;color:var(--muted)}.dxi{font-size:24px}
 .dxt{background:#f8f7ff;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:right}
+/*CSS:chest*/.chpick{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:12px 14px;border:2px solid #ddd6fe;border-radius:14px;background:#f8f7ff;font-family:inherit;font-size:16px;color:var(--ink);text-align:right}
+.chpick:active{transform:scale(.98)}
+#xptoast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#7c3aed;color:#fff;padding:8px 16px;border-radius:20px;font-weight:800;z-index:95;opacity:0;transition:.25s;pointer-events:none}
+#xptoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hintb{background:#fef3c7!important;color:#92400e!important;margin-top:8px}
 </style>
 </head>
 <body>
@@ -882,7 +887,7 @@ const TOUR=[
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
  {go:"home",sel:".htools .dexbtn",text:"Radi-dex 🧬: كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
- {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁 (فوق في الصفحة الرئيسية): مرة كل يوم تدوس عليه ويطلعلك كلمة علمية من القاموس بمعناها بالعربي. بتجمع الكلمات، وكل يوم تفتحه ورا بعض بيزود عدد الأيام. لو فتحته النهارده خلاص، دوسة تانية بتورّيك نفس الكلمة."},
+ {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁: مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر على الزرار."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
@@ -1323,7 +1328,7 @@ const ERR_FALSE=["المعلومة سليمة وإنت قلت فيها غلط؟ 
 const ANGRY=["😏","😈","🤬","👹","💀"];const FREAK=["😳","🤨"];
 const ANGRY_L=["غلطتين ورا بعض؟ أنا بدأت أتعصب! 😤","تلاتة غلط ورا بعض!! أنا هتجنن 🤬","أربعة؟! مفيش فايدة فيك!!! 👹","كل غلطة بتقصّر عمري 💀"];
 const MOOD=["😡","😠","😐","🙂","😊"];
-let DR=null;
+let DR=null;window.__DR=function(){return DR};
 window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:LG.open(),done:false,last:{}};goLabTo("lab2:doc")};
 function docView(){
  if(!DR)return `<div class="card center">مفيش جلسة.</div>`;
@@ -1461,25 +1466,55 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
 
 /*FEAT:chest*/
 (function(){
- function C(){if(!S.chest)S.chest={last:"",n:0,streak:0,got:{},today:""};return S.chest}
+ function C(){if(!S.chest)S.chest={};const c=S.chest;if(!c.got)c.got={};["n","streak","prot","hint","xp"].forEach(k=>{if(!c[k])c[k]=0});if(!c.last)c.last="";return c}
+ function x2(){return (C().x2||0)>Date.now()}
  function terms(){return Object.keys(GLOS).filter(k=>GLOS[k]&&GLOS[k][0])}
- function pick(){const c=C(),all=terms(),un=all.filter(k=>!c.got[k]);const pool=un.length?un:all;return pool[Math.floor(Math.random()*pool.length)]}
- function prizeHtml(k,fresh){const g=GLOS[k],c=C(),all=terms(),have=Object.keys(c.got).filter(x=>GLOS[x]).length;
-  return `<h3>🎁 صندوق النهارده</h3><div class="big">${fresh?"✨":"📖"}</div><div style="font-size:20px;font-weight:800;margin:8px 0">${k}</div><div style="font-size:18px">${g[0]}</div>${g[1]?`<div style="color:var(--muted);margin-top:6px;font-size:14px;direction:ltr">${g[1]}</div>`:""}<div style="margin-top:12px;font-size:13px;color:var(--muted)">جمعت ${have} من ${all.length} كلمة · أيام متتالية: ${c.streak}</div><button class="fb" onclick="ovClose('chestov')">تمام</button>`}
- window.chestOpen=function(){
-  const c=C(),t=dkey();
-  if(c.last===t&&c.today&&GLOS[c.today]){ovOpen("chestov",prizeHtml(c.today,false));return}
-  const o=ovOpen("chestov",`<h3>🎁 صندوق النهارده</h3><div class="big shk" id="chbox">🎁</div><div style="color:var(--muted);margin-top:8px">بيتفتح...</div>`);
-  setTimeout(function(){
-   if(!document.getElementById("chestov"))return;
-   const k=pick(),y=dback(1);
-   c.streak=c.last===y?c.streak+1:1;c.last=t;c.n++;c.today=k;c.got[k]=(c.got[k]||0)+1;save();
-   ovOpen("chestov",prizeHtml(k,true));
-   if(cur===null)render();
-  },1100);
+ function pickWord(){const c=C(),all=terms(),un=all.filter(k=>!c.got[k]);const pool=un.length?un:all;return pool[Math.floor(Math.random()*pool.length)]}
+ function toast(t){let e=document.getElementById("xptoast");if(!e){e=document.createElement("div");e.id="xptoast";document.body.appendChild(e)}e.textContent=t;e.className="on";clearTimeout(e._t);e._t=setTimeout(()=>{e.className=""},1600)}
+ window.addXP=function(n){const c=C(),g=n*(x2()?2:1);c.xp+=g;save();toast("+"+g+" XP"+(x2()?" ×2":""))};
+ const PR={
+  xp2:{e:"⚡",t:"XP ×2 لمدة ساعة",d:"كل XP بتاخده في الساعة الجاية بيتضاعف (إجابة صح في الدكتور أو الكويز أو التسميع)."},
+  prot:{e:"🛡️",t:"حماية الستريك",d:"لو فاتك يوم واحد في فتح الصندوق، الستريك مش هيتصفر مرة واحدة."},
+  hint:{e:"💡",t:"تلميح مجاني",d:"في سؤال الدكتور، دوس 💡 يشيل إجابة غلط واحدة. واحد لكل سؤال."},
+  word:{e:"📖",t:"كلمة علمية",d:"كلمة من قاموس محاضراتك بمعناها."}
  };
+ function roll(){const c=C();let ids=["xp2","prot","hint","word"];if(c.prot>=1)ids=ids.filter(x=>x!=="prot");if(c.hint>=3)ids=ids.filter(x=>x!=="hint");
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  return ids.slice(0,3).map(id=>id==="word"?{id:id,w:pickWord()}:{id:id})}
+ function prizeLine(p){const d=PR[p.id];return p.id==="word"&&p.w?`<div style="font-size:19px;font-weight:800;direction:ltr">${p.w}</div><div style="font-size:17px">${GLOS[p.w][0]}</div>${GLOS[p.w][1]?`<div style="color:var(--muted);font-size:13px;direction:ltr">${GLOS[p.w][1]}</div>`:""}`:`<div style="font-size:18px;font-weight:800">${d.t}</div><div style="color:var(--muted);font-size:13px;margin-top:4px">${d.d}</div>`}
+ function foot(){const c=C(),have=Object.keys(c.got).filter(x=>GLOS[x]).length;return `<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">⭐ ${c.xp} XP${x2()?" · ×2 شغال":""} · 🛡️ ${c.prot} · 💡 ${c.hint} · 📖 ${have}/${terms().length} · أيام ورا بعض: ${c.streak}</div>`}
+ function done(p,fresh){const d=PR[p.id];ovOpen("chestov",`<h3>🎁 صندوق النهارده</h3><div class="big">${d.e}</div>${prizeLine(p)}${fresh?"":`<div style="font-size:12px;color:var(--muted);margin-top:6px">ده اللي اخترته النهارده</div>`}${foot()}<button class="fb" onclick="ovClose('chestov')">تمام</button>`)}
+ window.chestClaim=function(i){const c=C(),o=window.__chOpts;if(!o||c.last===dkey())return;const p=o[i],t=dkey(),y=dback(1);
+  if(c.last===y)c.streak++;else if(c.last===dback(2)&&c.prot>0){c.prot--;c.streak++}else c.streak=1;
+  c.last=t;c.n++;c.pick=p;
+  if(p.id==="xp2")c.x2=Date.now()+3600000;else if(p.id==="prot")c.prot=1;else if(p.id==="hint")c.hint++;else{c.got[p.w]=(c.got[p.w]||0)+1}
+  save();done(p,true);if(cur===null)render()};
+ window.chestOpen=function(){const c=C(),t=dkey();
+  if(c.last===t&&!c.pick&&c.today&&GLOS[c.today])c.pick={id:"word",w:c.today};
+  if(c.last===t&&c.pick){done(c.pick,false);return}
+  const o=window.__chOpts=roll();
+  ovOpen("chestov",`<h3>🎁 صندوق النهارده</h3><div style="color:var(--muted);margin-bottom:10px">اختار واحدة من التلاتة</div>${o.map((p,i)=>`<button class="chpick" onclick="chestClaim(${i})"><span class="big" style="font-size:34px">${p.id==="word"?"📖":PR[p.id].e}</span><b>${PR[p.id].t}</b></button>`).join("")}${foot()}<button class="fb" onclick="ovClose('chestov')">بعدين</button>`)};
  HTB.push(function(){const c=C(),open=c.last!==dkey();
-  return `<button class="chest${open?" pulse":""}" onclick="chestOpen()"><span class="em">🎁</span>صندوق اليوم<small>${open?"جاهز تفتحه":"اتفتح النهارده ✓ · "+c.streak+" يوم"}</small></button>`});
+  return `<button class="chest${open?" pulse":""}" onclick="chestOpen()"><span class="em">🎁</span>صندوق اليوم<small>${open?"جاهز · اختار جايزة":"اتفتح ✓ · "+c.streak+" يوم"} · ⭐ ${c.xp}${x2()?" ×2":""}</small></button>`});
+ /* XP hooks */
+ (function(){
+  const oa=window.ans;if(oa)window.ans=function(sid,i){const q=DATA[sid].quiz[qi],was=qlock;oa(sid,i);if(!was&&q&&i===q.a)addXP(10)};
+  const od=window.labDocAns;if(od)window.labDocAns=function(i){const DR=window.__DR&&window.__DR(),was=DR&&DR.lock,it=DR&&DR.q[DR.k];od(i);if(!was&&it&&i===it.a)addXP(10)};
+  const orr=window.recallAns;if(orr)window.recallAns=function(sid,ok){orr(sid,ok);if(ok)addXP(5)};
+ })();
+ /* free hint in the Doctor quiz: removes one wrong option, once per question */
+ let busy=false;
+ function hintSync(){const DR=window.__DR&&window.__DR();if(busy||!DR||!DR.q||DR.done)return;const c=C(),it=DR.q[DR.k];if(!it)return;
+  const opts=[...document.querySelectorAll("#app .opt")];if(!opts.length||opts.length!==it.o.length)return;
+  busy=true;try{
+   DR.hid=DR.hid||{};const h=DR.hid[DR.k];
+   if(h!=null&&opts[h])opts[h].style.display="none";
+   if(!DR.lock&&h==null&&c.hint>0&&!document.getElementById("hintb")){const b=document.createElement("button");b.id="hintb";b.className="btn hintb";b.textContent="💡 تلميح ("+c.hint+")";
+    b.onclick=function(){const w=it.o.map((_,i)=>i).filter(i=>i!==it.a);DR.hid[DR.k]=w[Math.floor(Math.random()*w.length)];c.hint--;save();b.remove();hintSync()};
+    opts[opts.length-1].insertAdjacentElement("afterend",b)}
+   if((DR.lock||h!=null)&&document.getElementById("hintb"))document.getElementById("hintb").remove();
+  }finally{busy=false}}
+ new MutationObserver(hintSync).observe(document.getElementById("app"),{childList:true,subtree:true});
 })();
 /*END*/
 
