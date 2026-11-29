@@ -329,7 +329,7 @@ function picker(subj){
 }
 
 function tabsHtml(sid){
- const t=[["learn","Learn"],["notes","Notes"],["quiz","😡 Doctor"],["recall","Recall"],["err","🕵️ Mistake"],["prog","Progress"]];
+ const t=[["learn","Learn"],["notes","Notes"],["quiz","😡 Doctor"],["recall","Recall"],["err","🕵️ Mistake"],["tb","👹 بوس"],["prog","Progress"]];
  return `<div class="tabs">`+t.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join("")+`</div>`;
 }
 
@@ -890,8 +890,8 @@ const TOUR=[
  {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوه صندوق اليوم لما تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
- {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
- {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
+ {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك). اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
+ {go:["ct1","learn"],sel:".tabs",text:"التبويبات السبعة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، بوس 👹 (اشرحها بدماغك) هو البوس اللي لازم تعدّيه عشان المحاضرة الجاية تتفتح، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
  {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
  {go:["ct1","learn"],sel:".svgfig",text:"الرسومات دي 2D مسطّحة بتشرح الخلية والأنسجة والمخ والجانتري. الأرقام الصفرا على الرسمة بتفسرها القايمة تحتها."},
@@ -901,6 +901,7 @@ const TOUR=[
  {go:["ct1","quiz"],sel:".card",text:"تبويب Doctor (كان الكويز): أسئلة المحاضرة دي اختيار من متعدد، الدكتور يحكم على كل إجابة ويرد بروست، وبعد كل إجابة الشرح بالعربي. في الآخر درجتك وأفضل نتيجة وعدد المحاولات للمحاضرة دي لوحدها، وقايمة الأسئلة اللي غلطت فيها. وفيه نفس رد الدكتور: بيتجنن على كل صح وبيفرح ويتريّق على كل غلط."},
  {go:["ct1","recall"],sel:".card",text:"التسميع: جاوب من دماغك الأول، وبعدين اعرض الإجابة النموذجية وقارن وقيّم نفسك."},
  {go:["ct1","err"],sel:".card",text:"تبويب Mistake (امسك الغلطة): معلومة من المحاضرة دي، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي. لو غلطت بيتريق عليك بجملة مختلفة كل مرة، ولو صح بيحترمك على مضض. الأقسام اللي معلوماتها من غير أرقام مش بتظهر هنا."},
+ {go:["ct1","tb"],sel:".card",text:"تبويب بوس 👹 (اشرحها بدماغك): البوس بتاع المحاضرة. 8 مفاهيم من المحاضرة، كل واحد تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة (رقم أو كلمة اتغيّرت أو شرح مصطلح شبهه). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط. لازم 85% (يعني غلطة واحدة بس في ال8). بعد ما تعدّي البوس وامتحان الدكتور 85% المحاضرة اللي بعدها تتفتح 🔓. المحاضرات اللي كنت مخلّصها قبل التحديث وإنت بدأت اللي بعدها فضلت زي ما هي."},
  {go:["ct1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال خلصت في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
@@ -917,7 +918,6 @@ const TOUR=[
  {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك. لو جاوبت صح بيتجنن وكل صح ورا بعض بيزود هيستيريا، ولو غلطت بيفرح بغلطتك ويتريّق عليك ويهزقك. وكل غلطة ورا بعض بتزود عصبيته."},
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
  {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من المحاضرة، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
- {go:"lab",sel:".lab-tb",text:"اشرحها بدماغك (جديد): مصطلح من المحاضرة وتحته 3 شروحات، واحد صح من السلايد والتانيين فيهم غلطة (كلمة أو رقم اتغيّر، أو شرح مصطلح تاني). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط وفين الغلطة. الأخضر هو الصح."},
  {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
  {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم ده بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
@@ -972,7 +972,7 @@ function render(){
  if(tab==="cards")tab="learn";let body="";
  if(tab==="learn")body=learn(cur);
  
- else if(tab==="quiz")body=labLecDoc(cur);else if(tab==="err")body=labLecErr(cur);
+ else if(tab==="quiz")body=labLecDoc(cur);else if(tab==="err")body=labLecErr(cur);else if(tab==="tb")body=labLecTb(cur);
  else if(tab==="recall")body=recall(cur);
  
  else if(tab==="notes")body=notes(cur);
@@ -1393,39 +1393,58 @@ function errView(){
 window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?LG.err("r"):(o.pl?LG.err("m"):LG.err("f"));if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
 window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
 
-/* ===== teach-back: pick the right explanation (اشرحها بدماغك) ===== */
+/* ===== teach-back BOSS inside every lecture (اشرحها بدماغك) ===== */
 let TB=null;
 const TB_ANT=[["increases","decreases"],["increase","decrease"],["increased","decreased"],["higher","lower"],["more","less"],["greater","smaller"],["larger","smaller"],["before","after"],["faster","slower"],["thicker","thinner"],["anode","cathode"],["positive","negative"],["inside","outside"],["directly","inversely"],["maximum","minimum"],["longer","shorter"],["high","low"],["lighter","darker"],["upper","lower"]];
 function tbSwap(b){for(const p of TB_ANT){for(let d=0;d<2;d++){const a=p[d],z=p[1-d];const re=new RegExp("\\b"+a+"\\b","i");const m=b.match(re);if(m){let r=z;if(m[0][0]===m[0][0].toUpperCase()&&m[0][0]!==m[0][0].toLowerCase())r=r[0].toUpperCase()+r.slice(1);return{html:b.slice(0,m.index)+"<mark>"+r+"</mark>"+b.slice(m.index+m[0].length),was:m[0],now:r}}}}return null}
 function tbWords(t){return new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3))}
 function tbSim(a,b){const A=tbWords(a),B=tbWords(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)}
-function tbPool(sj){const out=[];lecsOf(sj).forEach(l=>DATA[l].flash.forEach(c=>{if(c.b.length>=40&&c.b.length<=260&&c.f&&c.f.length<=80&&!/slide|corrected|typo|\bnote\b/i.test(c.b))out.push({lid:l,f:c.f,b:c.b})}));return out}
+function tbOk(c){return c.f&&c.f.length<=90&&c.b.length>=20&&c.b.length<=320&&!/slide|corrected|typo|\bnote\b/i.test(c.b)}
+function tbSubjPool(sj){const out=[];builtLecs(sj).forEach(l=>DATA[l].flash.forEach(c=>{if(tbOk(c))out.push({lid:l,f:c.f,b:c.b})}));return out}
 function tbMake(c,pool){const wrongs=[];const tryP=/\d/.test(c.b)?plant(c.b):null;if(tryP)wrongs.push({html:tryP.html,k:"num",was:tryP.was,now:tryP.now});
  const sw=tbSwap(c.b);if(sw)wrongs.push({html:sw.html,k:"word",was:sw.was,now:sw.now});
- const near=shuf(pool.filter(o=>o.f!==c.f&&o.b!==c.b&&tbSim(o.b,c.b)<.5));
- const same=near.filter(o=>o.lid===c.lid),oth=near.filter(o=>o.lid!==c.lid);
- const bor=same.concat(oth);let bi=0;
- while(wrongs.length<2&&bi<bor.length){const o=bor[bi++];wrongs.push({html:o.b,k:"other",of:o.f})}
+ const near=pool.filter(o=>o.f!==c.f&&o.b!==c.b&&tbSim(o.b,c.b)<.6).map(o=>({o:o,sc:tbSim(o.b,c.b)+(o.lid===c.lid?.5:0)+Math.random()*.25})).sort((x,y)=>y.sc-x.sc).map(x=>x.o);
+ let bi=0;while(wrongs.length<2&&bi<near.length){const o=near[bi++];wrongs.push({html:o.b,k:"other",of:o.f})}
  if(wrongs.length<2)return null;
- const opts=shuf([{html:c.b,ok:true}].concat(wrongs.slice(0,2).map(w=>({html:w.html,ok:false,w:w}))));
- return{c:c,opts:opts}}
-window.__tb={pool:tbPool,make:tbMake,st:function(){return TB}};
-window.labTb=function(sj){const pool=tbPool(sj);const byL={};pool.forEach(c=>{(byL[c.lid]=byL[c.lid]||[]).push(c)});
- const lids=shuf(Object.keys(byL));const pick=[];let r=0;while(pick.length<10&&r<4){lids.forEach(l=>{if(pick.length<10&&byL[l].length>r){const arr=byL[l].__s||(byL[l].__s=shuf(byL[l]));pick.push(arr[r])}});r++}
- const items=shuf(pick).map(c=>tbMake(c,pool)).filter(Boolean);
- TB={sj:sj,it:items,k:0,score:0,ans:null,done:false};goLabTo("lab2:tb")};
+ return{c:c,opts:shuf([{html:c.b,ok:true}].concat(wrongs.slice(0,2).map(w=>({html:w.html,ok:false,w:w}))))}}
+const TB_N=8,TB_NEED=85;
+function tbNeed(n){let k=n;while(Math.round(k*100/n)>=TB_NEED&&k>0)k--;return k+1}
+window.labTbBoss=function(lid){const sj=lid.replace(/\d+$/,"");const pool=tbSubjPool(sj);const mine=shuf(pool.filter(c=>c.lid===lid)).slice(0,TB_N);
+ const items=mine.map(c=>tbMake(c,pool)).filter(Boolean);
+ TB={boss:1,lid:lid,it:items,k:0,score:0,ans:null,done:false};render();window.scrollTo(0,0)};
+function tbZ(){const z=Z2();if(!z.tbp)z.tbp={};if(!z.tbg)z.tbg={};return z}
+function tbAct(l){const s=st(l);return !!(s.quizAtt>0||(s.read&&s.read.length)||Object.keys(s.flash||{}).length||Object.keys(s.recall||{}).length)}
+window.__bossOK=function(l){const z=tbZ();if(!z.tbm){z.tbm=1;
+  Object.keys(SUBJECTS).forEach(sj=>{const L=builtLecs(sj);L.forEach((x,i)=>{if((st(x).quizBest||0)>=85){const nx=L[i+1];if(!nx||tbAct(nx))z.tbg[x]=1}})});save()}
+ return !!(z.tbp[l]||z.tbg[l])};
+window.labLecTb=function(lid){
+ if(TB&&TB.boss&&TB.lid===lid)return tbView();
+ const z=tbZ();window.__bossOK(lid);const s=st(lid),q=s.quizBest||0,got=!!z.tbp[lid],old=!!z.tbg[lid];
+ const L=builtLecs(lid.replace(/\d+$/,"")),nx=L[L.indexOf(lid)+1];
+ const n=Math.min(TB_N,tbSubjPool(lid.replace(/\d+$/,"")).filter(c=>c.lid===lid).length);
+ return `<div class="card center" dir="rtl"><div style="font-size:48px">👹</div><h3 style="margin:6px 0">البوس: اشرحها بدماغك</h3>
+ <p class="small">${n} مفاهيم من المحاضرة دي. كل مفهوم تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة صغيرة (رقم أو كلمة اتغيّرت، أو شرح مصطلح شبهه). اختار الصح. محتاج <b>${tbNeed(n)} من ${n}</b> (${TB_NEED}%).</p>
+ <p class="small">${nx?"لازم تعدّيه وكمان امتحان الدكتور "+TB_NEED+"% عشان المحاضرة اللي بعدها تتفتح.":"محاضرة أخيرة في المادة: عدّيه عشان تتحسب مكتملة."}</p>
+ <p><b>${got?"✅ عدّيت البوس":old?"✅ البوس محسوب (كنت مخلّص المحاضرة قبل التحديث)":"❌ لسه ما عدّيتوش"}</b> · امتحان الدكتور: <b>${q}%</b></p>
+ ${old&&!got?"":`<button class="btn" onclick="labTbBoss('${lid}')">${got?"العب تاني":"ابدأ البوس 👹"}</button>`}</div>`};
 function tbView(){
- if(!TB||!TB.it.length)return `<div class="card center" dir="rtl">مفيش شروحات كفاية في المادة دي للعبة دي.<br><button class="btn" onclick="goLab()">رجوع للمعمل</button></div>`;
- if(TB.done)return `<div class="card center"><div class="score-big">${TB.score}/${TB.it.length}</div><p><b>${TB.score===TB.it.length?"فاهم مش حافظ بس 🧠":TB.score>=7?"فهمك حلو 👌":"راجع الفرق بين الشروحات وجرّب تاني 💪"}</b></p><p class="small" dir="rtl">كل الشروحات من سلايدات المحاضرات: الصح من السلايد، والغلط إما فيه كلمة أو رقم اتغيّر، أو هو شرح مصطلح تاني.</p><button class="btn" onclick="labTb('${TB.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ if(!TB||!TB.it.length)return `<div class="card center" dir="rtl">مفيش شروحات كفاية في المحاضرة دي.</div>`;
+ if(TB.done){const n=TB.it.length,p=Math.round(TB.score*100/n),pass=p>=TB_NEED,L=builtLecs(TB.lid.replace(/\d+$/,"")),nx=L[L.indexOf(TB.lid)+1];
+  const qOk=(st(TB.lid).quizBest||0)>=85;
+  return `<div class="card center" dir="rtl"><div style="font-size:54px">${pass?"🏆":"👹"}</div><div class="score-big">${TB.score}/${n}</div><p><b>${p}%</b></p><p>${pass?"قتلت البوس! 🎉":"البوس كسبك المرة دي. المطلوب "+tbNeed(n)+" من "+n+". جرّب تاني بأسئلة جديدة."}</p>
+  ${pass?(nx?(qOk?`<p class="small">🔓 المحاضرة اللي بعدها اتفتحت.</p>`:`<p class="small">لسه محتاج امتحان الدكتور ${TB_NEED}% عشان المحاضرة اللي بعدها تتفتح.</p>`):""):""}
+  ${pass?"":`<button class="btn" onclick="labTbBoss('${TB.lid}')">جرّب تاني 👹</button>`}<button class="btn ghost" onclick="TB=null;setTab('learn')">رجوع للمحاضرة</button></div>`}
  const o=TB.it[TB.k];
- let h=`<div class="card"><div class="ltop"><b>🧠 اشرحها بدماغك · ${SUBJECTS[TB.sj].short}</b><span class="small">${TB.k+1}/${TB.it.length}</span></div><div class="small">${DATA[o.c.lid].lec}</div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b></div><p class="small" dir="rtl">أنهي شرح من التلاتة هو الصح؟</p>`;
- o.opts.forEach((p,i)=>{let cls="btn ghost",extra="";if(TB.ans!==null){if(p.ok)cls="btn tb-ok";else if(i===TB.ans)cls="btn tb-bad";else cls="btn ghost"}
+ let h=`<div class="card"><div class="ltop"><b>👹 البوس</b><span class="small">${TB.k+1}/${TB.it.length}</span></div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b></div><p class="small" dir="rtl">أنهي شرح من التلاتة هو الصح؟</p>`;
+ o.opts.forEach((p,i)=>{let cls="btn ghost";if(TB.ans!==null){if(p.ok)cls="btn tb-ok";else if(i===TB.ans)cls="btn tb-bad"}
   h+=`<button class="${cls} tb-opt" dir="ltr" ${TB.ans!==null?"disabled":""} onclick="labTbAns(${i})">${TB.ans===null?p.html.replace(/<\/?mark>/g,""):p.html}</button>`;
   if(TB.ans!==null&&!p.ok){const w=p.w;h+=`<div class="small tb-why" dir="rtl">${w.k==="other"?"ده شرح «"+w.of+"» مش «"+o.c.f+"».":(w.k==="num"?"الرقم اتغيّر من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.":"الكلمة اتغيّرت من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.")}</div>`}});
  if(TB.ans!==null){const ok=o.opts[TB.ans].ok;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ صح، ده الشرح اللي في السلايد.":"❌ غلط، الصح هو الأخضر."}</div><button class="btn" onclick="labTbNext()">${TB.k>=TB.it.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
-window.labTbAns=function(i){if(TB.ans!==null)return;const o=TB.it[TB.k];TB.ans=i;const ok=o.opts[i].ok;if(ok){TB.score++;addXP(1)}logAct("f",ok,o.c.lid);render()};
-window.labTbNext=function(){TB.k++;TB.ans=null;if(TB.k>=TB.it.length){TB.done=true;if(TB.score===TB.it.length)ach("tbPerfect");save()}render();window.scrollTo(0,0)};
+window.labTbAns=function(i){if(!TB||TB.ans!==null)return;const o=TB.it[TB.k];TB.ans=i;const ok=o.opts[i].ok;if(ok){TB.score++;addXP(1)}logAct("f",ok,o.c.lid);render()};
+window.labTbNext=function(){TB.k++;TB.ans=null;if(TB.k>=TB.it.length){TB.done=true;const p=Math.round(TB.score*100/TB.it.length);if(p>=TB_NEED){const z=tbZ();z.tbp[TB.lid]=1;ach("tbBoss");if(p===100)ach("tbPerfect")}save()}render();window.scrollTo(0,0)};
+window.__tb={pool:tbSubjPool,make:tbMake,st:function(){return TB}};
+var _stTB=setTab;setTab=function(t){if(t!=="tb"&&TB&&TB.boss)TB=null;_stTB(t)};
 /* ===== offline (#19) ===== */
 const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
 async function cname(){const ks=await caches.keys();return ks.filter(k=>k.indexOf("jinolab")===0)[0]}
@@ -1445,15 +1464,13 @@ function hub2(){
  let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هو اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
  h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
  h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
- h+=`<div class="card lab-tb"><h3 style="margin-top:0">🧠 اشرحها بدماغك</h3><p class="small" dir="rtl">مصطلح من المحاضرة وتحته 3 شروحات: واحد صح من السلايد، والتانيين فيهم غلطة (كلمة أو رقم اتغيّر أو شرح مصطلح تاني). اختار الصح من غير كتابة. بعد ما تختار بيقولك ليه الباقيين غلط.</p>${subjBtns("labTb")}</div>`;
- h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
+  h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
  return h}
 function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
 function s2render(){const c=cur;
  if(c==="lab2:doc"){s2hdr("الدكتور الغاضب");app.innerHTML=docView()}
  else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
  else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
- else if(c==="lab2:tb"){s2hdr("اشرحها بدماغك");app.innerHTML=tbView()}
  else{cur="lab";render()}}
 const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();if(cur&&cur.indexOf("lab2:")===0){s2render();return}_r2();if(cur==="lab"){app.insertAdjacentHTML("afterbegin",lvlCard());app.insertAdjacentHTML("beforeend",hub2())}};
 })();
@@ -1461,12 +1478,12 @@ const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();i
 /* ===== lecture lock: lectures open in order per subject ===== */
 (function(){
  const NEED=85;window.flameTap=function(n,el){try{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(function(){el.classList.remove("pop")},600)}catch(e){}window.__lkt&&window.__lkt("🔥 ستريك "+n+(n>1?" محاضرات":" محاضرة")+" ورا بعض بامتحان 85% أو أكتر. كل محاضرة جديدة بتخلصها بتكبّر النار!")};
- function doneL(l){return !!(DATA[l]&&(st(l).quizBest||0)>=NEED)}
+ function doneL(l){return !!(DATA[l]&&(st(l).quizBest||0)>=NEED&&(window.__bossOK?window.__bossOK(l):true))}
  function seq(l){const m=/^([a-z]+)\d+$/.exec(l);return m?builtLecs(m[1]):[]}
  window.lecDone=doneL;
  window.lecLocked=function(l){const L=seq(l),i=L.indexOf(l);return i>0&&!doneL(L[i-1])};
  let tt=0;function toast(msg){let b=document.getElementById("lktoast");if(!b){b=document.createElement("div");b.id="lktoast";document.body.appendChild(b)}b.textContent=msg;b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),3800)}
- window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. خلّص الامتحان بتاع "+DATA[pv].lec.replace(/^Lecture /,"محاضرة ")+" بـ "+NEED+"% أو أكتر عشان تتفتح.");return}og(l,t)};
+ window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. "+((st(pv).quizBest||0)>=NEED?"عدّي البوس 👹 بتاع ":"خلّص امتحان ")+DATA[pv].lec.replace(/^Lecture /,"محاضرة ")+((st(pv).quizBest||0)>=NEED?" (تاب بوس) عشان تتفتح.":" بـ "+NEED+"% أو أكتر وعدّي البوس 👹 بتاعها (تاب بوس) عشان تتفتح."));return}og(l,t)};
  const ost=window.showTourStep||showTourStep;showTourStep=function(){window.__tg=1;try{ost()}finally{window.__tg=0}};
  const odn=window.labLecDocNext;
  if(odn)window.labLecDocNext=function(){const l=DR&&DR.lid,L=l?seq(l):[],nx=L[L.indexOf(l)+1],was=nx?window.lecLocked(nx):false;odn();if(nx&&was&&!window.lecLocked(nx))toast("🔓 اتفتحت: "+DATA[nx].lec.replace(/^Lecture /,"محاضرة "))};
