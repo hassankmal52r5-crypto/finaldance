@@ -214,6 +214,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 /*CSS:heat*/.hrow2{display:flex;align-items:flex-start;gap:8px;margin:6px 0;direction:ltr}.hrow2>b{width:42px;text-align:left;font-size:12px;padding-top:6px}
 .hcells{display:flex;flex-wrap:wrap;gap:4px;flex:1}
 .hcell{width:30px;height:30px;border-radius:8px;border:0;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-family:inherit;color:#1e1b4b}.hcell.sm{width:14px;height:14px;border-radius:4px}
+.tb-opt{display:block;width:100%;margin:8px 0 2px;text-align:left;white-space:normal;line-height:1.45;font-weight:500}.tb-ok{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}.tb-bad{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}.tb-why{margin:0 0 6px;color:#b91c1c}.tb-opt mark{background:#fde68a;color:#111}
 </style>
 </head>
 <body>
@@ -916,6 +917,7 @@ const TOUR=[
  {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك. لو جاوبت صح بيتجنن وكل صح ورا بعض بيزود هيستيريا، ولو غلطت بيفرح بغلطتك ويتريّق عليك ويهزقك. وكل غلطة ورا بعض بتزود عصبيته."},
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
  {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من المحاضرة، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
+ {go:"lab",sel:".lab-tb",text:"اشرحها بدماغك (جديد): مصطلح من المحاضرة وتحته 3 شروحات، واحد صح من السلايد والتانيين فيهم غلطة (كلمة أو رقم اتغيّر، أو شرح مصطلح تاني). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط وفين الغلطة. الأخضر هو الصح."},
  {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
  {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم ده بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تقدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو 💪"},
@@ -1390,6 +1392,40 @@ function errView(){
  return h+`</div>`}
 window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?LG.err("r"):(o.pl?LG.err("m"):LG.err("f"));if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
 window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
+
+/* ===== teach-back: pick the right explanation (اشرحها بدماغك) ===== */
+let TB=null;
+const TB_ANT=[["increases","decreases"],["increase","decrease"],["increased","decreased"],["higher","lower"],["more","less"],["greater","smaller"],["larger","smaller"],["before","after"],["faster","slower"],["thicker","thinner"],["anode","cathode"],["positive","negative"],["inside","outside"],["directly","inversely"],["maximum","minimum"],["longer","shorter"],["high","low"],["lighter","darker"],["upper","lower"]];
+function tbSwap(b){for(const p of TB_ANT){for(let d=0;d<2;d++){const a=p[d],z=p[1-d];const re=new RegExp("\\b"+a+"\\b","i");const m=b.match(re);if(m){let r=z;if(m[0][0]===m[0][0].toUpperCase()&&m[0][0]!==m[0][0].toLowerCase())r=r[0].toUpperCase()+r.slice(1);return{html:b.slice(0,m.index)+"<mark>"+r+"</mark>"+b.slice(m.index+m[0].length),was:m[0],now:r}}}}return null}
+function tbWords(t){return new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3))}
+function tbSim(a,b){const A=tbWords(a),B=tbWords(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)}
+function tbPool(sj){const out=[];lecsOf(sj).forEach(l=>DATA[l].flash.forEach(c=>{if(c.b.length>=40&&c.b.length<=260&&c.f&&c.f.length<=80&&!/slide|corrected|typo|\bnote\b/i.test(c.b))out.push({lid:l,f:c.f,b:c.b})}));return out}
+function tbMake(c,pool){const wrongs=[];const tryP=/\d/.test(c.b)?plant(c.b):null;if(tryP)wrongs.push({html:tryP.html,k:"num",was:tryP.was,now:tryP.now});
+ const sw=tbSwap(c.b);if(sw)wrongs.push({html:sw.html,k:"word",was:sw.was,now:sw.now});
+ const near=shuf(pool.filter(o=>o.f!==c.f&&o.b!==c.b&&tbSim(o.b,c.b)<.5));
+ const same=near.filter(o=>o.lid===c.lid),oth=near.filter(o=>o.lid!==c.lid);
+ const bor=same.concat(oth);let bi=0;
+ while(wrongs.length<2&&bi<bor.length){const o=bor[bi++];wrongs.push({html:o.b,k:"other",of:o.f})}
+ if(wrongs.length<2)return null;
+ const opts=shuf([{html:c.b,ok:true}].concat(wrongs.slice(0,2).map(w=>({html:w.html,ok:false,w:w}))));
+ return{c:c,opts:opts}}
+window.__tb={pool:tbPool,make:tbMake,st:function(){return TB}};
+window.labTb=function(sj){const pool=tbPool(sj);const byL={};pool.forEach(c=>{(byL[c.lid]=byL[c.lid]||[]).push(c)});
+ const lids=shuf(Object.keys(byL));const pick=[];let r=0;while(pick.length<10&&r<4){lids.forEach(l=>{if(pick.length<10&&byL[l].length>r){const arr=byL[l].__s||(byL[l].__s=shuf(byL[l]));pick.push(arr[r])}});r++}
+ const items=shuf(pick).map(c=>tbMake(c,pool)).filter(Boolean);
+ TB={sj:sj,it:items,k:0,score:0,ans:null,done:false};goLabTo("lab2:tb")};
+function tbView(){
+ if(!TB||!TB.it.length)return `<div class="card center" dir="rtl">مفيش شروحات كفاية في المادة دي للعبة دي.<br><button class="btn" onclick="goLab()">رجوع للمعمل</button></div>`;
+ if(TB.done)return `<div class="card center"><div class="score-big">${TB.score}/${TB.it.length}</div><p><b>${TB.score===TB.it.length?"فاهم مش حافظ بس 🧠":TB.score>=7?"فهمك حلو 👌":"راجع الفرق بين الشروحات وجرّب تاني 💪"}</b></p><p class="small" dir="rtl">كل الشروحات من سلايدات المحاضرات: الصح من السلايد، والغلط إما فيه كلمة أو رقم اتغيّر، أو هو شرح مصطلح تاني.</p><button class="btn" onclick="labTb('${TB.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ const o=TB.it[TB.k];
+ let h=`<div class="card"><div class="ltop"><b>🧠 اشرحها بدماغك · ${SUBJECTS[TB.sj].short}</b><span class="small">${TB.k+1}/${TB.it.length}</span></div><div class="small">${DATA[o.c.lid].lec}</div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b></div><p class="small" dir="rtl">أنهي شرح من التلاتة هو الصح؟</p>`;
+ o.opts.forEach((p,i)=>{let cls="btn ghost",extra="";if(TB.ans!==null){if(p.ok)cls="btn tb-ok";else if(i===TB.ans)cls="btn tb-bad";else cls="btn ghost"}
+  h+=`<button class="${cls} tb-opt" dir="ltr" ${TB.ans!==null?"disabled":""} onclick="labTbAns(${i})">${TB.ans===null?p.html.replace(/<\/?mark>/g,""):p.html}</button>`;
+  if(TB.ans!==null&&!p.ok){const w=p.w;h+=`<div class="small tb-why" dir="rtl">${w.k==="other"?"ده شرح «"+w.of+"» مش «"+o.c.f+"».":(w.k==="num"?"الرقم اتغيّر من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.":"الكلمة اتغيّرت من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.")}</div>`}});
+ if(TB.ans!==null){const ok=o.opts[TB.ans].ok;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ صح، ده الشرح اللي في السلايد.":"❌ غلط، الصح هو الأخضر."}</div><button class="btn" onclick="labTbNext()">${TB.k>=TB.it.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+window.labTbAns=function(i){if(TB.ans!==null)return;const o=TB.it[TB.k];TB.ans=i;const ok=o.opts[i].ok;if(ok){TB.score++;addXP(1)}logAct("f",ok,o.c.lid);render()};
+window.labTbNext=function(){TB.k++;TB.ans=null;if(TB.k>=TB.it.length){TB.done=true;if(TB.score===TB.it.length)ach("tbPerfect");save()}render();window.scrollTo(0,0)};
 /* ===== offline (#19) ===== */
 const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
 async function cname(){const ks=await caches.keys();return ks.filter(k=>k.indexOf("jinolab")===0)[0]}
@@ -1409,6 +1445,7 @@ function hub2(){
  let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هو اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
  h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
  h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
+ h+=`<div class="card lab-tb"><h3 style="margin-top:0">🧠 اشرحها بدماغك</h3><p class="small" dir="rtl">مصطلح من المحاضرة وتحته 3 شروحات: واحد صح من السلايد، والتانيين فيهم غلطة (كلمة أو رقم اتغيّر أو شرح مصطلح تاني). اختار الصح من غير كتابة. بعد ما تختار بيقولك ليه الباقيين غلط.</p>${subjBtns("labTb")}</div>`;
  h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
  return h}
 function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
@@ -1416,6 +1453,7 @@ function s2render(){const c=cur;
  if(c==="lab2:doc"){s2hdr("الدكتور الغاضب");app.innerHTML=docView()}
  else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
  else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
+ else if(c==="lab2:tb"){s2hdr("اشرحها بدماغك");app.innerHTML=tbView()}
  else{cur="lab";render()}}
 const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();if(cur&&cur.indexOf("lab2:")===0){s2render();return}_r2();if(cur==="lab"){app.insertAdjacentHTML("afterbegin",lvlCard());app.insertAdjacentHTML("beforeend",hub2())}};
 })();
