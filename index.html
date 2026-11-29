@@ -890,7 +890,7 @@ const TOUR=[
  {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوه صندوق اليوم لما تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
- {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور). كل المحاضرات بدأت من الأول بالنظام ده. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
+ {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور 85% وبتعدّيه بالدرجة الكاملة بس). كل المحاضرات بدأت من الأول بالنظام ده. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات السبعة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، بوس 👹 (اشرحها بدماغك) هو البوس اللي لازم تعدّيه عشان المحاضرة الجاية تتفتح، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
  {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
@@ -901,7 +901,7 @@ const TOUR=[
  {go:["ct1","quiz"],sel:".card",text:"تبويب Doctor (كان الكويز): أسئلة المحاضرة دي اختيار من متعدد، الدكتور يحكم على كل إجابة ويرد بروست، وبعد كل إجابة الشرح بالعربي. في الآخر درجتك وأفضل نتيجة وعدد المحاولات للمحاضرة دي لوحدها، وقايمة الأسئلة اللي غلطت فيها. وفيه نفس رد الدكتور: بيتجنن على كل صح وبيفرح ويتريّق على كل غلط."},
  {go:["ct1","recall"],sel:".card",text:"التسميع: جاوب من دماغك الأول، وبعدين اعرض الإجابة النموذجية وقارن وقيّم نفسك."},
  {go:["ct1","err"],sel:".card",text:"تبويب Mistake (امسك الغلطة): معلومة من المحاضرة دي، ساعات بيتغير فيها رقم عمدًا. قول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي. لو غلطت بيتريق عليك بجملة مختلفة كل مرة، ولو صح بيحترمك على مضض. الأقسام اللي معلوماتها من غير أرقام مش بتظهر هنا."},
- {go:["ct1","tb"],sel:".card",text:"تبويب بوس 👹 (اشرحها بدماغك): البوس بتاع المحاضرة (بيتقفل لحد ما تعدّي امتحان الدكتور 85%). 8 مفاهيم من المحاضرة، كل واحد تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة (رقم أو كلمة اتغيّرت أو شرح مصطلح شبهه). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط. لازم 85% (يعني غلطة واحدة بس في ال8). بعد ما تعدّي البوس وامتحان الدكتور 85% المحاضرة اللي بعدها تتفتح 🔓."},
+ {go:["ct1","tb"],sel:".card",text:"تبويب بوس 👹 (اشرحها بدماغك): البوس بتاع المحاضرة (بيتقفل لحد ما تعدّي امتحان الدكتور 85%). 8 مفاهيم من المحاضرة، كل واحد تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة (رقم أو كلمة اتغيّرت أو شرح مصطلح شبهه). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط. لازم الدرجة الكاملة 100% (8 من 8، ولو غلطت في واحد بتعيد بأسئلة جديدة). بعد ما تعدّي البوس بالكامل وامتحان الدكتور 85% المحاضرة اللي بعدها تتفتح 🔓."},
  {go:["ct1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال خلصت في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك ده بس."},
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لما تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
@@ -1407,14 +1407,14 @@ function tbMake(c,pool){const wrongs=[];const tryP=/\d/.test(c.b)?plant(c.b):nul
  let bi=0;while(wrongs.length<2&&bi<near.length){const o=near[bi++];wrongs.push({html:o.b,k:"other",of:o.f})}
  if(wrongs.length<2)return null;
  return{c:c,opts:shuf([{html:c.b,ok:true}].concat(wrongs.slice(0,2).map(w=>({html:w.html,ok:false,w:w}))))}}
-const TB_N=8,TB_NEED=85;
+const TB_N=8,TB_NEED=100,TB_OPEN=85;
 function tbNeed(n){let k=n;while(Math.round(k*100/n)>=TB_NEED&&k>0)k--;return k+1}
-window.labTbBoss=function(lid){if((st(lid).quizBest||0)<TB_NEED)return;const sj=lid.replace(/\d+$/,"");const pool=tbSubjPool(sj);const mine=shuf(pool.filter(c=>c.lid===lid)).slice(0,TB_N);
+window.labTbBoss=function(lid){if((st(lid).quizBest||0)<TB_OPEN)return;const sj=lid.replace(/\d+$/,"");const pool=tbSubjPool(sj);const mine=shuf(pool.filter(c=>c.lid===lid)).slice(0,TB_N);
  const items=mine.map(c=>tbMake(c,pool)).filter(Boolean);
  TB={boss:1,lid:lid,it:items,k:0,score:0,ans:null,done:false};render();window.scrollTo(0,0)};
 function tbZ(){const z=Z2();if(!z.tbp)z.tbp={};if(!z.tbg)z.tbg={};return z}
 function tbAct(l){const s=st(l);return !!(s.quizAtt>0||(s.read&&s.read.length)||Object.keys(s.flash||{}).length||Object.keys(s.recall||{}).length)}
-function tbMig(){const z=tbZ();if(z.rst1)return;z.rst1=1;z.tbg={};z.tbp={};
+function tbMig(){const z=tbZ();if(z.rst1&&!z.rst2){z.rst2=1;z.tbpOld=z.tbp||{};z.tbp={};save();return}if(z.rst1)return;z.rst2=1;z.rst1=1;z.tbg={};z.tbp={};
   Object.keys(S).forEach(k=>{const o=S[k];if(o&&typeof o==="object"&&typeof o.quizBest==="number"&&o.quizBest>=85){o.quizBestOld=o.quizBest;o.quizBest=0}});save()}
 window.__bossOK=function(l){tbMig();return !!tbZ().tbp[l]};
 try{tbMig()}catch(e){}
@@ -1425,9 +1425,9 @@ window.labLecTb=function(lid){
  const n=Math.min(TB_N,tbSubjPool(lid.replace(/\d+$/,"")).filter(c=>c.lid===lid).length);
  return `<div class="card center" dir="rtl"><div style="font-size:48px">👹</div><h3 style="margin:6px 0">البوس: اشرحها بدماغك</h3>
  <p class="small">${n} مفاهيم من المحاضرة دي. كل مفهوم تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة صغيرة (رقم أو كلمة اتغيّرت، أو شرح مصطلح شبهه). اختار الصح. محتاج <b>${tbNeed(n)} من ${n}</b> (${TB_NEED}%).</p>
- <p class="small">${nx?"البوس بيتفتح بعد ما تعدّي امتحان الدكتور "+TB_NEED+"%، وبعدها لازم تعدّيه عشان المحاضرة اللي بعدها تتفتح.":"محاضرة أخيرة في المادة: بعد الدكتور عدّيه عشان تتحسب مكتملة."}</p>
+ <p class="small">${nx?"البوس بيتفتح بعد ما تعدّي امتحان الدكتور "+TB_OPEN+"%، وبعدها لازم تعدّيه بالدرجة الكاملة ("+TB_NEED+"%، يعني كل الأسئلة صح) عشان المحاضرة اللي بعدها تتفتح.":"محاضرة أخيرة في المادة: بعد الدكتور 85% عدّيه بالدرجة الكاملة عشان تتحسب مكتملة."}</p>
  <p><b>${got?"✅ عدّيت البوس":old?"✅ البوس محسوب (كنت مخلّص المحاضرة قبل التحديث)":"❌ لسه ما عدّيتوش"}</b> · امتحان الدكتور: <b>${q}%</b></p>
- ${q<TB_NEED?`<div class="fb bad" dir="rtl">🔒 عدّي الدكتور ${TB_NEED}% الأول (دلوقتي ${q}%) وبعدها البوس يتفتح.</div><button class="btn" disabled style="opacity:.5">ابدأ البوس 👹 (مقفول)</button>`:(old&&!got?"":`<button class="btn" onclick="labTbBoss('${lid}')">${got?"العب تاني":"ابدأ البوس 👹"}</button>`)}</div>`};
+ ${q<TB_OPEN?`<div class="fb bad" dir="rtl">🔒 عدّي الدكتور ${TB_OPEN}% الأول (دلوقتي ${q}%) وبعدها البوس يتفتح.</div><button class="btn" disabled style="opacity:.5">ابدأ البوس 👹 (مقفول)</button>`:(old&&!got?"":`<button class="btn" onclick="labTbBoss('${lid}')">${got?"العب تاني":"ابدأ البوس 👹"}</button>`)}</div>`};
 function tbView(){
  if(!TB||!TB.it.length)return `<div class="card center" dir="rtl">مفيش شروحات كفاية في المحاضرة دي.</div>`;
  if(TB.done){const n=TB.it.length,p=Math.round(TB.score*100/n),pass=p>=TB_NEED,L=builtLecs(TB.lid.replace(/\d+$/,"")),nx=L[L.indexOf(TB.lid)+1];
@@ -1484,7 +1484,7 @@ const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();i
  window.lecDone=doneL;
  window.lecLocked=function(l){const L=seq(l),i=L.indexOf(l);return i>0&&!doneL(L[i-1])};
  let tt=0;function toast(msg){let b=document.getElementById("lktoast");if(!b){b=document.createElement("div");b.id="lktoast";document.body.appendChild(b)}b.textContent=msg;b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),3800)}
- window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. "+((st(pv).quizBest||0)>=NEED?"عدّي البوس 👹 بتاع ":"خلّص امتحان ")+DATA[pv].lec.replace(/^Lecture /,"محاضرة ")+((st(pv).quizBest||0)>=NEED?" (تاب بوس) عشان تتفتح.":" بـ "+NEED+"% أو أكتر وعدّي البوس 👹 بتاعها (تاب بوس) عشان تتفتح."));return}og(l,t)};
+ window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. "+(function(){const q=st(pv).quizBest||0,n=DATA[pv].lec.replace(/^Lecture /,"محاضرة ");return q>=85?"عدّي البوس 👹 بتاع "+n+" بالدرجة الكاملة (تاب بوس) عشان تتفتح.":"خلّص امتحان "+n+" بـ 85% أو أكتر وعدّي البوس 👹 بتاعها بالدرجة الكاملة (تاب بوس) عشان تتفتح."})());return}og(l,t)};
  const ost=window.showTourStep||showTourStep;showTourStep=function(){window.__tg=1;try{ost()}finally{window.__tg=0}};
  const odn=window.labLecDocNext;
  if(odn)window.labLecDocNext=function(){const l=DR&&DR.lid,L=l?seq(l):[],nx=L[L.indexOf(l)+1],was=nx?window.lecLocked(nx):false;odn();if(nx&&was&&!window.lecLocked(nx))toast("🔓 اتفتحت: "+DATA[nx].lec.replace(/^Lecture /,"محاضرة "))};
