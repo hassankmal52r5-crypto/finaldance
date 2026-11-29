@@ -886,6 +886,7 @@ const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Jino Lab! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
+ {go:"home",sel:".htools .weakbtn",text:"أضعف 10 في دقيقة ⏱️: 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسه معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
  {go:"home",sel:".htools .dexbtn",text:"Radi-dex 🧬: كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
  {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁: مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر على الزرار."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
@@ -1538,6 +1539,40 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
   ovOpen("dexov",`<h3>🧬 ${d.name}</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px;direction:ltr">${d.lec}</div>${T.map(k=>`<div class="dxt"><b style="direction:ltr;display:block">${k}</b>${GLOS[k][0]}<small style="display:block;direction:ltr;color:var(--muted)">${GLOS[k][1]||""}</small></div>`).join("")||"مفيش كلمات"}<button class="fb" onclick="dexOpen()">رجوع</button>`)};
  HTB.push(function(){const L=lids();let n=0;L.forEach(l=>{if(window.lecDone(l))n++});
   return `<button class="dexbtn" onclick="dexOpen()"><span class="em">🧬</span>Radi-dex<small>${n} من ${L.length} كارت</small></button>`});
+})();
+/*END*/
+
+/*FEAT:weak*/
+(function(){
+ let W=null,tmr=null;
+ function pool(){const r=[];Object.keys(DATA).forEach(function(l){if(!DATA[l].quiz)return;DATA[l].quiz.forEach(function(q,i){r.push({lid:l,k:l+"|q|"+i,q:q.q,o:q.o,a:q.a,w:q.w})})});return r}
+ function pick(){const srs=(S.lab&&S.lab.srs)||{},all=pool();
+  const weak=all.filter(x=>srs[x.k]&&srs[x.k].w>0).sort((a,b)=>{const A=srs[a.k],B=srs[b.k];return (B.w/B.a-A.w/A.a)||(A.b-B.b)});
+  let out=weak.slice(0,10),fill=0;
+  if(out.length<10){const rest=all.filter(x=>!out.includes(x));for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+   fill=10-out.length;out=out.concat(rest.slice(0,fill))}
+  return {q:out,weak:Math.min(10,weak.length),fill:fill}}
+ function show(){
+  if(!W)return;const left=Math.max(0,Math.ceil((W.end-Date.now())/1000));
+  if(W.k>=W.q.length||left<=0){return fin()}
+  const it=W.q[W.k];
+  ovOpen("weakov",`<div style="display:flex;justify-content:space-between;font-weight:800"><span>${W.k+1}/10</span><span id="wkt" style="color:${left<=10?"#dc2626":"inherit"}">⏱️ ${left}</span><span>✅ ${W.c}</span></div><div style="margin:10px 0;font-weight:700;direction:ltr;text-align:left">${it.q}</div>${it.o.map((o,i)=>`<button class="opt" style="width:100%;direction:ltr;text-align:left;margin:5px 0" onclick="weakAns(${i})">${o}</button>`).join("")}`);
+  const ov=document.getElementById("weakov");if(ov)ov.onclick=null}
+ function tick(){const e=document.getElementById("wkt");if(!W||!e){return}const left=Math.max(0,Math.ceil((W.end-Date.now())/1000));e.textContent="⏱️ "+left;if(left<=10)e.style.color="#dc2626";if(left<=0&&!W.lock)fin()}
+ window.weakAns=function(i){if(!W||W.lock)return;const it=W.q[W.k],ok=i===it.a;W.lock=true;if(ok){W.c++;addXP(10)}else W.miss.push(it);
+  if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
+  const bs=[...document.querySelectorAll("#weakov .opt")];bs.forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add("ok");else if(j===i)b.classList.add("bad")});
+  setTimeout(function(){if(!W)return;W.lock=false;W.k++;show()},ok?550:1300)};
+ function fin(){clearInterval(tmr);const w=W;W=null;if(!w)return;const n=w.k;
+  ovOpen("weakov",`<h3>⏱️ خلصت</h3><div class="big">${w.c}/${w.q.length}</div><div style="color:var(--muted);font-size:13px">جاوبت ${n} سؤال${w.c===w.q.length?" · كلهم صح":""}</div>${w.miss.length?`<div style="text-align:right;margin-top:10px;font-weight:700">اللي غلطت فيه:</div>`+w.miss.map(it=>`<div class="dxt" style="direction:ltr;text-align:left">${it.q}<br><b>✔ ${it.o[it.a]}</b></div>`).join(""):""}<button class="fb" onclick="weakStart()">كمان مرة</button> <button class="fb" style="background:#64748b" onclick="ovClose('weakov')">قفل</button>`)}
+ window.weakStart=function(){const p=pick();if(!p.q.length)return;
+  W={q:p.q,k:0,c:0,miss:[],lock:false,end:Date.now()+60000};clearInterval(tmr);tmr=setInterval(tick,250);
+  const note=p.fill?`<div style="font-size:12.5px;color:var(--muted);margin:8px 0">عندك ${p.weak} سؤال ضعيف متسجل. كملنا ${p.fill} من أسئلة عشوائية.</div>`:`<div style="font-size:12.5px;color:var(--muted);margin:8px 0">10 أسئلة من أضعف أسئلتك.</div>`;
+  ovOpen("weakov",`<h3>⏱️ أضعف 10 في دقيقة</h3>${note}<div style="margin:10px 0">عندك 60 ثانية تجاوب 10 أسئلة.</div><button class="fb" onclick="window.__weakGo()">يلا</button> <button class="fb" style="background:#64748b" onclick="weakStop()">إلغاء</button>`)};
+ window.__weakGo=function(){if(!W)return;W.end=Date.now()+60000;show()};
+ window.weakStop=function(){clearInterval(tmr);W=null;ovClose("weakov")};
+ HTB.push(function(){const srs=(S.lab&&S.lab.srs)||{};let n=0;for(const k in srs)if(srs[k].w>0)n++;
+  return `<button class="weakbtn" onclick="weakStart()"><span class="em">⏱️</span>أضعف 10 · دقيقة<small>${n?n+" سؤال ضعيف":"عشوائي لحد ما تغلط"}</small></button>`});
 })();
 /*END*/
 
