@@ -213,6 +213,12 @@ button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-ind
 .fcard button.fb{margin-top:12px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-family:inherit;font-size:15px}
 .shk{animation:shk .5s 2}
 @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+/*CSS:map*/.mstk{display:inline-flex;align-items:center;gap:6px;background:#fff7ed;border-radius:14px;padding:6px 14px;margin:2px 0 8px;font-size:15px}.mstk b{font-size:22px}.mfl{font-size:26px}
+.mtabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}.mtab{border:0;border-radius:10px;padding:6px 10px;background:#eef0fb;font-weight:700;font-family:inherit;color:var(--ink)}.mtab.on{background:#7c3aed;color:#fff}
+.mlist{position:relative;padding:4px 0}.mrow{display:flex;align-items:center;gap:10px;margin:8px 0}.mrow.r{flex-direction:row-reverse}.mrow.l{padding-left:6px}.mrow.r{padding-right:6px}
+.mnode{width:52px;height:52px;border-radius:50%;border:3px solid #cbd5e1;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;flex:none;line-height:1}.mnode span{font-size:18px}.mnode b{font-size:11px}
+.mnode.done{border-color:#22c55e;background:#dcfce7}.mnode.now{border-color:#7c3aed;background:#ede9fe;animation:hpulse 1.6s infinite}.mnode.lock{opacity:.6}.mnode.soon{opacity:.35}
+.mtt{font-size:13px;text-align:right;flex:1;direction:ltr}.mrow.r .mtt{text-align:left}
 </style>
 </head>
 <body>
@@ -963,6 +969,7 @@ const TOUR=[
  {go:null,sel:null,text:"أهلاً بيك في Jino Lab! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".wrp",text:"زرار Wrapped الأسبوع (الدايرة البنفسجي ✨ جنب Jino Lab تحت): دوس عليه تشوف أرقامك آخر 7 أيام (أيام المذاكرة، الأسئلة والدقة، التسميع، أكتر محاضرة) كشرايح تدوس عشان تكمّل. الأرقام بتتحسب من وقت ما اتضافت الميزة."},
+ {go:"home",sel:".htools .mapbtn",text:"خريطة المذاكرة 🗺️: بتورّيك كل محاضرات المادة كمسار. ✅ اللي خلصتها، 📍 اللي دورك عليها، 🔒 المقفولة. فوق عداد الستريك 🔥 جنبه عدد الأيام اللي ذاكرت فيها ورا بعض (الشعلة جنب العداد مش على المحاضرات). دوس على محاضرة مفتوحة تدخلها على طول."},
  {go:"home",sel:".htools .chest",text:"صندوق اليوم 🎁 (فوق في الصفحة الرئيسية): مرة كل يوم تدوس عليه ويطلعلك كلمة علمية من القاموس بمعناها بالعربي. بتجمع الكلمات، وكل يوم تفتحه ورا بعض بيزود عدد الأيام. لو فتحته النهارده خلاص، دوسة تانية بتورّيك نفس الكلمة."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
@@ -1562,6 +1569,25 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
  };
  HTB.push(function(){const c=C(),open=c.last!==dkey();
   return `<button class="chest${open?" pulse":""}" onclick="chestOpen()"><span class="em">🎁</span>صندوق اليوم<small>${open?"جاهز تفتحه":"اتفتح النهارده ✓ · "+c.streak+" يوم"}</small></button>`});
+})();
+/*END*/
+
+/*FEAT:map*/
+(function(){
+ function dstreak(){const a=S.act||{};let n=0,i=0;const has=k=>{const x=a[k];return x&&((x.q||0)+(x.f||0)+(x.r||0)+(x.b||0))>0};if(!has(dback(0)))i=1;while(has(dback(i))){n++;i++}return n}
+ window.mapOpen=function(subj){
+  subj=subj||window.__mapSubj||"ct";window.__mapSubj=subj;
+  const tabs=['ct','bio','np','photo','tech'].map(s=>`<button class="mtab${s===subj?" on":""}" onclick="mapOpen('${s}')">${SUBJECTS[s].short||s}</button>`).join("");
+  const d=SUBJECTS[subj];let nodes="",cur1=false;
+  d.titles.forEach((t,i)=>{
+   const lid=subj+(i+1),built=!!DATA[lid];let st="soon",ic="·";
+   if(built){const dn=window.lecDone(lid),lk=window.lecLocked(lid);if(dn){st="done";ic="✅"}else if(lk){st="lock";ic="🔒"}else{st="now";ic="📍"}}
+   nodes+=`<div class="mrow ${i%2?"r":"l"}"><button class="mnode ${st}" ${st==="done"||st==="now"?`onclick="ovClose('mapov');goLec('${lid}')"`:""} aria-label="Lecture ${i+1}"><span>${ic}</span><b>${i+1}</b></button><div class="mtt">${t}</div></div>`;
+  });
+  const n=dstreak();
+  ovOpen("mapov",`<h3>🗺️ خريطة المذاكرة</h3><div class="mstk"><span class="mfl">🔥</span><b>${n}</b> <span>${n===1?"يوم":"أيام"} مذاكرة ورا بعض</span></div><div class="mtabs">${tabs}</div><div class="mlist">${nodes}</div><div style="font-size:12px;color:var(--muted);margin-top:8px">✅ خلصت · 📍 دورك · 🔒 مقفولة · النقطة = لسه مش في التطبيق</div><button class="fb" onclick="ovClose('mapov')">قفل</button>`);
+ };
+ HTB.push(function(){return `<button class="mapbtn" onclick="mapOpen()"><span class="em">🗺️</span>خريطة المذاكرة<small>${dstreak()?"🔥 "+dstreak()+" يوم":"ابدأ ستريك"}</small></button>`});
 })();
 /*END*/
 
