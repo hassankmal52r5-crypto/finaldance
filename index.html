@@ -26,6 +26,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .tourbtn{flex-shrink:0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:6px}
 .wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
 .card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(30,27,75,.06)}
+.rcbadge{display:inline-block;margin:0 8px;padding:2px 9px;border-radius:12px;background:#b46acb;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;direction:rtl}
 .subj{cursor:pointer;display:block;width:100%;text-align:left;border:0}
 .subj h2{margin:0 0 2px;font-size:18px}
 .subj .lec{color:var(--muted);font-size:13px;margin-bottom:10px}
@@ -280,7 +281,7 @@ function goHome(){cur=null;render()}
 window.goHome=goHome;
 function goSubj(subj){cur="subj:"+subj;render();window.scrollTo(0,0)}
 window.goSubj=goSubj;
-function goLec(lid,t){cur=lid;tab=t||"learn";qi=0;qscore=0;qmiss=[];fi=0;flipped=false;deck=null;ri=0;rshown=false;rdeck=null;render();window.scrollTo(0,0)}
+function goLec(lid,t){if(!window.lecLocked||!window.lecLocked(lid))rbAnchor(lid);cur=lid;tab=t||"learn";qi=0;qscore=0;qmiss=[];fi=0;flipped=false;deck=null;ri=0;rshown=false;rdeck=null;render();window.scrollTo(0,0)}
 window.goLec=goLec;
 function setTab(t){tab=t;qi=0;qscore=0;qmiss=[];qlock=false;fi=0;flipped=false;deck=null;deckMode="all";ri=0;rshown=false;rdeck=null;render()}
 window.setTab=setTab;
@@ -305,6 +306,13 @@ function home(){
  app.innerHTML=h;
 }
 
+const RB_IV=[3,7,14,30];
+function rbSt(){S.rb=S.rb||{};return S.rb}
+function rbAnchor(lid){const r=rbSt();if(!r[lid]){r[lid]={a:Date.now(),n:0};save()}}
+function rbDue(lid){const r=rbSt()[lid];if(!r||r.n>=RB_IV.length)return false;return Date.now()>=r.a+RB_IV[r.n]*864e5}
+function rbDone(lid){const r=rbSt()[lid];if(!r||!rbDue(lid))return;r.n++;while(r.n<RB_IV.length&&Date.now()>=r.a+RB_IV[r.n]*864e5)r.n++;save()}
+function rbGo(lid,ev){ev.stopPropagation();goLec(lid,"recall")}
+window.rbGo=rbGo;
 function picker(subj){
  const d=SUBJECTS[subj];
  hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار المحاضرة · pick a lecture</p>`;
@@ -313,9 +321,9 @@ function picker(subj){
   const lid=subj+(i+1), built=!!DATA[lid];
   if(built){
    const dd=DATA[lid], p=lecProgress(lid);
-   const lk=window.lecLocked(lid),dn=window.lecDone(lid);if(dn)stk++;
+   const lk=window.lecLocked(lid),dn=window.lecDone(lid);if(dn)stk++;if(!lk&&typeof tbAct==='function'&&tbAct(lid))rbAnchor(lid);const rb=!lk&&rbDue(lid)?`<span class="rcbadge" role="button" onclick="rbGo('${lid}',event)">🔁 فيه ريكول للمحاضرة دي</span>`:"";
    h+=`<button class="card subj${lk?" locked":""}${dn?" done":""}" onclick="goLec('${lid}')">
-     <h2>${lk?"🔒 ":dn?`<span class="flame f${Math.min(5,Math.ceil(stk/2))}" style="font-size:${Math.min(54,20+stk*5)}px" onclick="event.stopPropagation();flameTap(${stk},this)" role="button" aria-label="streak ${stk}">🔥</span> `:""}Lecture ${i+1}</h2><div class="lec">${t}</div>
+     <h2>${lk?"🔒 ":dn?`<span class="flame f${Math.min(5,Math.ceil(stk/2))}" style="font-size:${Math.min(54,20+stk*5)}px" onclick="event.stopPropagation();flameTap(${stk},this)" role="button" aria-label="streak ${stk}">🔥</span> `:""}Lecture ${i+1}</h2><div class="lec">${t}${rb}</div>
      <div class="pct">${dd.slides?dd.slides+" slides · ":""}${dd.quiz.length} quiz Qs · ${dd.recall.length} recall Qs${dn?" · مكتملة · ستريك "+stk:lk?" · 🔒 مقفولة":""}</div>
    </button>`;
   }else{
@@ -439,7 +447,7 @@ function recall(sid){
  const dk=getRdeck(sid);
  const done=Object.keys(s.recall).filter(k=>s.recall[k]).length;
  if(ri>=dk.length){
-  rdeck=null;
+  rdeck=null;rbDone(sid);
   return `<div class="card center"><div class="score-big">Done</div>
   <p>You marked yourself right on ${done}/${d.recall.length} recall questions.</p>
   <button class="btn" onclick="restartRecall()">Start over</button></div>`;
@@ -891,6 +899,7 @@ const TOUR=[
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوه صندوق اليوم لما تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور 85% وبتعدّيه بالدرجة الكاملة بس). كل المحاضرات بدأت من الأول بالنظام ده. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
+ {go:"subj:ct",sel:".rcbadge",text:"بادج 🔁 «فيه ريكول للمحاضرة دي»: بتظهر جنب اسم المحاضرة لما يجي ميعاد مراجعتها (بعد 3 أيام من أول مذاكرة، وبعدها 7 و14 و30 يوم). دوس عليها تفتحلك تبويب Recall، وأول ما تخلّص التسميع للآخر بتختفي لحد الميعاد الجاي. من غير إشعارات ولا صوت."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات السبعة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، بوس 👹 (اشرحها بدماغك) هو البوس اللي لازم تعدّيه عشان المحاضرة الجاية تتفتح، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
  {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
