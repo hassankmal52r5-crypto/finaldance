@@ -525,7 +525,7 @@ window.resetProg=resetProg;
 /* ---------- translation popup ---------- */
 const pop=$("#pop");
 function showPop(x,y,html){
- pop.innerHTML=html; pop.style.display="block";
+ window.__popT=Date.now(); pop.innerHTML=html; pop.style.display="block";
  const pw=Math.min(320,window.innerWidth-24);
  pop.style.maxWidth=pw+"px";
  let lx=Math.max(12,Math.min(x-40,window.innerWidth-pw-12));
@@ -536,6 +536,7 @@ function showPop(x,y,html){
 function hidePop(){pop.style.display="none"}
 window.hidePop=hidePop;
 document.addEventListener("click",function(e){
+ if(Date.now()-(window.__popT||0)<350)return;
  if(pop.style.display==="block"&&!pop.contains(e.target)&&!e.target.classList.contains("chip"))hidePop();
 });
 
@@ -550,6 +551,7 @@ function lookupWord(w){
 function wordAtPoint(x,y){
  let node,off;
  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset;}
+ else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(x,y);if(!r)return null;node=r.offsetNode;off=r.offset;}
  else return null;
  if(!node||node.nodeType!==3)return null;
  const t=node.textContent;
@@ -573,7 +575,7 @@ app.addEventListener("click",function(e){
  if(hit){
   showPop(e.clientX,e.clientY,`<div class="par">${hit.ar}</div>${hit.en?`<div class="pen">${hit.term} - ${hit.en}</div>`:`<div class="pen">${hit.term}</div>`}<div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
  }else{
-  showPop(e.clientX,e.clientY,`<div class="par none">"${w.word}" مفيش ترجمة جاهزة ليها</div><div class="pen">القاموس بيغطي المصطلحات العلمية المهمة بس.</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
+  showPop(e.clientX,e.clientY,`<div class="par none">"${w.word}" مفيش ترجمة جاهزة</div><div class="pen">القاموس بيغطي المصطلحات العلمية المهمة بس.</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
  }
 });
 
@@ -953,7 +955,7 @@ const TOUR=[
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
- {go:["ct1","learn"],sel:".sec .blk p",text:"دوس على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها ونطقها. ولو حددت جملة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس هتقولك بصراحة إن مفيش ترجمة."},
+ {go:["ct1","learn"],sel:".sec .blk p",text:"دوس على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها. ولو حددت جملة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس هتقولك بصراحة إن مفيش ترجمة."},
  {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
  {go:["ct1","learn"],sel:".svgfig",text:"الرسومات دي 2D مسطّحة بتشرح الخلية والأنسجة والمخ والجانتري. الأرقام الصفرا على الرسمة بتفسرها القايمة تحتها."},
  {go:["ct1","learn"],sel:".svgfig",text:"الرسومات التوضيحية (2D) كمان: دوس على الرسمة أو زرار «⤢ تكبير» تفتح على الشاشة كلها بحجم كبير، حرّكها بإصبعك وكبّرها بزراري + و −."},
