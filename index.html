@@ -119,13 +119,6 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .stat-grid .s span{font-size:11px;color:var(--muted)}
 .small{font-size:12px;color:var(--muted)}
 .footer-note{text-align:center;font-size:11px;color:var(--muted);margin-top:22px;line-height:1.7}
-/* translation popup */
-#pop{position:fixed;z-index:70;max-width:320px;background:#1e1b4b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;font-size:14px;line-height:1.6}
-#pop .par{direction:rtl;text-align:right;font-size:15px;font-weight:700;color:#e9d5ff}
-#pop .pen{font-size:12.5px;color:#c4b5fd;margin-top:4px}
-#pop .prow2{display:flex;gap:8px;margin-top:8px}
-#pop button{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:7px;font-size:12.5px;font-weight:700;cursor:pointer}
-#pop .none{color:#fca5a5}
 /* plan */
 .weekrow{display:flex;gap:5px;overflow-x:auto;margin:10px 0 4px;padding-bottom:2px}
 .weekrow button{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer}
@@ -224,7 +217,6 @@ button.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-ind
 <body>
 <header id="hdr"></header>
 <div class="wrap" id="app"></div>
-<div id="pop"></div>
 <div id="tourbg"></div><div id="tourhl"></div>
 <div id="tourcard"><div class="tt" id="tourtext"></div><div class="tn"><button class="skip" onclick="tourEnd()">تخطي</button><button class="next" id="tournext" onclick="tourNext()">التالي</button></div><div class="tcount" id="tourcount"></div></div>
 <script>
@@ -306,7 +298,7 @@ function home(){
    <div class="bar"><div style="width:${pl.pct}%"></div></div>
    <div class="pct">${pl.done}/${pl.total} sessions done (${pl.pct}%)</div>
  </button>`;
- h+=`<div class="footer-note">Content from your lecture slides only. Figures are original redrawn illustrations, not the slide images.<br>Tap any English word for its Arabic translation · select a sentence for a paragraph translation.<br>Progress is saved on this device.</div>`;
+ h+=`<div class="footer-note">Content from your lecture slides only. Figures are original redrawn illustrations, not the slide images.<br>Progress is saved on this device.</div>`;
  app.innerHTML=h;
 }
 
@@ -540,85 +532,7 @@ function prog(sid){
 function resetProg(sid){ if(confirm("Reset all progress for this lecture?")){S[sid]={read:[],flash:{},quizBest:0,quizAtt:0,recall:{}};save();render()} }
 window.resetProg=resetProg;
 
-/* ---------- translation popup ---------- */
-const pop=$("#pop");
-function showPop(x,y,html){
- window.__popT=Date.now(); pop.innerHTML=html; pop.style.display="block";
- const pw=Math.min(320,window.innerWidth-24);
- pop.style.maxWidth=pw+"px";
- let lx=Math.max(12,Math.min(x-40,window.innerWidth-pw-12));
- let ly=y+18;
- pop.style.left=lx+"px"; pop.style.top="0px";
- pop.style.top=Math.min(ly,window.innerHeight-pop.offsetHeight-14)+"px";
-}
-function hidePop(){pop.style.display="none"}
-window.hidePop=hidePop;
-document.addEventListener("click",function(e){
- if(Date.now()-(window.__popT||0)<350)return;
- if(pop.style.display==="block"&&!pop.contains(e.target)&&!e.target.classList.contains("chip"))hidePop();
-});
 
-function cleanWord(w){return (w||"").toLowerCase().replace(/^[^a-z]+|[^a-z%]+$/g,"")}
-function lookupWord(w){
- w=cleanWord(w);
- if(!w)return null;
- if(GLOS[w])return {term:w,ar:GLOS[w][0],en:GLOS[w][1]};
- if(w.endsWith("s")&&GLOS[w.slice(0,-1)]){const g=GLOS[w.slice(0,-1)];return{term:w.slice(0,-1),ar:g[0],en:g[1]}}
- return null;
-}
-function wordAtPoint(x,y){
- let node,off;
- if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;node=r.startContainer;off=r.startOffset;}
- else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(x,y);if(!r)return null;node=r.offsetNode;off=r.offset;}
- else return null;
- if(!node||node.nodeType!==3)return null;
- const t=node.textContent;
- const isL=c=>/[a-zA-Z\-']/.test(c);
- let a=off,b=off;
- while(a>0&&isL(t[a-1]))a--;
- while(b<t.length&&isL(t[b]))b++;
- const word=t.slice(a,b);
- const rest=t.slice(b).trimStart();
- const nw=(rest.match(/^[a-zA-Z\-']+/)||[""])[0];
- return {word:word,next:nw};
-}
-app.addEventListener("click",function(e){
- const sec=e.target.closest(".sec,.flash,.q,.missed,.model,.opt");
- if(!sec)return;
- if(e.target.closest("button,a,canvas,.langbtn,.chip,.readbtn,.fnav"))return;
- if(window.getSelection&&String(window.getSelection()).length>0)return;
- const w=wordAtPoint(e.clientX,e.clientY);
- if(!w||!w.word||w.word.length<2)return;
- let hit=lookupWord(w.word+" "+w.next)||lookupWord(w.word);
- if(hit){
-  showPop(e.clientX,e.clientY,`<div class="par">${hit.ar}</div>${hit.en?`<div class="pen">${hit.term} - ${hit.en}</div>`:`<div class="pen">${hit.term}</div>`}<div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
- }else{
-  showPop(e.clientX,e.clientY,`<div class="par none">"${w.word}" مفيش ترجمة جاهزة</div><div class="pen">القاموس بيغطي المصطلحات العلمية المهمة بس.</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
- }
-});
-
-function onSelectEnd(e){
- const sec=e.target.closest&&e.target.closest(".sec");
- if(!sec)return;
- setTimeout(()=>{
-  const sel=window.getSelection();
-  const txt=sel?String(sel).trim():"";
-  if(txt.length<3)return;
-  const node=sel.anchorNode&&(sel.anchorNode.nodeType===3?sel.anchorNode.parentElement:sel.anchorNode);
-  const blk=node&&node.closest?node.closest(".blk"):null;
-  const r=sel.getRangeAt(0).getBoundingClientRect();
-  if(blk){
-   const arb=blk.querySelector(".arb");
-   if(arb){
-    showPop(r.left+r.width/2,r.bottom,`<div class="par">${arb.textContent}</div><div class="pen">ترجمة الفقرة (معدّة مسبقاً من المحاضرة)</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
-    return;
-   }
-  }
-  showPop(r.left+r.width/2,r.bottom,`<div class="par none">مفيش ترجمة جاهزة للتحديد ده</div><div class="pen">الترجمة متاحة لكلمات القاموس وفقرات الشرح الرئيسية بس.</div><div class="prow2"><button onclick="hidePop()">قفل</button></div>`);
- },60);
-}
-app.addEventListener("mouseup",onSelectEnd);
-app.addEventListener("touchend",onSelectEnd);
 
 /* ---------- 3D viewers ---------- */
 const viewers=[];
@@ -975,7 +889,6 @@ const TOUR=[
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
  {go:["ct1","learn"],sel:".tabs",text:"التبويبات الستة جوه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، Progress لمتابعة مستواك."},
  {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن ده بس، وارجعه EN يرجع إنجليزي بس."},
- {go:["ct1","learn"],sel:".sec .blk p",text:"دوس على أي كلمة إنجليزية في الشرح تطلعلك ترجمتها العلمية بالعربي ومعناها. ولو حددت جملة، تظهر ترجمة الفقرة كلها. الكلمات اللي مش في القاموس هتقولك بصراحة إن مفيش ترجمة."},
  {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
  {go:["ct1","learn"],sel:".svgfig",text:"الرسومات دي 2D مسطّحة بتشرح الخلية والأنسجة والمخ والجانتري. الأرقام الصفرا على الرسمة بتفسرها القايمة تحتها."},
  {go:["ct1","learn"],sel:".svgfig",text:"الرسومات التوضيحية (2D) كمان: دوس على الرسمة أو زرار «⤢ تكبير» تفتح على الشاشة كلها بحجم كبير، حرّكها بإصبعك وكبّرها بزراري + و −."},
