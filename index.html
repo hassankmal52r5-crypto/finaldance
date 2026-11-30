@@ -26,6 +26,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .tourbtn{flex-shrink:0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:6px}
 .wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
 .card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(30,27,75,.06)}
+.shov{position:fixed;inset:0;background:rgba(20,10,40,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}.shbox{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:88vh;overflow:auto}.shbox h3{margin:0 0 8px}.shbox pre{white-space:pre-wrap;font-size:12px;background:#f4eefa;border-radius:10px;padding:10px;margin:0;font-family:inherit}.shrow{display:flex;gap:8px}.shrow .btn{margin-top:10px;padding:11px}
 .rcbadge{display:inline-block;margin:0 8px;padding:2px 9px;border-radius:12px;background:#b46acb;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;direction:rtl}
 .subj{cursor:pointer;display:block;width:100%;text-align:left;border:0}
 .subj h2{margin:0 0 2px;font-size:18px}
@@ -302,6 +303,7 @@ function home(){
    <div class="bar"><div style="width:${pl.pct}%"></div></div>
    <div class="pct">${pl.done}/${pl.total} sessions done (${pl.pct}%)</div>
  </button>`;
+ h+=`<button class="card subj shbtn" onclick="shOpen()"><h2>📤 Share my progress</h2><div class="lec">ملخص تقدمك كنص تنسخه وتبعتهولي</div></button>`;
  h+=`<div class="footer-note">Content from your lecture slides only. Figures are original redrawn illustrations, not the slide images.<br>Progress is saved on this device.</div>`;
  app.innerHTML=h;
 }
@@ -313,6 +315,38 @@ function rbDue(lid){const r=rbSt()[lid];if(!r||r.n>=RB_IV.length)return false;re
 function rbDone(lid){const r=rbSt()[lid];if(!r||!rbDue(lid))return;r.n++;while(r.n<RB_IV.length&&Date.now()>=r.a+RB_IV[r.n]*864e5)r.n++;save()}
 function rbGo(lid,ev){ev.stopPropagation();goLec(lid,"recall")}
 window.rbGo=rbGo;
+/* ===== share my progress: text only, nothing is sent anywhere ===== */
+function shText(){
+ const L=[];const d0=new Date();const ds=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+ L.push("Jino Lab progress - "+ds);
+ let tl=0,tn=0;
+ for(const sj of ['ct','bio','np','photo','tech']){
+  const ls=builtLecs(sj);if(!ls.length)continue;
+  const nm=SUBJECTS[sj].name;let dn=0,bs=0,qz=0,rr=0;const rows=[];
+  ls.forEach((l,i)=>{const s=st(l),dl=window.lecDone&&window.lecDone(l),bo=window.__bossOK&&window.__bossOK(l),r=(S.rb&&S.rb[l])?S.rb[l].n:0;
+   if(dl)dn++;if(bo)bs++;if(s.quizAtt>0)qz++;rr+=r;
+   if(s.quizAtt>0||bo||r>0)rows.push("  L"+(+l.replace(/^\D+/,""))+": Doctor "+(s.quizAtt?(s.quizBest||0)+"%":"-")+" | boss "+(bo?"passed":"no")+" | recall rounds "+r+"/"+RB_IV.length)});
+  tl+=dn;tn+=ls.length;
+  L.push("");L.push(nm+": "+dn+"/"+ls.length+" lectures done, boss passed "+bs+", quizzes taken "+qz+", recall rounds done "+rr);
+  rows.forEach(x=>L.push(x));
+ }
+ L.splice(1,0,"Lectures done: "+tl+"/"+tn);
+ return L.join("\n");
+}
+function shOpen(){
+ const t=shText();const o=document.createElement("div");o.id="shov";o.className="shov";
+ o.innerHTML='<div class="shbox" dir="ltr"><h3>Share my progress 📤</h3><pre id="shpre"></pre><div class="shrow"><button class="btn" id="shcopy">نسخ · Copy</button><button class="btn" id="shshare">مشاركة · Share</button></div><p class="small" dir="rtl">النص ده بس بيتنسخ على جهازك. مفيش حاجة بتتبعت لوحدها.</p></div>';
+ document.body.appendChild(o);o.querySelector("#shpre").textContent=t;
+ o.onclick=e=>{if(e.target===o)o.remove()};
+ const cb=o.querySelector("#shcopy");
+ cb.onclick=()=>{const ok=()=>{cb.textContent="اتنسخ ✓ Copied"};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{shFb(t);ok()})}else{shFb(t);ok()}};
+ const sb=o.querySelector("#shshare");
+ if(!navigator.share)sb.style.display="none";
+ sb.onclick=()=>{try{navigator.share({text:t}).catch(()=>{})}catch(e){}};
+}
+function shFb(t){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+window.shOpen=shOpen;window.shText=shText;
 function picker(subj){
  const d=SUBJECTS[subj];
  hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار المحاضرة · pick a lecture</p>`;
@@ -896,6 +930,7 @@ const TOUR=[
  {go:"home",sel:".dockbg .heatbtn",text:"خريطة قوتك 🌡️ (دايرة تحت): صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسه مفيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
  {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب Jino Lab): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسه معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
  {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
+ {go:"home",sel:".shbtn",text:"📤 Share my progress: بيطلعلك ملخص نصي لكل مادة (المحاضرات المكتملة، نسبة الدكتور، البوس، الكويزات، جولات الريكول وتاريخ النهاردة). دوس نسخ وبعدين Paste في الشات. النص بيتنسخ على جهازك بس ومفيش حاجة بتتبعت لوحدها. دوس برا الصندوق يقفل."},
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوه صندوق اليوم لما تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور 85% وبتعدّيه بالدرجة الكاملة بس). كل المحاضرات بدأت من الأول بالنظام ده. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
