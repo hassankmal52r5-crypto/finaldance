@@ -303,7 +303,6 @@ function home(){
    <div class="bar"><div style="width:${pl.pct}%"></div></div>
    <div class="pct">${pl.done}/${pl.total} sessions done (${pl.pct}%)</div>
  </button>`;
- h+=`<button class="card subj shbtn" onclick="shOpen()"><h2>📤 Share my progress</h2><div class="lec">ملخص تقدمك كنص تنسخه وتبعتهولي</div></button>`;
  h+=`<div class="footer-note">Content from your lecture slides only. Figures are original redrawn illustrations, not the slide images.<br>Progress is saved on this device.</div>`;
  app.innerHTML=h;
 }
@@ -315,27 +314,24 @@ function rbDue(lid){const r=rbSt()[lid];if(!r||r.n>=RB_IV.length)return false;re
 function rbDone(lid){const r=rbSt()[lid];if(!r||!rbDue(lid))return;r.n++;while(r.n<RB_IV.length&&Date.now()>=r.a+RB_IV[r.n]*864e5)r.n++;save()}
 function rbGo(lid,ev){ev.stopPropagation();goLec(lid,"recall")}
 window.rbGo=rbGo;
-/* ===== share my progress: text only, nothing is sent anywhere ===== */
-function shText(){
- const L=[];const d0=new Date();const ds=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
- L.push("Jino Lab progress - "+ds);
- let tl=0,tn=0;
- for(const sj of ['ct','bio','np','photo','tech']){
-  const ls=builtLecs(sj);if(!ls.length)continue;
-  const nm=SUBJECTS[sj].name;let dn=0,bs=0,qz=0,rr=0;const rows=[];
-  ls.forEach((l,i)=>{const s=st(l),dl=window.lecDone&&window.lecDone(l),bo=window.__bossOK&&window.__bossOK(l),r=(S.rb&&S.rb[l])?S.rb[l].n:0;
-   if(dl)dn++;if(bo)bs++;if(s.quizAtt>0)qz++;rr+=r;
-   if(s.quizAtt>0||bo||r>0)rows.push("  L"+(+l.replace(/^\D+/,""))+": Doctor "+(s.quizAtt?(s.quizBest||0)+"%":"-")+" | boss "+(bo?"passed":"no")+" | recall rounds "+r+"/"+RB_IV.length)});
-  tl+=dn;tn+=ls.length;
-  L.push("");L.push(nm+": "+dn+"/"+ls.length+" lectures done, boss passed "+bs+", quizzes taken "+qz+", recall rounds done "+rr);
-  rows.forEach(x=>L.push(x));
+/* ===== share my plan: text only, nothing is sent anywhere ===== */
+function shPlanText(){
+ const p=planState();const st=planStats();const d0=new Date();const ds=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+ const L=["Jino Lab study plan - "+ds,(st.state==="after"?"Plan finished":"Week "+st.week+" of "+PLAN_WEEKS)+" · "+st.done+"/"+st.total+" sessions done ("+st.pct+"%)"];
+ for(let w=1;w<=PLAN_WEEKS;w++){
+  const wp=p[w]||{};let wd=0,wt=0;const rows=[];
+  for(const [jsd,ar,en] of DAYS){
+   const list=wp[jsd]||[];if(!list.length)continue;
+   const parts=list.map(x=>{wt++;if(x.done)wd++;return (x.s==="rev"?"مراجعة":SUBJECTS[x.s].name+" L"+(x.l+1))+(x.done?" ✓":"")});
+   rows.push("  "+en+": "+parts.join(" · "));
+  }
+  L.push("");L.push("Week "+w+" ("+wd+"/"+wt+" done):");rows.forEach(x=>L.push(x));
  }
- L.splice(1,0,"Lectures done: "+tl+"/"+tn);
  return L.join("\n");
 }
-function shOpen(){
- const t=shText();const o=document.createElement("div");o.id="shov";o.className="shov";
- o.innerHTML='<div class="shbox" dir="ltr"><h3>Share my progress 📤</h3><pre id="shpre"></pre><div class="shrow"><button class="btn" id="shcopy">نسخ · Copy</button><button class="btn" id="shshare">مشاركة · Share</button></div><p class="small" dir="rtl">النص دا بس بيتنسخ على جهازك. مفيش حاجة بتتبعت لوحدها.</p></div>';
+function shPlanOpen(){
+ const t=shPlanText();const o=document.createElement("div");o.id="shov";o.className="shov";
+ o.innerHTML='<div class="shbox" dir="ltr"><h3>شارك خطتي 📤</h3><pre id="shpre"></pre><div class="shrow"><button class="btn" id="shcopy">نسخ · Copy</button><button class="btn" id="shshare">مشاركة · Share</button></div><p class="small" dir="rtl">النص دا بس بيتنسخ على جهازك. مفيش حاجة بتتبعت لوحدها.</p></div>';
  document.body.appendChild(o);o.querySelector("#shpre").textContent=t;
  o.onclick=e=>{if(e.target===o)o.remove()};
  const cb=o.querySelector("#shcopy");
@@ -345,8 +341,8 @@ function shOpen(){
  if(!navigator.share)sb.style.display="none";
  sb.onclick=()=>{try{navigator.share({text:t}).catch(()=>{})}catch(e){}};
 }
+window.shPlanOpen=shPlanOpen;
 function shFb(t){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
-window.shOpen=shOpen;window.shText=shText;
 function picker(subj){
  const d=SUBJECTS[subj];
  hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>اختار المحاضرة · pick a lecture</p>`;
@@ -822,7 +818,8 @@ function planView(){
  let h=`<div class="card"><h3 style="margin-top:0">جدول المذاكرة · Study plan</h3>
   <p class="small" dir="rtl" style="margin-top:0;text-align:right">خطة مقترحة لكل المواد الخمسة: حوالي 10 محاضرات في الأسبوع من السبت للخميس (بتتوزع على المواد مع بعض)، والجمعة مراجعة الأسبوع. عدّلها زي ما يناسبك: زرار «تعديل اليوم» تحت كل يوم تغيّر بيه عدد المحاضرات وتختار أنهي محاضرات، ومراجعة الجمعة بتتبني من المحاضرات اللي علّمت عليها «تم» (وتقدر تعدّلها). الأسبوع 1 بيبدأ يوم السبت ${fmtD(planStartDate())}، وعلامة «اليوم» بتتحرك لوحدها حسب تاريخ النهارده. والمحاضرة اللي الأسبوع يخلص وانت لسّا مذاكرتهاش بتظهر في الأسبوع اللي بعده جنب محاضرة نفس المادة وعليها علامة «متأخرة» لحد ما تعلّمها «تم».</p>
   <div class="bar" style="margin:8px 0"><div style="width:${stats.pct}%"></div></div>
-  <div class="pct">${stats.done}/${stats.total} sessions done</div></div>
+  <div class="pct">${stats.done}/${stats.total} sessions done</div>
+  <button class="btn shplanbtn" style="margin-top:8px;width:100%" onclick="shPlanOpen()">📤 شارك خطتي · Share my plan</button></div>
   <div class="card" style="padding:12px"><div class="weekrow">`;
  for(let w=1;w<=PLAN_WEEKS;w++)h+=`<button class="${w===planWeek?'on':''}" onclick="setWeek(${w})">أسبوع ${w}</button>`;
  h+=`</div>`;
@@ -930,7 +927,7 @@ const TOUR=[
  {go:"home",sel:".dockbg .heatbtn",text:"خريطة قوتك 🌡️ (دايرة تحت): صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسّا مافيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
  {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب Jino Lab): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسّا معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
  {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
- {go:"home",sel:".shbtn",text:"📤 Share my progress: بيطلعلك ملخص نصي لكل مادة (المحاضرات المكتملة، نسبة الدكتور، البوس، الكويزات، جولات الريكول وتاريخ النهاردة). دوس نسخ وبعدين Paste في الشات. النص بيتنسخ على جهازك بس ومفيش حاجة بتتبعت لوحدها. دوس برا الصندوق يقفل."},
+ {go:"plan",sel:".shplanbtn",text:"📤 شارك خطتي: الزرار دا في صفحة جدول المذاكرة بيطلعلك ملخص نصي للخطة: إنت في الأسبوع الكام من 7، كام جلسة خلصت من كام، وجلسات كل أسبوع بالأيام وعلامة ✓ على اللي خلص. دوس نسخ وبعدين Paste في الشات. النص بيتنسخ على جهازك بس ومفيش حاجة بتتبعت لوحدها. دوس برا الصندوق يقفل."},
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوّه صندوق اليوم لمّا تفتحه."},
  {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
  {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور 85% وبتعدّيه بالدرجة الكاملة بس). كل المحاضرات بدأت من الأول بالنظام دا. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
