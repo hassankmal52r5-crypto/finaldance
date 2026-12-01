@@ -1374,7 +1374,7 @@ window.labLecDoc=function(lid){const Q=DATA[lid].quiz;if(!Q.length)return `<div 
  return docView()};
 window.labLecDocNew=function(){const l=DR.lid;DR=null;render();window.scrollTo(0,0)};
 function lecDocDone(){const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=VX.vv(DR,cat,bagPick("fin_"+cat,FINAL[cat])),pass=r>=0.6,s=st(DR.lid);
- if(!DR.fm)DR.fm=msg;
+ if(DR.pts===DR.q.length)DR.fm="جامد جوي يا جينو 🔥 درجة كاملة!";else if(!DR.fm)DR.fm=msg;
  if(DR.fun===undefined){DR.fun=null;try{const L=builtLecs(DR.lid.replace(/\d+$/,"")),i=L.indexOf(DR.lid);let n=0;for(let k=i-1;k>=0&&(st(L[k]).quizBest||0)>=85;k--)n++;if(r<0.85&&(s.quizBest||0)<85&&n>=1)DR.fun={n:n,t:LG.fun(n)}}catch(e){}}
  let h=`<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><p><b>${pct(DR.pts,DR.q.length)}%</b> · Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p><div class="docbub" dir="rtl" style="margin:10px 0">${DR.fm}</div>${DR.fun?`<div class="card center" style="background:#1f1d2b;color:#fff;margin:10px 0"><div style="font-size:44px">🪦</div><div class="small" style="color:#fbbf24">ستريك ${DR.fun.n} 🔥 ماتت</div><div dir="rtl" style="margin-top:6px;font-weight:700">${DR.fun.t}</div></div>`:""}<p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labLecDocNew()">كمان مرة</button></div>`;
  if(DR.miss.length)h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+DR.miss.map(m=>`<div class="missed"><b>${m.q}</b><br>Correct: ${m.o[m.a]}<span class="ar" style="display:block;direction:rtl;text-align:right;color:#57534e">${m.w||""}</span></div>`).join("")+`</div>`;
