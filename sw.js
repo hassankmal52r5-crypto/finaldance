@@ -1,5 +1,5 @@
-const CACHE = "jinolab-v50";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "icon-192.svg", "icon-512.svg", "icon-maskable-512.svg", "icon-quiz-192.png"];
+const CACHE = "jinolab-v51";
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "icon-192.svg", "icon-512.svg", "icon-maskable-512.svg", "icon-quiz-192.png", "three.module.min.js", "three.core.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(() => self.skipWaiting()));
 });

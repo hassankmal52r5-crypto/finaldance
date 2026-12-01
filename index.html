@@ -960,6 +960,7 @@ const TOUR=[
  {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
  {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من المحاضرة، ساعات بيتغير فيها رقم عمدًا. جول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
  {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
+ {go:"lab",sel:".lab-3d",text:"نموذج 3D 🦴: عظمة وأنبوبة أشعة بتوضّح وضعيات التصوير. اختار يد أو ركبة أو فقرات قطنية ودوس على وضع التصوير (PA، مائل 45°، جانبي). سلايدر زاوية الأنبوبة ومسافة التركيز SID بيحرّكوا الأنبوبة والشعاع بيتغير قدامك، ولف الموديل بصباعك يمين وشمال وقرّب بإصبعين. قيم اليد متأكدة من Clark's، والركبة والفقرات لسّا مسودة."},
  {go:["ct9","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم دا بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
  {go:"home",sel:null,text:"خلصت الجولة! تجدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو يا بيه، وربنا يفتحها في وشك 💪"},
 ];
@@ -1143,6 +1144,7 @@ function hub(){
  h+=`<div class="card lab-emerg"><h3 style="margin-top:0">🆘 وضع الطوارئ · أهم 20 نقطة</h3><p class="small" dir="rtl">أهم 20 نقطة في المادة (من الـNotes، مترتبة بالأهمية) في صفحة واحدة تقراها قبل الامتحان بدقايق.</p>${sbtn("labEmerg",false)}</div>`;
  h+=`<button class="card labrow lab-map" onclick="goLab('lab:map')"><b>🗺️ خريطة الأخطاء</b><span class="small">أضعف 3 محاضرات في كل مادة</span></button>`;
  h+=`<button class="card labrow lab-exam" onclick="goLab('lab:exam')"><b>⏳ عدّاد الامتحان وخطة اليوم</b><span class="small">دخّل تاريخ كل مادة والخطة تتحسب لوحدها</span></button>`;
+ h+=`<button class="card labrow lab-3d" onclick="goLab('lab:3d')"><b>🦴 نموذج 3D</b><span class="small">عظمة + أنبوبة أشعة: لف، قرّب، وظبّط الزاوية ومسافة التركيز</span></button>`;
  return h}
 window.labRescue=function(s){labGo("rescue",s)};window.labBlitz=function(s){labGo("blitz",s)};window.labEmerg=function(s){goLab("lab:emerg:"+s)};
 function emergView(sj){
@@ -1196,16 +1198,186 @@ function examView(){
  return h+`</div>`}
 /* ---------- render ---------- */
 function labHdr(t,sub){hdr.innerHTML=`<button class="back" onclick="${cur==="lab"?"goHome()":"goLab()"}">&#8592; ${cur==="lab"?"All subjects":"المعمل"}</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${sub}</p>`}
+/* ---------- 3D positioning model (three.js engine lazy-loads on first open) ---------- */
+const P3={eng:0,raf:0,renderer:0};
+const P3D={
+ hand:{name:'اليد 🖐️',presets:[
+  {id:'pa',label:'PA أمامي',angle:0,sid:100,info:'PA: راحة اليد على المستقبِل، صوابع مفرودة ومتباعدة. الشعاع عمودي على رأس المشط الثالث. (Clark\'s ✓)'},
+  {id:'obl',label:'مائل 45°',angle:0,sid:100,info:'مائل: من وضع PA، اليد بتتلفت خارجي 45° على إسفين. الشعاع عمودي على رأس المشط الثالث. (Clark\'s ✓)'},
+  {id:'lat',label:'جانبي',angle:0,sid:100,info:'جانبي: من PA، اليد 90° على جنبها (جهة الزند)، الصوابع متراكبة. الشعاع عمودي على رؤوس المشط. (Clark\'s ✓)'}]},
+ knee:{name:'الركبة 🦵',presets:[
+  {id:'ap',label:'AP أمامي',angle:0,sid:100,info:'AP: الركبة مفرودة، الشعاع عمودي على المستقبِل، التوسيط ~2 سم تحت قمة الرضفة. (مسودة — تتأكد من Clark\'s)'},
+  {id:'lat',label:'جانبي',angle:5,sid:100,info:'جانبي: الركبة مثنية ~30° (الموديل صلب، زاوية الثني مش مرسومة)، الشعاع ~5° ناحية الرأس. القيم مسودة — تتأكد من Clark\'s.'}]},
+ spine:{name:'الفقرات القطنية',presets:[
+  {id:'ap',label:'AP أمامي',angle:0,sid:100,info:'AP: نايم على ضهره، الشعاع عمودي على المستقبِل عند L3 (مستوى أعلى الحوض). (مسودة — تتأكد)'},
+  {id:'lat',label:'جانبي',angle:0,sid:100,info:'جانبي: نايم على جنبه، الشعاع عمودي على L3. SID في الشغل بيبقى أكبر أحياناً. (مسودة — تتأكد)'}]}
+};
+function p3dView(){
+ return '<div class="card lab3d">'
+ +'<div class="p3tabs" id="p3tabs"></div>'
+ +'<div id="p3view"><span id="p3fps"></span><span class="p3badge">تجريبي</span><div id="p3load">بيحمّل محرك الـ3D…</div></div>'
+ +'<div class="p3presets" id="p3presets"></div>'
+ +'<div class="p3sliders">'
+ +'<div class="p3row"><span>زاوية الأنبوبة</span><input id="p3ang" type="range" min="-30" max="30" step="1" value="0"><b id="p3angv">0°</b></div>'
+ +'<div class="p3row"><span>مسافة التركيز SID</span><input id="p3sid" type="range" min="80" max="200" step="5" value="100"><b id="p3sidv">100 سم</b></div>'
+ +'</div>'
+ +'<div id="p3info" dir="rtl"></div>'
+ +'<style>.p3tabs{display:flex;gap:6px;margin:8px 0 6px}.p3tabs button{flex:1;border:0;background:#f3e8ff;color:#6b21a8;border-radius:12px;padding:9px 2px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}.p3tabs button.on{background:var(--grad);color:#fff}'
+ +'#p3view{position:relative;height:46vh;min-height:320px;border-radius:14px;overflow:hidden;background:#f5f0ff;touch-action:none}#p3view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}'
+ +'#p3fps{position:absolute;top:6px;left:8px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;direction:ltr;z-index:2}'
+ +'.p3badge{position:absolute;top:6px;right:8px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;z-index:2}'
+ +'#p3load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b21a8;font-weight:800;font-size:13px;z-index:1}'
+ +'.p3presets{display:flex;gap:6px;margin:8px 0 4px}.p3presets button{flex:1;border:1.5px solid #e9d5ff;background:#fff;color:var(--ink);border-radius:10px;padding:7px 2px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}.p3presets button.on{background:#f3e8ff;border-color:#7c3aed;color:#6d28d9}'
+ +'.p3sliders{padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}.p3sliders .p3row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}.p3sliders input{flex:1;accent-color:#7c3aed}.p3sliders b{min-width:64px;text-align:left;color:var(--ink)}'
+ +'#p3info{margin-top:8px;font-size:12px;line-height:1.6}#p3info b{color:#6d28d9}</style>'
+ +'</div>';
+}
+window.p3dStop=function(){
+ if(P3.raf){cancelAnimationFrame(P3.raf);P3.raf=0}
+ if(P3.renderer){try{P3.renderer.dispose()}catch(e){}P3.renderer=0}};
+async function p3dMount(){
+ window.p3dStop();
+ if(!document.getElementById('p3view'))return;
+ if(!P3.eng){try{P3.eng=await import('./three.module.min.js')}catch(e){const l=document.getElementById('p3load');if(l)l.textContent='محرك الـ3D مااتحمّلش — حدّث الصفحة وأنت أونلاين';return}}
+ const view=document.getElementById('p3view');if(!view)return;
+ const THREE=P3.eng;
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ view.appendChild(renderer.domElement);P3.renderer=renderer;
+ const loadEl=document.getElementById('p3load');if(loadEl)loadEl.style.display='none';
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f0ff);
+ const cam=new THREE.PerspectiveCamera(40,1,1,2000);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5fd,1.1));
+ const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(60,120,80);scene.add(dl);
+ const stage=new THREE.Group();scene.add(stage);
+ const mat={bone:0xf3ead8,ir:0x334155,table:0xcbd5e1,tube:0x475569,ray:0xf59e0b};
+ const table=new THREE.Mesh(new THREE.BoxGeometry(70,3,40),new THREE.MeshLambertMaterial({color:mat.table}));
+ table.position.y=-1.5;stage.add(table);
+ const ir=new THREE.Mesh(new THREE.BoxGeometry(24,0.8,30),new THREE.MeshLambertMaterial({color:mat.ir}));
+ ir.position.y=0.4;stage.add(ir);
+ const grid=new THREE.GridHelper(200,20,0xd8b4fe,0xe9e0f8);grid.position.y=-3.2;stage.add(grid);
+ const boneM=new THREE.MeshLambertMaterial({color:mat.bone});
+ const jointM=new THREE.MeshLambertMaterial({color:0xe8d9bd});
+ function capsule(r,l){const g=new THREE.Group();
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,10),boneM);g.add(c);
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),boneM);e.position.y=s*l/2;g.add(e)}
+  return g}
+ function ball(r,m){return new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m||boneM)}
+ function buildHand(){const g=new THREE.Group();
+  const palm=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.6,8.5),boneM);palm.position.set(0,0.8,0);g.add(palm);
+  const wrist=capsule(2.2,4);wrist.rotation.x=Math.PI/2;wrist.position.set(0,0.9,7.2);g.add(wrist);
+  const fl=[3.1,3.5,3.3,2.7];
+  for(let f=0;f<4;f++){const x=-2.8+f*1.85;let z=-4.2;
+   for(let s=0;s<3;s++){const L=fl[f]*(s===0?0.55:s===1?0.3:0.24);
+    const seg=capsule(0.62,L);seg.rotation.x=Math.PI/2;seg.position.set(x,0.75,z-L/2);g.add(seg);z-=L+0.12}}
+  const th1=capsule(0.75,2.6);th1.rotation.z=Math.PI/2;th1.rotation.y=0.6;th1.position.set(-4.4,0.75,0.5);g.add(th1);
+  const th2=capsule(0.68,2.1);th2.rotation.z=Math.PI/2;th2.rotation.y=0.5;th2.position.set(-6.2,0.8,-1.4);g.add(th2);
+  return g}
+ function buildKnee(){const g=new THREE.Group();
+  const femur=capsule(2.6,16);femur.position.set(0,10,0);g.add(femur);
+  const c1=ball(2.7),c2=ball(2.7);c1.position.set(-2.6,1.2,0);c2.position.set(2.6,1.2,0);g.add(c1,c2);
+  const tibia=capsule(2.2,16);tibia.position.set(0.4,-9,0);g.add(tibia);
+  const fib=capsule(0.8,14);fib.position.set(3.4,-9.5,1.2);g.add(fib);
+  const pat=ball(1.6,jointM);pat.position.set(0,0.6,-3.4);g.add(pat);
+  return g}
+ function buildSpine(){const g=new THREE.Group();
+  for(let i=0;i<5;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(5.5,2.6,3.6),boneM);v.position.set(0,i*3.4,0);g.add(v);
+   const sp=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.6,2.6),jointM);sp.position.set(0,i*3.4,2.9);g.add(sp);
+   const ds=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,0.7,12),jointM);ds.rotation.x=Math.PI/2;ds.position.set(0,i*3.4-1.7,0);if(i>0)g.add(ds)}
+  const sac=new THREE.Mesh(new THREE.BoxGeometry(6.5,3.4,4),boneM);sac.position.set(0,-3.4,0.3);g.add(sac);
+  return g}
+ const tubeG=new THREE.Group();stage.add(tubeG);
+ const housing=new THREE.Mesh(new THREE.BoxGeometry(14,9,9),new THREE.MeshLambertMaterial({color:mat.tube}));tubeG.add(housing);
+ const coll=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3,3.5,12),new THREE.MeshLambertMaterial({color:0x64748b}));coll.position.y=-6;tubeG.add(coll);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(1,1,20,1,true),new THREE.MeshBasicMaterial({color:mat.ray,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}));stage.add(beam);
+ const rayLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:mat.ray}));stage.add(rayLine);
+ const spot=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:mat.ray,transparent:true,opacity:0.5,side:THREE.DoubleSide}));spot.rotation.x=-Math.PI/2;spot.position.y=0.85;stage.add(spot);
+ let partG=null;
+ const HALF_SPREAD=0.16;
+ const st={part:'hand',preset:'pa',ang:0,sid:100,zoomF:1};
+ function setPart(p){st.part=p;if(partG)stage.remove(partG);
+  partG=p==='hand'?buildHand():p==='knee'?buildKnee():buildSpine();
+  partG.position.y=0.8;stage.add(partG);
+  const DEF={hand:'pa',knee:'ap',spine:'lat'};st.preset=DEF[p];
+  const el=document.getElementById('p3presets');el.innerHTML='';
+  P3D[p].presets.forEach(pr=>{const b=document.createElement('button');b.textContent=pr.label;
+   if(pr.id===st.preset)b.classList.add('on');
+   b.onclick=()=>{st.preset=pr.id;applyPreset()};el.appendChild(b)});
+  applyPreset()}
+ function applyPreset(){
+  const pr=P3D[st.part].presets.find(x=>x.id===st.preset);
+  st.ang=pr.angle;st.sid=pr.sid;
+  document.getElementById('p3ang').value=pr.angle;document.getElementById('p3sid').value=pr.sid;
+  [...document.getElementById('p3presets').children].forEach((b,i)=>b.classList.toggle('on',P3D[st.part].presets[i].id===st.preset));
+  if(st.part==='hand'){partG.rotation.set(0,0,0);
+   if(pr.id==='obl')partG.rotation.x=-Math.PI/4;
+   if(pr.id==='lat')partG.rotation.z=-Math.PI/2;
+   partG.position.y=0.8+(pr.id==='pa'?0:pr.id==='obl'?1.6:3.9)}
+  if(st.part==='knee'){partG.rotation.set(Math.PI/2,0,0);partG.position.set(0,3.6,0);
+   if(pr.id==='lat'){partG.rotation.set(Math.PI/2,Math.PI/2,0);partG.position.set(0,3.6,0)}}
+  if(st.part==='spine'){partG.rotation.set(Math.PI/2,0,0);partG.position.set(0,4.2,0);
+   if(pr.id==='lat'){partG.rotation.set(Math.PI/2,Math.PI/2,0);partG.position.set(0,3.4,0)}}
+  document.getElementById('p3info').innerHTML='<b>'+pr.label+'</b> — '+pr.info;
+  updateTube()}
+ function updateTube(){
+  document.getElementById('p3angv').textContent=st.ang+'°';
+  document.getElementById('p3sidv').textContent=st.sid+' سم';
+  const a=st.ang*Math.PI/180, L=st.sid;
+  const dir=new THREE.Vector3(Math.sin(a)*0.7071,-Math.cos(a),-Math.sin(a)*0.7071);
+  const src=dir.clone().multiplyScalar(-L);src.y+=0.8;
+  tubeG.position.copy(src);
+  tubeG.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
+  const len=Math.hypot(src.x,src.y-0.85,src.z);
+  beam.position.copy(src).add(dir.clone().multiplyScalar(len/2));
+  beam.scale.set(len*Math.tan(HALF_SPREAD),len,len*Math.tan(HALF_SPREAD));
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
+  rayLine.geometry.setFromPoints([src,src.clone().add(dir.clone().multiplyScalar(len))]);
+  spot.scale.setScalar(len*Math.tan(HALF_SPREAD)/8);
+  spot.position.set(src.x+dir.x*len,0.86,src.z+dir.z*len)}
+ let rotY=0.5;
+ const el=renderer.domElement,ptrs=new Map();let pinch0=0,zoomF0=1;
+ el.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(ptrs.size===2){const p=[...ptrs.values()];pinch0=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);zoomF0=st.zoomF}});
+ el.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);
+  if(ptrs.size===1){rotY+=(e.clientX-o[0])*0.008;stage.rotation.y=rotY}
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){const p=[...ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+   st.zoomF=Math.min(2.4,Math.max(0.45,zoomF0*pinch0/Math.max(d,1)))}});
+ const up=e=>ptrs.delete(e.pointerId);
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();st.zoomF=Math.min(2.4,Math.max(0.45,st.zoomF+e.deltaY*0.001))},{passive:false});
+ const tabsEl=document.getElementById('p3tabs');
+ Object.keys(P3D).forEach(k=>{const b=document.createElement('button');b.textContent=P3D[k].name;
+  b.onclick=()=>{setPart(k);[...tabsEl.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};tabsEl.appendChild(b)});
+ tabsEl.children[0].classList.add('on');
+ document.getElementById('p3ang').oninput=e=>{st.ang=+e.target.value;updateTube()};
+ document.getElementById('p3sid').oninput=e=>{st.sid=+e.target.value;updateTube()};
+ function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ let frames=0,ft=performance.now();
+ function loop(){if(!document.getElementById('p3view')){window.p3dStop();return}
+  P3.raf=requestAnimationFrame(loop);resize();
+  const tubeTop=Math.cos(st.ang*Math.PI/180)*st.sid+12;
+  const ty=tubeTop*0.45;
+  const sx=Math.abs(Math.sin(st.ang*Math.PI/180))*st.sid;
+  const base=(Math.max(ty,tubeTop-ty)+sx*0.4)/Math.tan(cam.fov*Math.PI/360)+12;
+  const d=Math.min(430,Math.max(55,base*st.zoomF));
+  cam.position.set(d,ty+d*0.22,0.001);cam.lookAt(0,ty,0);
+  renderer.render(scene,cam);
+  frames++;const t=performance.now();if(t-ft>1000){const f=document.getElementById('p3fps');if(f)f.textContent=frames+' fps · '+renderer.info.render.triangles+' tri';frames=0;ft=t}}
+ setPart('hand');
+ P3.raf=requestAnimationFrame(loop);
+}
 function labRender(){
  const c=cur;
  if(c==="lab"){labHdr("Jino Lab 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
  else if(c==="lab:run"){labHdr("جلسة","");app.innerHTML=runView()}
  else if(c==="lab:map"){labHdr("خريطة الأخطاء","");app.innerHTML=mapView()}
  else if(c==="lab:exam"){labHdr("عدّاد الامتحان","");app.innerHTML=examView()}
+ else if(c==="lab:3d"){labHdr("نموذج 3D 🦴","وضعية التصوير بالأشعة");app.innerHTML=p3dView();p3dMount()}
  else if(c.indexOf("lab:emerg:")===0){labHdr("وضع الطوارئ","");app.innerHTML=emergView(c.slice(10))}
  else{cur="lab";labRender()}
 }
-const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
+const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur!=="lab:3d"&&window.p3dStop)window.p3dStop();if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
 const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"><button class="dock labcard" onclick="goLab()" aria-label="Jino Lab"><span class="di">🧪</span><span class="dl">Jino Lab</span></button></div>`+app.innerHTML};
 })();
 /* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
