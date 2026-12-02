@@ -106,6 +106,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .fb.ok{background:#f0fdf4;border:1px solid #bbf7d0}
 .fb.bad{background:#fef2f2;border:1px solid #fecaca}
 .fb .ar{display:block;direction:rtl;text-align:right;margin-top:6px;color:#57534e}
+.stk-react{display:block;width:110px;height:110px;object-fit:contain;margin:10px auto 4px}
 .prog{font-size:12px;color:var(--muted);margin-bottom:8px}
 .score-big{font-size:46px;font-weight:900;text-align:center;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .center{text-align:center}
@@ -440,6 +441,7 @@ function quiz(sid){
   s.quizAtt++;save();
   const msg=p>=90?"جامد جوي يا جينو 🔥":p>=70?"كويس، راجع الغلطات 👌":"محتاج مراجعة تانية، بس هتظبط 💪";
   let h=`<div class="card center"><div class="score-big">${qscore}/${Q.length}</div>
+   <img class="stk-react" src="${stkPick(p>=50)}" alt="">
    <p><b>${p}%</b> · ${msg}</p>
    <p class="small">Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p>
    <button class="btn" onclick="restartQuiz()">حاول تاني · Retry</button></div>`;
@@ -458,16 +460,18 @@ function quiz(sid){
  });
  if(qlock){
   const right=q.sel===q.a;
-  h+=`<div class="fb ${right?'ok':'bad'}">${right?'✅ Correct':'❌ Not quite'}<span class="ar">${q.w}</span></div>
+  h+=`<div class="fb ${right?'ok':'bad'}">${right?'✅ Correct':'❌ Not quite'}${q.stk?`<img class="stk-react" src="${q.stk}" alt="">`:""}<span class="ar">${q.w}</span></div>
    <button class="btn" onclick="nextQ()">${qi+1===Q.length?'See result':'Next'}</button>`;
  }
+function stkPick(ok){const a=(window.STK&&(ok?STK.yes:STK.no))||[];return a.length?a[Math.floor(Math.random()*a.length)]:""}
+window.stkPick=stkPick;
  return h+`</div>`;
 }
-function ans(sid,i){ if(qlock)return; const q=DATA[sid].quiz[qi]; q.sel=i;qlock=true; if(i===q.a)qscore++;else qmiss.push(q); render(); }
+function ans(sid,i){ if(qlock)return; const q=DATA[sid].quiz[qi]; q.sel=i;qlock=true; if(i===q.a)qscore++;else qmiss.push(q); q.stk=stkPick(i===q.a); render(); }
 window.ans=ans;
 function nextQ(){qi++;qlock=false;render()}
 window.nextQ=nextQ;
-function restartQuiz(){qi=0;qscore=0;qmiss=[];qlock=false;DATA[cur].quiz.forEach(q=>delete q.sel);render()}
+function restartQuiz(){qi=0;qscore=0;qmiss=[];qlock=false;DATA[cur].quiz.forEach(q=>{delete q.sel;delete q.stk});render()}
 window.restartQuiz=restartQuiz;
 
 /* ---------- recall ---------- */
@@ -1488,7 +1492,7 @@ window.labTbNext=function(){TB.k++;TB.ans=null;if(TB.k>=TB.it.length){TB.done=tr
 window.__tb={pool:tbSubjPool,make:tbMake,st:function(){return TB}};
 var _stTB=setTab;setTab=function(t){if(t!=="tb"&&TB&&TB.boss)TB=null;_stTB(t)};
 /* ===== offline (#19) ===== */
-const ASSETS=["./","index.html","manifest.webmanifest","figs.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
+const ASSETS=["./","index.html","manifest.webmanifest","figs.js","stickers.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
 async function cname(){const ks=await caches.keys();return ks.filter(k=>k.indexOf("jinolab")===0)[0]}
 window.labOffCheck=async function(){const o=document.getElementById("offres");o.innerHTML="بفحص...";
  try{if(!("caches" in window))throw new Error("المتصفح مش بيدعم التخزين الأوفلاين");const n=await cname();if(!n){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">لساته مفيش نسخة متخزنة. افتح التطبيق مرة وهو أونلاين وسيبه ثواني، وبعدين افحص تاني.</div>`;return}
@@ -1670,5 +1674,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!planEdit
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 <script src="figs.js" defer></script>
+<script src="stickers.js" defer></script>
 </body>
 </html>
