@@ -1,4 +1,4 @@
-const CACHE = "jinolab-v65";
+const CACHE = "jinolab-v66";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "stickers.js", "stickers-all-1.js", "stickers-all-2.js", "extra.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "icon-quiz-192.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(() => self.skipWaiting()));
