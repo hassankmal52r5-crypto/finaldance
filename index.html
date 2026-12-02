@@ -441,7 +441,6 @@ function quiz(sid){
   s.quizAtt++;save();
   const msg=p>=90?"جامد جوي يا جينو 🔥":p>=70?"كويس، راجع الغلطات 👌":"محتاج مراجعة تانية، بس هتظبط 💪";
   let h=`<div class="card center"><div class="score-big">${qscore}/${Q.length}</div>
-   <img class="stk-react" src="${stkPick(p>=50)}" alt="">
    <p><b>${p}%</b> · ${msg}</p>
    <p class="small">Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p>
    <button class="btn" onclick="restartQuiz()">حاول تاني · Retry</button></div>`;
@@ -460,18 +459,18 @@ function quiz(sid){
  });
  if(qlock){
   const right=q.sel===q.a;
-  h+=`<div class="fb ${right?'ok':'bad'}">${right?'✅ Correct':'❌ Not quite'}${q.stk?`<img class="stk-react" src="${q.stk}" alt="">`:""}<span class="ar">${q.w}</span></div>
+  h+=`<div class="fb ${right?'ok':'bad'}">${right?'✅ Correct':'❌ Not quite'}<span class="ar">${q.w}</span></div>
    <button class="btn" onclick="nextQ()">${qi+1===Q.length?'See result':'Next'}</button>`;
  }
  return h+`</div>`;
 }
 function stkPick(ok){const a=(window.STK&&(ok?STK.yes:STK.no))||[];return a.length?a[Math.floor(Math.random()*a.length)]:""}
 window.stkPick=stkPick;
-function ans(sid,i){ if(qlock)return; const q=DATA[sid].quiz[qi]; q.sel=i;qlock=true; if(i===q.a)qscore++;else qmiss.push(q); q.stk=stkPick(i===q.a); render(); }
+function ans(sid,i){ if(qlock)return; const q=DATA[sid].quiz[qi]; q.sel=i;qlock=true; if(i===q.a)qscore++;else qmiss.push(q); render(); }
 window.ans=ans;
 function nextQ(){qi++;qlock=false;render()}
 window.nextQ=nextQ;
-function restartQuiz(){qi=0;qscore=0;qmiss=[];qlock=false;DATA[cur].quiz.forEach(q=>{delete q.sel;delete q.stk});render()}
+function restartQuiz(){qi=0;qscore=0;qmiss=[];qlock=false;DATA[cur].quiz.forEach(q=>delete q.sel);render()}
 window.restartQuiz=restartQuiz;
 
 /* ---------- recall ---------- */
@@ -1357,14 +1356,14 @@ window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){aler
 function docView(){
  if(!DR)return `<div class="card center">مفيش جلسة.</div>`;
  if(DR.done){if(DR.lid)return lecDocDone();const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=VX.vv(DR,cat,bagPick("fin_"+cat,FINAL[cat])),pass=r>=0.6;
-  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><div class="docbub" dir="rtl" style="margin:10px 0">${msg}</div><p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
+  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><img class="stk-react" src="${stkPick(pass)}" alt=""><div class="docbub" dir="rtl" style="margin:10px 0">${msg}</div><p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
  const it=DR.q[DR.k];
  let h=`<div class="card"><div class="docrow"><div class="docface${DR.melt?" melt":""}${DR.glee?" glee":""}">${DR.face||MOOD[DR.mood]}</div><div class="docbub" dir="rtl">${DR.say}</div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length}${DR.lid?"":" · "+DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
  it.o.forEach((op,i)=>{let c="opt";if(DR.lock){if(i===it.a)c+=" ok";else if(i===DR.sel)c+=" bad"}h+=`<button class="${c}" ${DR.lock?"disabled":""} onclick="labDocAns(${i})">${op}</button>`});
- if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
+ if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}${DR.stk?`<img class="stk-react" src="${DR.stk}" alt="">`:""}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
  return h+`</div>`}
 
-window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);if(window.__trapRec)window.__trapRec(it.k,i,ok);logAct("q",ok,it.lid);
+window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;DR.stk=stkPick(ok);if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);if(window.__trapRec)window.__trapRec(it.k,i,ok);logAct("q",ok,it.lid);
  const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1;DR.wrun=0}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0;DR.wrun=(DR.wrun||0)+1}DR.say=LG.doc(ok?"right":"wrong");DR.face=null;DR.melt=false;DR.glee=false;
  if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,7);DR.say=LG.melt(m,DR.streak);DR.face=MELTF[m];DR.melt=true}
  else if(!ok){const w=Math.min(DR.wrun,5);DR.face=ANGRY[w-1];DR.glee=true;DR.say=(was>=3?LG.calm()+" ":"")+LG.glee()+" "+LG.doc("wrong");if(w>=2)DR.say=ANGRY_L[Math.min(w-2,3)]+" "+LG.glee()}
@@ -1372,7 +1371,7 @@ window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===i
  {let c=null;const V=window.VX;if(V){if(ok&&DR.streak>=3)c=V.pick(V.melt(DR.streak),"melt"+DR.streak);else if(ok){if(Math.random()<.5)c=V.pick(V.ids(/^R/),"right")}else{const w=DR.wrun;if(w>=2)c=V.pick(V.angry(w),"ang"+w);else if(was>=3&&Math.random()<.5)c=V.pick(V.ids(/^C/),"gotcha");else c=V.pick(V.ids(/^G/),"glee")}}
  if(c){DR.say=c.t+((ok&&DR.streak>=3)||(ok)?"":" "+LG.doc("wrong"));c.play()}}
  render()};
-window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else{DR.say=LG.next((DR.streak||0)>=3);if((DR.streak||0)<3){DR.face=null;DR.melt=false;DR.glee=false}}render();window.scrollTo(0,0)};
+window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;DR.stk=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else{DR.say=LG.next((DR.streak||0)>=3);if((DR.streak||0)<3){DR.face=null;DR.melt=false;DR.glee=false}}render();window.scrollTo(0,0)};
 window.labLecDoc=function(lid){const Q=DATA[lid].quiz;if(!Q.length)return `<div class="card center">مفيش أسئلة للمحاضرة دي.</div>`;
  if(!DR||DR.lid!==lid||DR.fresh){const p=shuf(Q.map((q,i)=>({lid:lid,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:lid+"|q|"+i})));DR={sj:null,lid:lid,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:LG.open(),done:false,last:{},miss:[]}}
  return docView()};
@@ -1380,7 +1379,7 @@ window.labLecDocNew=function(){const l=DR.lid;DR=null;render();window.scrollTo(0
 function lecDocDone(){const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=VX.vv(DR,cat,bagPick("fin_"+cat,FINAL[cat])),pass=r>=0.6,s=st(DR.lid);
  if(DR.pts===DR.q.length)DR.fm="جامد جوي يا جينو 🔥 درجة كاملة!";else if(!DR.fm)DR.fm=msg;
  if(DR.fun===undefined){DR.fun=null;try{const L=builtLecs(DR.lid.replace(/\d+$/,"")),i=L.indexOf(DR.lid);let n=0;for(let k=i-1;k>=0&&(st(L[k]).quizBest||0)>=85;k--)n++;if(r<0.85&&(s.quizBest||0)<85&&n>=1)DR.fun={n:n,t:LG.fun(n)}}catch(e){}}
- let h=`<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><p><b>${pct(DR.pts,DR.q.length)}%</b> · Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p><div class="docbub" dir="rtl" style="margin:10px 0">${DR.fm}</div>${DR.fun?`<div class="card center" style="background:#1f1d2b;color:#fff;margin:10px 0"><div style="font-size:44px">🪦</div><div class="small" style="color:#fbbf24">ستريك ${DR.fun.n} 🔥 ماتت</div><div dir="rtl" style="margin-top:6px;font-weight:700">${DR.fun.t}</div></div>`:""}<p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labLecDocNew()">كمان مرة</button></div>`;
+ let h=`<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><img class="stk-react" src="${stkPick(pass)}" alt=""><p><b>${pct(DR.pts,DR.q.length)}%</b> · Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p><div class="docbub" dir="rtl" style="margin:10px 0">${DR.fm}</div>${DR.fun?`<div class="card center" style="background:#1f1d2b;color:#fff;margin:10px 0"><div style="font-size:44px">🪦</div><div class="small" style="color:#fbbf24">ستريك ${DR.fun.n} 🔥 ماتت</div><div dir="rtl" style="margin-top:6px;font-weight:700">${DR.fun.t}</div></div>`:""}<p class="small" dir="rtl">دي شخصية كوميدية، مش دكتور حقيقي، والروست على الإجابة بس.</p><button class="btn" onclick="labLecDocNew()">كمان مرة</button></div>`;
  if(DR.miss.length)h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+DR.miss.map(m=>`<div class="missed"><b>${m.q}</b><br>Correct: ${m.o[m.a]}<span class="ar" style="display:block;direction:rtl;text-align:right;color:#57534e">${m.w||""}</span></div>`).join("")+`</div>`;
  return h}
 window.labLecErr=function(lid){if(!ER||ER.lid!==lid){const cards=[];DATA[lid].flash.forEach(c=>{if(/\d/.test(c.b)&&c.b.length<260)cards.push({lid:lid,f:c.f,b:c.b})});
