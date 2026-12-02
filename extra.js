@@ -961,3 +961,13 @@ try{if(typeof render==="function")render()}catch(e){}
   window.planView=planView;
   if(typeof cur!=="undefined"&&cur==="plan"&&typeof render==="function")render();
 })();
+
+/* ===== Restore lecture images (new CT 1-3 / Radiobiology 1-3) ===== */
+(function(){
+  try{
+    if(!window.PICS2||typeof PICS==="undefined")return;
+    ["ct1","ct2","ct3","bio1","bio2","bio3"].forEach(k=>{delete PICS[k]});
+    Object.assign(PICS, window.PICS2);
+    if(typeof hydrate==="function")hydrate();
+  }catch(e){}
+})();
