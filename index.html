@@ -463,10 +463,10 @@ function quiz(sid){
   h+=`<div class="fb ${right?'ok':'bad'}">${right?'✅ Correct':'❌ Not quite'}${q.stk?`<img class="stk-react" src="${q.stk}" alt="">`:""}<span class="ar">${q.w}</span></div>
    <button class="btn" onclick="nextQ()">${qi+1===Q.length?'See result':'Next'}</button>`;
  }
-function stkPick(ok){const a=(window.STK&&(ok?STK.yes:STK.no))||[];return a.length?a[Math.floor(Math.random()*a.length)]:""}
-window.stkPick=stkPick;
  return h+`</div>`;
 }
+function stkPick(ok){const a=(window.STK&&(ok?STK.yes:STK.no))||[];return a.length?a[Math.floor(Math.random()*a.length)]:""}
+window.stkPick=stkPick;
 function ans(sid,i){ if(qlock)return; const q=DATA[sid].quiz[qi]; q.sel=i;qlock=true; if(i===q.a)qscore++;else qmiss.push(q); q.stk=stkPick(i===q.a); render(); }
 window.ans=ans;
 function nextQ(){qi++;qlock=false;render()}
