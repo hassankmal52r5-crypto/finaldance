@@ -885,9 +885,11 @@ try{if(typeof render==="function")render()}catch(e){}
 /* ===== Strand D: plan restart + today-only view (jino-lab only) ===== */
 (function(){
   if(typeof PLAN_WEEKS==="undefined"||typeof planState!=="function")return; /* jino-study has no plan */
+  /* --- sync LECTURES with the new 3-lecture lists (plan labels/counts read LECTURES) --- */
+  try{ if(typeof LECTURES!=="undefined"){ if(SUBJECTS.ct&&SUBJECTS.ct.titles)LECTURES.ct=SUBJECTS.ct.titles.slice(); if(SUBJECTS.bio&&SUBJECTS.bio.titles)LECTURES.bio=SUBJECTS.bio.titles.slice(); } }catch(e){}
   /* --- one-time restart: rebuild plan from today (week of Sat 28 Nov), new lectures --- */
-  if(!S.__planRestartV3){
-    S.__planRestartV3=1;
+  if(!S.__planRestartV4){
+    S.__planRestartV4=1;
     S.plan=null; S.planV=null;
     S.planStart="2026-11-28"; /* keep Sat-anchored weeks; week 1 = Wed(today)..Fri */
     save();
@@ -915,9 +917,9 @@ try{if(typeof render==="function")render()}catch(e){}
       const parts=keys.filter(k=>by[k]).map(k=>{const a2=by[k];return SUBJECTS[k].short+" "+(a2.length>1?a2[0]+"-"+a2[a2.length-1]:a2[0])});
       if(parts.length)S.plan[w][5].push({s:"rev",l:-1,done:false,label:"مراجعة الأسبوع: "+parts.join(" + ")+" (كويز + تسميع)"});
     }
-    S.planV=3; save();
+    S.planV=4; save();
   }
-  planState=function(){ if(!S.plan||S.planV!==3)genPlanV3(); return S.plan; };
+  planState=function(){ if(!S.plan||S.planV!==4)genPlanV3(); return S.plan; };
   window.planState=planState;
   /* --- today-only view --- */
   planView=function(){
