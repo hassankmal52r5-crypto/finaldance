@@ -242,29 +242,19 @@ recall:[
    slides:entry.slides};
  }
  for(i=0;i<NL_CLARK.length;i++){var e=NL_CLARK[i];DATA["clark"+e.num]=expC(e);}
- /* patch home() so the Clark card appears next to the five subjects */
+ /* wrap home() (keeps every other patch, e.g. the bottom dock) and add the Clark card before the study plan */
  try{
   if(typeof home==="function"&&!globalThis.__clarkHome){
    globalThis.__clarkHome=1;
+   var _hc=home;
    home=function(){
-    headerHome();
-    var h=wrappedCard();
-    var list=['ct','bio','np','photo','tech','clark'];
-    for(var k2=0;k2<list.length;k2++){
-     var subj=list[k2],d=SUBJECTS[subj];
-     var nB=builtLecs(subj).length,nT=d.titles.length;
-     h+='<button class="card subj" onclick="goSubj(\''+subj+'\')">'
-       +'<h2>'+d.name+'</h2><div class="lec">'+(nB===nT?nT+" lectures":nB+" of "+nT+" lectures in the app")+'</div></button>';
-    }
-    var pl=planStats();
-    h+='<button class="card subj" onclick="goPlan()">'
-      +'<h2>Study plan - جدول المذاكرة</h2><div class="lec">'
-      +(pl.state==="before"?"Plan starts Sat "+fmtD(pl.start):(pl.state==="after"?"Plan finished · ":"")
-        +(pl.state==="in"||pl.state==="after"?(pl.today>0?pl.today+(pl.today===1?" session today":" sessions today"):'No sessions today')+" · week "+pl.week+" of "+PLAN_WEEKS:""))
-      +'</div><div class="bar"><div style="width:'+pl.pct+'%"></div></div>'
-      +'<div class="pct">'+pl.done+'/'+pl.total+' sessions done ('+pl.pct+'%)</div></button>';
-    h+='<div class="footer-note">Content from your lecture slides only. Figures are original redrawn illustrations, not the slide images.<br>Progress is saved on this device.</div>';
-    app.innerHTML=h;
+    _hc();
+    try{
+     var d=SUBJECTS.clark,nB=builtLecs("clark").length,nT=d.titles.length;
+     var card='<button class="card subj" onclick="goSubj(\'clark\')"><h2>'+d.name+'</h2><div class="lec">'+(nB===nT?nT+" lectures":nB+" of "+nT+" lectures in the app")+'</div></button>';
+     var pb=app.querySelector('button.card.subj[onclick="goPlan()"]');
+     if(pb)pb.insertAdjacentHTML("beforebegin",card);
+    }catch(e2){}
    };
   }
  }catch(e){}
