@@ -590,3 +590,11 @@ recall:[
  /* re-render home if the app is sitting on it */
  try{if(typeof cur!=="undefined"&&!cur&&typeof render==="function")render()}catch(e){}
 })();
+
+/* Clark lectures are never sequence-locked (user request): bypass lecLocked for clarkN ids only. */
+(function(){
+ if(typeof window==="undefined")return;
+ function patch(){try{var o=window.lecLocked;if(typeof o==="function"&&!o.__ck){var n=function(l){return /^clark\d+$/.test(l)?false:o(l)};n.__ck=1;window.lecLocked=n}}catch(e){}}
+ patch();setTimeout(patch,0);setTimeout(patch,800);
+ try{window.addEventListener("load",patch)}catch(e){}
+})();
