@@ -277,7 +277,7 @@ function subjProgress(subj){
  if(!ls.length)return 0;
  return Math.round(ls.reduce((a,l)=>a+lecProgress(l),0)/ls.length);
 }
-function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>حلاوتك يا انشراح و اللي راح راح 🧪</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 - Faculty of Radiography · offline</p>`; }
+function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>حلاوتك يا انشراح و اللي راح راح 🧪</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 - Faculty of Radiography · <span id="netstat" style="color:${navigator.onLine?'#16a34a':'#dc2626'}">${navigator.onLine?'online':'offline'}</span></p>`; }
 function headerSubj(sid){ const d=DATA[sid]; const subj=sid.replace(/\d+$/,''); hdr.innerHTML=`<button class="back" onclick="goSubj('${subj}')">&#8592; Lectures</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${d.lec}</p>`; }
 
 function goHome(){cur=null;render()}
@@ -1674,6 +1674,13 @@ render();
 if(!S.tourDone){setTimeout(tourStart,700)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!planEdit&&(cur==="plan"||!cur))render()});
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+function jlNet(){var el=document.getElementById("netstat");if(!el)return;var on=navigator.onLine;el.textContent=on?"online":"offline";el.style.color=on?"#16a34a":"#dc2626"}
+function jlUpdate(){if(!("serviceWorker" in navigator)||!navigator.onLine)return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}
+window.addEventListener("online",function(){jlNet();jlUpdate()});
+window.addEventListener("offline",jlNet);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)jlUpdate()});
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",function(){var k="jl_rl",t=+sessionStorage.getItem(k)||0,n=Date.now();if(n-t>30000){sessionStorage.setItem(k,n);location.reload()}})}
+jlNet();jlUpdate();
 </script>
 <script src="figs.js" defer></script>
 <script src="stickers.js" defer></script><script src="stickers-all-1.js" defer></script><script src="stickers-all-2.js" defer></script>
