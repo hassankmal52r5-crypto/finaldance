@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script src="sc.js" defer></script>
-<title>حلاوتك يا انشراح و اللي راح راح</title>
+<title>جينو و اللي جاي هنهينو</title>
 <meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="حلاوتك يا انشراح و اللي راح راح">
+<meta name="apple-mobile-web-app-title" content="جينو و اللي جاي هنهينو">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -277,7 +277,7 @@ function subjProgress(subj){
  if(!ls.length)return 0;
  return Math.round(ls.reduce((a,l)=>a+lecProgress(l),0)/ls.length);
 }
-function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>حلاوتك يا انشراح و اللي راح راح 🧪</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 - Faculty of Radiography · <span id="netstat" style="color:${navigator.onLine?'#16a34a':'#dc2626'}">${navigator.onLine?'online':'offline'}</span></p>`; }
+function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>جينو و اللي جاي هنهينو 🧪</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>Semester 1 - Faculty of Radiography · <span id="netstat" style="color:${navigator.onLine?'#16a34a':'#dc2626'}">${navigator.onLine?'online':'offline'}</span></p>`; }
 function headerSubj(sid){ const d=DATA[sid]; const subj=sid.replace(/\d+$/,''); hdr.innerHTML=`<button class="back" onclick="goSubj('${subj}')">&#8592; Lectures</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${d.lec}</p>`; }
 
 function goHome(){cur=null;render()}
@@ -319,7 +319,7 @@ window.rbGo=rbGo;
 /* ===== share my plan: text only, nothing is sent anywhere ===== */
 function shPlanText(){
  const p=planState();const st=planStats();const d0=new Date();const ds=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
- const L=["حلاوتك يا انشراح و اللي راح راح study plan - "+ds,(st.state==="after"?"Plan finished":"Week "+st.week+" of "+PLAN_WEEKS)+" · "+st.done+"/"+st.total+" sessions done ("+st.pct+"%)"];
+ const L=["جينو و اللي جاي هنهينو study plan - "+ds,(st.state==="after"?"Plan finished":"Week "+st.week+" of "+PLAN_WEEKS)+" · "+st.done+"/"+st.total+" sessions done ("+st.pct+"%)"];
  for(let w=1;w<=PLAN_WEEKS;w++){
   const wp=p[w]||{};let wd=0,wt=0;const rows=[];
   for(const [jsd,ar,en] of DAYS){
@@ -928,10 +928,10 @@ window.planDel=planDel;
 
 /* ---------- guided tour ---------- */
 const TOUR=[
- {go:null,sel:null,text:"أهلاً بيك في حلاوتك يا انشراح و اللي راح راح يا خوي! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
+ {go:null,sel:null,text:"أهلاً بيك في جينو و اللي جاي هنهينو يا خوي! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
  {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
  {go:"home",sel:".dockbg .heatbtn",text:"خريطة قوتك 🌡️ (دايرة تحت): صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسّا مافيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
- {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب حلاوتك يا انشراح و اللي راح راح): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسّا معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
+ {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب جينو و اللي جاي هنهينو): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسّا معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
  {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
  {go:"plan",sel:".shplanbtn",text:"📤 شارك خطتي: الزرار دا في صفحة جدول المذاكرة بيطلعلك ملخص نصي للخطة: إنت في الأسبوع الكام من 7، كام جلسة خلصت من كام، وجلسات كل أسبوع بالأيام وعلامة ✓ على اللي خلص. دوس نسخ وبعدين Paste في الشات. النص بيتنسخ على جهازك بس ومفيش حاجة بتتبعت لوحدها. دوس برا الصندوق يقفل."},
  {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوّه صندوق اليوم لمّا تفتحه."},
@@ -953,7 +953,7 @@ const TOUR=[
  {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لمّا تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
  {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
  {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر عدد محاضرات اليوم دا وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمت عليها «تم» الأسبوع دا، وتقدر تعدّلها بإيدك."},
-  {go:"home",sel:".labcard",text:"زرار حلاوتك يا انشراح و اللي راح راح (الدايرة الزرقا تحت في النص): بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
+  {go:"home",sel:".labcard",text:"زرار جينو و اللي جاي هنهينو (الدايرة الزرقا تحت في النص): بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
  {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
  {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
  {go:"lab",sel:".lab-trap",text:"بنك الفخاخ: أي سؤال اختيار من متعدد غلطت فيه (في الدكتور أو المراجعة أو غيرهم) بيتسجل كفخ باختيارك الغلط، ويرجعلك بعد يوم ثم 3 ثم 7 ثم 14. لمّا يرجع بيتعلّم 🪤، وبعد ما تحله بيبيّنلك الفخ اللي وقعت فيه. 4 مرات صح ورا بعض والفخ بيتشال."},
@@ -1204,7 +1204,7 @@ function examView(){
 function labHdr(t,sub){hdr.innerHTML=`<button class="back" onclick="${cur==="lab"?"goHome()":"goLab()"}">&#8592; ${cur==="lab"?"All subjects":"المعمل"}</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${sub}</p>`}
 function labRender(){
  const c=cur;
- if(c==="lab"){labHdr("حلاوتك يا انشراح و اللي راح راح 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
+ if(c==="lab"){labHdr("جينو و اللي جاي هنهينو 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
  else if(c==="lab:run"){labHdr("جلسة","");app.innerHTML=runView()}
  else if(c==="lab:map"){labHdr("خريطة الأخطاء","");app.innerHTML=mapView()}
  else if(c==="lab:exam"){labHdr("عدّاد الامتحان","");app.innerHTML=examView()}
@@ -1212,7 +1212,7 @@ function labRender(){
  else{cur="lab";labRender()}
 }
 const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
-const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"><button class="dock labcard" onclick="goLab()" aria-label="حلاوتك يا انشراح و اللي راح راح"><span class="di">🧪</span><span class="dl">حلاوتك يا انشراح و اللي راح راح</span></button></div>`+app.innerHTML};
+const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"><button class="dock labcard" onclick="goLab()" aria-label="جينو و اللي جاي هنهينو"><span class="di">🧪</span><span class="dl">جينو و اللي جاي هنهينو</span></button></div>`+app.innerHTML};
 })();
 /* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
 const LG=(function(){
