@@ -1,115 +1,115 @@
-/* Smart tiered summary: replaces the Notes tab. Source: Semester 1 Drive PDFs only. "ص" = slide/page number in the PDF. */
+/* Smart tiered summary (English only): replaces the Notes tab. Source: Semester 1 Drive PDFs only. "p." = slide/page number in the PDF. */
 const SUMM={
-bio1:{file:"Radiobiology · radio biology pdf 01.pdf (Lecture 1)",title:"Radiobiology Lecture 1: التعريف، مكونات الجسم، الخلية ودورة الخلية",
-one:["الـ Radiobiology هو علم تأثير الإشعاع على الكائنات الحية (ص4). وفي علاج الأورام هو علم التفاعل بين الإشعاع المؤين والأنظمة الحية ونتايجه (ص4).",
-"الجسم خمس مستويات: atomic ثم molecular ثم cellular ثم tissue-system ثم whole body (ص5). أربع عناصر O و C و H و N بتمثل أكتر من 95% من كتلة الجسم (ص5).",
-"الجزيئات خمس مجموعات: lipids و water و proteins و carbohydrates و minerals (ص6). الميّه حوالي 60% من جسم البالغ (ص7).",
-"الخلية prokaryotic (من غير نواة) أو eukaryotic (نواة حقيقية وبتنقسم بالـ mitosis) (ص12-13).",
-"الراديو-حساسية: الخلية أكثر حساسية 4 أضعاف في فترة الـ mitosis من الـ interphase. أكتر المراحل حساسية: early G2 والـ mitosis. المقاوم: S و late G1 و G0 (ص27)."],
+bio1:{file:"radio biology pdf 01.pdf (Lecture 1)",title:"Radiobiology Lecture 1: definition, body composition, the cell and the cell cycle",
+one:["Radiobiology is the science that evaluates the effects of radiation in living organisms (p.4). In radiation oncology it is the science of the interactions between ionizing radiation and living systems, and their consequences (p.4).",
+"The body is organised in five levels: atomic, molecular, cellular, tissue-system, whole body (p.5). Four elements (O, C, H, N) make up over 95% of body mass (p.5).",
+"Five molecular groups: lipids, water, proteins, carbohydrates, minerals (p.6). Water is up to 60% of an adult body (p.7).",
+"Cells are prokaryotic (no nucleus) or eukaryotic (true nucleus, divide by mitosis) (p.12-13).",
+"Radiosensitivity: a cell is four times more sensitive in mitosis than in interphase. Most sensitive: early G2 and mitosis. Most resistant: S, late G1, G0 (p.27)."],
 tiers:[
-[1,"★ الأهم · Must know",[
-["حساسية الخلية للإشعاع في دورتها","أكتر حساسية 4 أضعاف أثناء الـ mitosis من الـ interphase. الأكتر حساسية: early G2 والـ mitosis. مقاومة عالية في S وlate G1 وG0. مقاومة S بسبب كمية إنزيمات التخليق الكبيرة اللي بتصلّح الـ DNA بسرعة.","ص27"],
-["مراحل الـ mitosis الأربعة","Prophase ثم Metaphase ثم Anaphase ثم Telophase.","ص22-24"],
-["مراحل الـ interphase","G1 (الأطول، نمو الخلية) ثم S (تضاعف الـ DNA) ثم G2 (إنزيمات الانقسام وزيادة العضيات). وG0 فيها الخلية بتوقف نشاطها مؤقتاً. interphase خلية الجلد البشرية حوالي 22 ساعة.","ص25-26"],
-["الفرق بين الـ prokaryotic والـ eukaryotic","Prokaryotic: غشاء خلوي وribosomes بس، من غير نواة ولا عضيات غشائية (زي mitochondria)، والـ DNA مبعثر في الـ cytoplasm (بكتيريا وطحالب خضراء مزرقة). Eukaryotic: نواة حقيقية وعضيات غشائية وبتنقسم بالـ mitosis.","ص12-13"]]],
-[2,"مهم · Important",[
-["مستويات تركيب الجسم","من أكتر من 30 مكوّن رئيسي في خمس مستويات. حوالي 50 من 106 عنصر طبيعي موجودة في الجسم. سبع عناصر إضافية (Na وK وP وCl وCa وMg وS) مع الأربعة الأولى بيكوّنوا أكتر من 99.5% من الكتلة.","ص5"],
-["الدهون والبروتين والكربوهيدرات والمعادن","Lipids بتدوب في المذيبات الدهنية، وأكتر نوع triacylglycerols. البروتين 10.6 كجم يعني 15.1% من كتلة الـ reference man. الجلايكوجين أقل من 1 كجم (الكبد ~1% والعضلة ~2%). المعادن حوالي 5% من وزن الجسم وبتتقسم عظمية وغير عظمية (الأساس calcium hydroxyapatite).","ص6-8"],
-["مستوى الأنسجة","خمس مكونات: adipose وskeletal muscle وbone وvisceral organs وbrain. النسيج الدهني بيتقسم: subcutaneous وvisceral وyellow marrow وinterstitial.","ص9"],
-["وظايف العضيات","Mitochondria: وحدة توليد الطاقة. Golgi: تخزين وتغليف البروتينات والإفراز. ER: يخلّق الدهون وهرمونات الستيرويد. Ribosome: تخليق البروتين (65% RNA و35% بروتين). Lysosome: هضم بإنزيمات hydrolytic. Nucleus: معظم المعلومات الوراثية وبيتحكم في الجينات. Nucleolus: يخلّق البروتينات والـ ribosomes.","ص15-19"],
-["العلاقة بين الـ DNA والكروموسوم","DNA + بروتين يعني chromatin، والـ chromatin بيتحول لـ chromatids وبعدين chromosome. الكروموسوم له chromatid وcentromere وذراع قصير وطويل.","ص20-21"],
-["الـ carcinogenesis","تطور السرطان على مستوى الخلية. الـ oncogenes جينات بتتحول لكمية زايدة أو طافرة وبتحوّل الخلية الطبيعية لسرطانية. النتيجة تكاثر سريع غير منضبط وانتشار (metastasis).","ص28-29"]]],
-[3,"تفاصيل · Extra",[
-["تفاصيل مراحل الـ mitosis","Prophase: الغشاء النووي والـ ER بيختفوا وCentrosomes بتروح للأقطاب والـ nucleolus بيختفي. Metaphase: الكروموسومات بتترص على المستوى الاستوائي. Anaphase: الـ chromatids بتنفصل للأقطاب. Telophase: الغشاء النووي والـ nucleolus بيرجعوا وبيتم الـ cytogenesis.","ص23-24"],
-["أحجام وأرقام","عدد الخلايا في الجسم المكتوب في الشريحة 1018 (غالباً 10 أُس 18، الأُس اتكتب عادي في النص). Mitochondria طولها 2-3 µm وقطرها 0.5 µm. الكروموسوم 0.2-20 µm.","ص9, ص15, ص20"]]]],
-cheat:["الـ Radiobiology: علم تأثير الإشعاع على الكائنات الحية (ص4)",
-"5 مستويات: atomic، molecular، cellular، tissue-system، whole body (ص5)",
-"O و C و H و N أكتر من 95% من الكتلة (ص5)",
-"5 جزيئات: lipids، water، proteins، carbohydrates، minerals (ص6)",
-"الميّه حوالي 60% من جسم البالغ (ص7)",
-"Prokaryotic: من غير نواة. Eukaryotic: بنواة وبتنقسم بالـ mitosis (ص12-13)",
-"Mitosis: P ثم M ثم A ثم T (ص22)",
-"Interphase: G1 ثم S ثم G2 (G0 للخلايا الساكنة) (ص25-26)",
-"الحساسية ×4 في الـ mitosis. الأكتر حساسية: early G2 + mitosis. المقاوم: S وlate G1 وG0 (ص27)",
-"S مقاومة لأن إنزيمات التخليق بتصلّح الـ DNA بسرعة (ص27)"],
-flags:"الشرائح 10 و14 فيها رسم أو صورة بس (مفيش نص إضافي يتلخّص). الأرقام اللي في الملخص كلها من نص الشرايح."},
-bio2:{file:"Radiobiology · radio biology pdf 02.pdf (Lecture 2)",title:"Radiobiology Lecture 2: أنواع الإشعاع المؤين وتأثيره على الخلية",
-one:["Excitation: رفع إلكترون لمستوى طاقة أعلى من غير طرده. Ionization: طرد إلكترون أو أكتر. الإشعاع اللي طاقته كفاية لده هو الإشعاع المؤين (ص4).",
-"الإشعاع المؤين نوعين: electromagnetic (X وγ) وparticulate (إلكترونات وبروتونات وα ونيوترونات وأيونات ثقيلة) (ص5, ص10). X-rays بتتولّد خارج النواة (extranuclear) وγ من داخل النواة (intranuclear) (ص6).",
-"طاقة الفوتون: λ(Å) = 12.4 ÷ E(keV). مثال: 0.1 Å يعني 124 keV (ص8).",
-"الـ DNA هو الهدف الأرجح. كسر خيط واحد غالباً بتصلحه الخلية، وكسر الخيطين غالباً بيموّت الخلية (ص21, ص23).",
-"التأثير المباشر حوالي ربع لثلث الضرر، فمعظم الضرر من التأثير غير المباشر (free radicals من تحلل الماء) (ص26-27)."],
+[1,"Must know",[
+["Cell sensitivity across the cell cycle","Radiosensitivity is fourfold greater during the mitotic phase than during interphase. Most sensitive stages: early G2 and mitosis. High resistance in S, late G1 and G0. The resistance of S phase is due to the large amount of synthesis enzymes that can repair DNA rapidly.","p.27"],
+["Four stages of mitosis","Prophase, metaphase, anaphase, telophase.","p.22-24"],
+["Stages of interphase","G1 (longest stage, cell growth), S (DNA is duplicated), G2 (enzymes for division, more organelles). In G0 cells transiently stop their activities. Interphase of a human skin cell is about 22 h.","p.25-26"],
+["Prokaryotic vs eukaryotic cells","Prokaryotic: cellular membrane and ribosomes only, no nucleus, no membranous organelles such as mitochondria, DNA scattered in the cytoplasm (bacteria, blue-green algae). Eukaryotic: true nucleus, membranous organelles, divide by mitosis.","p.12-13"]]],
+[2,"Important",[
+["Levels of body composition","More than 30 main components in five levels. About 50 of the 106 natural elements are found in the human body. Seven more elements (Na, K, P, Cl, Ca, Mg, S) bring the total with O, C, H, N to over 99.5% of body mass.","p.5"],
+["Lipids, proteins, carbohydrates, minerals","Lipids dissolve in lipid solvents; the most abundant are triacylglycerols (fats). Protein is 10.6 kg, or 15.1% of the reference man. Glycogen is under 1 kg (liver about 1%, skeletal muscle about 2% wet weight). Minerals are about 5% of body weight in two compartments, bone and soft tissue (bone mineral is mainly calcium hydroxyapatite).","p.6-8"],
+["Tissue-system level","Five components: adipose, skeletal muscle, bone, visceral organs, brain. Adipose tissue is divided into subcutaneous, visceral, yellow marrow and interstitial.","p.9"],
+["Organelle functions","Mitochondria: energy-generating unit. Golgi: storage, secretion and packing of proteins. Endoplasmic reticulum: synthesizes lipids and steroid hormones. Ribosome: protein synthesis (65% RNA, 35% protein). Lysosome: digestion with hydrolytic enzymes. Nucleus: most genetic information, controls gene expression. Nucleolus: synthesizes proteins and ribosomes.","p.15-19"],
+["DNA, chromatin and chromosome","DNA plus protein forms chromatin, chromatin forms chromatids, chromatids combine into a chromosome. A chromosome has two chromatids joined at a centromere, with a short and a long arm.","p.20-21"],
+["Carcinogenesis","Development of cancer at the cellular level. Oncogenes are genes that are mutated or made in abnormally large amounts and easily transform normal cells into cancer cells. The result is rapid, uncontrolled proliferation and spread (metastasis).","p.28-29"]]],
+[3,"Extra",[
+["Details of the mitosis stages","Prophase: nuclear membrane and ER disappear, centrosomes move to the poles, nucleolus disappears. Metaphase: chromosomes line up in the equatorial plane. Anaphase: sister chromatids separate to opposite poles. Telophase: nuclear membrane and nucleolus reappear, cytogenesis finishes the division.","p.23-24"],
+["Sizes","Mitochondria are 2-3 micrometres long and 0.5 micrometre wide. A chromosome is 0.2-20 micrometres. The slide gives the number of human cells as 1018 (probably 10 to the power 18, the superscript was lost in the text).","p.9, p.15, p.20"]]]],
+cheat:["Radiobiology: science of the effects of radiation in living organisms (p.4)",
+"5 levels: atomic, molecular, cellular, tissue-system, whole body (p.5)",
+"O, C, H, N: over 95% of body mass (p.5)",
+"5 molecular groups: lipids, water, proteins, carbohydrates, minerals (p.6)",
+"Water: up to 60% of an adult body (p.7)",
+"Prokaryotic: no nucleus. Eukaryotic: nucleus, divides by mitosis (p.12-13)",
+"Mitosis: prophase, metaphase, anaphase, telophase (p.22)",
+"Interphase: G1, S, G2 (G0 for resting cells) (p.25-26)",
+"Sensitivity is 4 times higher in mitosis. Most sensitive: early G2 and mitosis. Resistant: S, late G1, G0 (p.27)",
+"S phase is resistant because synthesis enzymes repair DNA fast (p.27)"],
+flags:"Slides 10 and 14 are only pictures, so there was nothing extra to summarise. All numbers come from the slide text."},
+bio2:{file:"radio biology pdf 02.pdf (Lecture 2)",title:"Radiobiology Lecture 2: types of ionizing radiation and cellular effects",
+one:["Excitation raises an electron to a higher energy level without ejecting it. Ionization ejects one or more electrons; radiation able to do that is ionizing radiation (p.4).",
+"Ionizing radiation is electromagnetic (X-rays, gamma rays) or particulate (electrons, protons, alpha particles, neutrons, heavy charged ions) (p.5, p.10). X-rays are produced extranuclearly, gamma rays intranuclearly (p.6).",
+"Photon energy: wavelength in angstroms = 12.4 / energy in keV. Example: 0.1 angstrom is 124 keV (p.8).",
+"DNA is the most probable target. A single-strand break is usually repaired; a double-strand break commonly causes cell death (p.21, p.23).",
+"The direct effect is about a quarter to a third of the damage, so most damage comes from the indirect effect (free radicals from water) (p.26-27)."],
 tiers:[
-[1,"★ الأهم · Must know",[
-["الفرق بين الـ excitation والـ ionization","Excitation: رفع إلكترون لمستوى أعلى من غير طرده. Ionization: الإشعاع بطاقة كافية يطرد إلكترون أو أكتر من الذرة أو الجزيء، ويتسمى إشعاع مؤين. مميزه إطلاق كمية طاقة كبيرة في مكان صغير.","ص4"],
-["X-rays مقابل γ-rays","نفس الطبيعة والخصائص، والفرق في طريقة التوليد. X-rays بتتولّد خارج النواة في جهاز كهربي بيسرّع الإلكترونات ويوقفها فجأة على هدف من التنجستن أو الذهب. γ-rays بتتولّد داخل النواة من النظائر المشعة.","ص5-6"],
-["التأثير المباشر والغير مباشر","المباشر: الإشعاع يؤيّن جزيء الـ DNA نفسه (photoelectric وCompton). غير المباشر: تكوين free radicals من الماء ثم تضرّ الـ DNA. حوالي 1/4 إلى 1/3 من الضرر مباشر، فالأغلب غير مباشر. الـ high-LET التأثير المباشر عنده هو الغالب، وفي الـ low-LET التأثير المباشر قليل الأهمية.","ص22-26"],
-["كسر خيط الـ DNA","كسر خيط واحد: الخلية غالباً بتصلحه. كسر الخيطين: غالباً موت الخلية.","ص23"],
-["رد فعل الخلية للضرر","البروتين p53 بيوقف دورة الخلية. لو اتصلح الـ DNA الخلية ترجع تتكاثر. لو ماتصلحش تدخل apoptosis (موت مبرمج). بجرعات عالية جزيئات الإصلاح نفسها بتتضرر فالخلية تفقد قدرتها على الانقسام وتموت.","ص25-26"]]],
-[2,"مهم · Important",[
-["الأنواع الـ particulate","Electrons: صغيرة سالبة وتتسرّع بـ betatron أو linac وبتُستخدم في علاج السرطان. Protons: موجبة وكتلتها حوالي 2000 ضعف الإلكترون وتحتاج cyclotron. α-particles: نواة helium (بروتونين ونيوترونين) وبتصدر من اليورانيوم والراديوم. Neutrons: كتلة قريبة من البروتون من غير شحنة فمش بتتسرّع، وبتتولّد من اصطدام جسيم مشحون بهدف أو من الانشطار النووي. Heavy charged ions: نوى زي carbon وneon وargon.","ص10-14"],
-["طاقة الفوتون","كل حزمة طاقة = hν. الطول الموجي الطويل يعني تردد صغير وطاقة فوتون صغيرة، والعكس. المعادلة: λ(Å) = 12.4 ÷ E(keV). مثال: 0.1 Å يعني 124 keV. الطاقة بتتوزع في حزم منفصلة كل واحدة كبيرة كفاية تكسر رابطة كيميائية. الفرق بين المؤين وغير المؤين هو حجم الحزمة الواحدة مش الطاقة الكلية.","ص8-9"],
-["الطاقة اللي بتتفقد في كل حدث تأيّن","حوالي 33 eV، وده أكبر بكتير من طاقة رابطة C=C اللي هي 4.9 eV.","ص5"],
-["مفيش خلية مقاومة بالكامل","قدرة الإصلاح محدودة، ولو اتعدّت الحد تتراكم الجزيئات التالفة وتأثر على بقاء الخلية. النواة وخصوصاً الكروموسومات أثناء الانقسام أكتر مقاومة من الـ cytoplasm. أبرز تأثير على مستوى الخلية: تثبيط الانقسام.","ص17-18"],
-["الطفرات","الإشعاع بيزوّد تكرار الطفرات. التكرار بيتناسب خطياً مع الجرعة (مش خطي عند الجرعات المنخفضة). معدل الجرعة (dose rate) لا يؤثر على تكرار الطفرات حسب الشريحة. الإشعاع يسبب كسر وتلزّق وتجعّد في الكروموسومات.","ص19-20"],
-["تحلل الماء (التأثير غير المباشر)","H2O يتأيّن إلى +H2O وإلكترون. الإلكترون يتفاعل مع جزيء ماء فيتكون −H2O. بعدها +H2O يعطي +H وOH، و−H2O يعطي H و−OH. مع الـ high-LET (خصوصاً α) الجذور بتتحد مع بعض: OH+OH يعطي H2O2 وH+H يعطي H2.","ص28-29"]]],
-[3,"تفاصيل · Extra",[
-["أعمار الـ free radicals","جذور H وOH عمرها حوالي 10 أُس سالب 10 ثانية، فمبتوصلش من الـ cytoplasm للنواة. فالـ H بيتحد مع O2 ويتحول لـ HO2 وهو أقوى وأطول عمراً. H2O2 عمره أطول (10 أُس سالب 5 ثانية) لكنه مبيتحركش من مكانه، وبيأكسد اللي حواليه ويمنع تغذية الخلايا المجاورة فتموت.","ص30-31"],
-["مصادر طبيعية","البروتونات بتيجي من الشمس وبنتحمي منها بالغلاف الجوي. بروتونات وneutrons بتتولّد في المفاعلات النووية أو من نويدات ثقيلة.","ص12-13"],
-["الجسيمات الثقيلة المشحونة في العلاج","الجسيمات الثقيلة المشحونة محتاجة طاقات بآلاف الملايين من الفولت وبتتنتج في مراكز متخصصة قليلة.","ص14"]]]],
-cheat:["Excitation = رفع إلكترون. Ionization = طرد إلكترون (ص4)",
-"المؤين: electromagnetic (X وγ) أو particulate (ص5)",
-"X: خارج النواة. γ: داخل النواة (ص6)",
-"33 eV لكل حدث تأيّن مقابل 4.9 eV لرابطة C=C (ص5)",
-"λ(Å) = 12.4 ÷ E(keV) (ص8)",
-"Neutrons: من غير شحنة فمش بتتسرّع (ص13)",
-"Protons: كتلتها ≈ 2000 × الإلكترون، وبتحتاج cyclotron (ص11)",
-"كسر خيط DNA واحد: يتصلح. كسر الاتنين: موت الخلية غالباً (ص23)",
-"مباشر 1/4 إلى 1/3 من الضرر، غير مباشر الباقي (ص26)",
-"الـ high-LET: المباشر غالب. low-LET: المباشر قليل الأهمية (ص24)",
-"p53 يوقف الدورة. الإصلاح ثم تكاثر، أو apoptosis (ص25)",
-"عمر H وOH ≈ 10^-10 ث. عمر H2O2 ≈ 10^-5 ث (ص30)"],
-flags:"الشريحة 19 فيها رسم بياني لعلاقة الجرعة والخلايا الطافرة، والشريحة 24 فيها رسم للـ direct effect والـ DNA breaks. الاتنين صور وملخّصهم من النص حواليهم بس."},
-bio3:{file:"Radiobiology · radio biology pdf 03.pdf (Lecture 3)",title:"Radiobiology Lecture 3: العوامل المعدّلة للتأثير الحيوي والراديو-حساسية",
-one:["التأثير الحيوي بيعتمد على (1) خصائص الإشعاع و(2) الهدف (النسيج والعمر والجنس والحالة الصحية) (ص4).",
-"الـ LET هو الطاقة المنقولة للنسيج لكل وحدة مسار (keV/µm). يزيد بزيادة الشحنة وبنقص السرعة. α أعلى LET وβ أقل (ص5).",
-"الـ equivalent dose = absorbed dose × WR وبيتقاس بالـ Sv. الـ effective dose = equivalent dose × WT (ص8-9, ص15).",
-"الـ RBE = جرعة 250 kV X-ray المطلوبة لتأثير معين ÷ جرعة الإشعاع المختبر لنفس التأثير (ص16).",
-"قانون Bergonie وTribondeau: الخلايا غير المتمايزة وسريعة الانقسام أكتر حساسية بكتير (ص21)."],
+[1,"Must know",[
+["Excitation vs ionization","Excitation: raising an electron to a higher energy level without ejecting it. Ionization: the radiation has enough energy to eject one or more orbital electrons; it is then ionizing radiation. Key feature: localized release of large amounts of energy.","p.4"],
+["X-rays vs gamma rays","Same nature and properties; the name shows how they are produced. X-rays are produced extranuclearly in an electrical device that accelerates electrons and stops them abruptly in a tungsten or gold target. Gamma rays are produced intranuclearly by radioactive isotopes.","p.5-6"],
+["Direct vs indirect effect","Direct: radiation ionizes the DNA molecule itself (photoelectric and Compton interactions). Indirect: free radicals formed from water then damage DNA. About a quarter to a third of the damage is direct, so most is indirect. For high-LET radiation the direct effect dominates; for low-LET radiation it is largely insignificant.","p.22-26"],
+["DNA strand breaks","One broken strand can usually be repaired by the cell. Two broken strands commonly result in cell death.","p.23"],
+["Cell response to damage","Protein p53 stops the cell cycle. If DNA is repaired the cell re-enters the cycle. If not, the cell enters apoptosis (programmed cell death). At high doses the repair molecules are damaged, so the cell loses its ability to divide and dies.","p.25-26"]]],
+[2,"Important",[
+["Particulate radiations","Electrons: small, negative, accelerated by a betatron or linear accelerator, widely used for cancer therapy. Protons: positive, almost 2000 times the mass of an electron, need a cyclotron. Alpha particles: helium nuclei (two protons and two neutrons), emitted by uranium and radium. Neutrons: mass similar to a proton but no charge, so they cannot be accelerated; made when a charged particle hits a target or by fission. Heavy charged ions: nuclei of carbon, neon, argon or iron.","p.10-14"],
+["Photon energy","Each energy packet = h x frequency. Long wavelength means low frequency and low photon energy; short wavelength means high energy. Wavelength (angstroms) = 12.4 / energy (keV); 0.1 angstrom corresponds to 124 keV. Energy is deposited in discrete packets, each big enough to break a chemical bond. The difference between ionizing and non-ionizing radiation is the size of the individual packets, not the total energy.","p.8-9"],
+["Energy per ionizing event","About 33 eV, far more than the 4.9 eV of a C=C bond.","p.5"],
+["No cell is fully radioresistant","Repair capacity is limited; when exceeded, damaged molecules accumulate and affect survival. The nucleus, and especially dividing chromosomes, is more radioresistant than the cytoplasm. A prominent cellular effect is suppression of cell division.","p.17-18"],
+["Mutations","Radiation increases mutation frequency. Frequency is linearly related to dose (not linear at low doses). Per the slide, dose rate does not affect mutation frequency. Radiation can cause breaking, sticking, clumping and curling of chromosomes.","p.19-20"],
+["Radiolysis of water (indirect effect)","H2O is ionized to H2O+ and a free electron. The electron joins another water molecule to give H2O-. Then H2O+ gives H+ and OH, and H2O- gives H and OH-. With high-LET radiation (especially alpha) the radicals combine with each other: OH + OH gives H2O2, H + H gives H2.","p.28-29"]]],
+[3,"Extra",[
+["Free radical lifetimes","H and OH radicals live about 10 to the power -10 s, too short to travel from the cytoplasm to the nucleus. H combines with O2 to form HO2, a more potent radical with a longer life. H2O2 lives longer (about 10 to the power -5 s) but cannot move; it oxidizes its surroundings and blocks nutrition of nearby cells, causing cell death.","p.30-31"],
+["Natural sources","Protons reach earth from the sun and the atmosphere protects us. Neutrons are present in nuclear reactors and are emitted by some heavy radionuclides.","p.12-13"],
+["Heavy charged particles in therapy","Need energies of thousands of millions of volts and are produced only in a few specialized facilities.","p.14"]]]],
+cheat:["Excitation = electron raised. Ionization = electron ejected (p.4)",
+"Ionizing radiation: electromagnetic (X, gamma) or particulate (p.5)",
+"X-rays: extranuclear. Gamma rays: intranuclear (p.6)",
+"33 eV per ionizing event vs 4.9 eV for a C=C bond (p.5)",
+"Wavelength (angstroms) = 12.4 / energy (keV) (p.8)",
+"Neutrons: no charge, so they cannot be accelerated (p.13)",
+"Protons: about 2000 times an electron's mass, need a cyclotron (p.11)",
+"One DNA strand break: repaired. Two: usually cell death (p.23)",
+"Direct effect: a quarter to a third of damage. Indirect: the rest (p.26)",
+"High-LET: direct effect dominates. Low-LET: direct effect minor (p.24)",
+"p53 stops the cycle. Repair then proliferate, or apoptosis (p.25)",
+"H and OH life: about 10^-10 s. H2O2 life: about 10^-5 s (p.30)"],
+flags:"Slide 19 holds a graph of dose against mutated cells and slide 24 a diagram of direct effect and DNA breaks. Both are images, summarised only from the text around them."},
+bio3:{file:"radio biology pdf 03.pdf (Lecture 3)",title:"Radiobiology Lecture 3: modifying factors and radiosensitivity",
+one:["Biological effects depend on (1) radiation characteristics and (2) the target: tissue structure, age, gender, general health (p.4).",
+"LET is the energy transferred to tissue per unit track length (keV/micrometre). It rises with charge and falls with speed. Alpha is high LET, beta is low (p.5).",
+"Equivalent dose = absorbed dose x WR, in Sv. Effective dose = equivalent dose x WT (p.8-9, p.15).",
+"RBE = dose of 250 kV X-rays needed for an effect divided by the test radiation dose needed for the same effect (p.16).",
+"Bergonie and Tribondeau law: undifferentiated, rapidly dividing cells are the most sensitive (p.21)."],
 tiers:[
-[1,"★ الأهم · Must know",[
-["الـ LET","الطاقة المنقولة للنسيج لكل وحدة طول مسار، ووحدته keV/µm. دالة في شحنة الإشعاع وسرعته: تزيد بزيادة الشحنة وبنقص السرعة. Alpha بطيء وموجب يعني LET أعلى. Beta سريع وسالب يعني LET أقل. التأثير القاتل يزيد بزيادة الـ LET. الجرعة من الـ high-LET أدمّر من نفس الجرعة من الـ low-LET.","ص5-6"],
-["Absorbed dose وEquivalent dose وEffective dose","Absorbed dose: الطاقة الممتصة لكل وحدة كتلة، وحدتها Gray (Gy). Equivalent dose (HT) = مجموع (absorbed dose × WR)، وحدتها Sievert (Sv) وكانت REM. Effective dose = equivalent dose × WT، وحدتها Sv كمان.","ص7-9, ص15"],
-["قانون Bergonie وTribondeau","حساسية النسيج بتزيد مع: كمية الخلايا الأقل تمايزاً، وكمية الخلايا النشطة في الانقسام، ومدة التكاثر النشط. أثر الإشعاع على الخلايا غير المتمايزة عالية الانقسام أكبر بكتير من المتمايزة غير المنقسمة.","ص21"],
-["الـ RBE","RBE = جرعة 250 kV X-ray المطلوبة لتأثير معين ÷ جرعة الإشعاع المختبر المطلوبة لنفس التأثير. مرتبط بالـ LET.","ص16"],
-["Serial مقابل parallel organs","Serial: الـ FSUs على التوالي، فضرر حرج في وحدة واحدة يسبب مضاعفات في العضو كله (spinal cord، esophagus، rectum، coronary arteries). Parallel: الـ FSUs على التوازي، فالضرر الحرج يظهر في الوحدة دي بس والعضو يكمّل شغله (lungs، liver، myocardium).","ص27-28"]]],
-[2,"مهم · Important",[
-["جدول WR (من الشريحة)","Photon (gamma وX) = 1.<br>Electron = 1.<br>Neutron <10: 5.<br>Neutron 10-100: 10.<br>Neutron 100-2 MV: 20.<br>Neutron 2-20 MV: 10.<br>Neutron >20 MV: 5.<br>Proton >20 MV: 5.<br>Alpha وheavy nuclei = 20.<br>(الشريحة كاتبة وحدات الطاقة kV وMV بالشكل ده، نقلتها زي ما هي.)","ص10"],
-["جدول WT (من الشريحة)","Gonads 0.20.<br>Lung وbone marrow وstomach وcolon 0.12.<br>Thyroid وliver وesophagus وbreast وbladder 0.05.<br>Bone surface 0.01.<br>Skin 0.01.<br>Other organs 0.05.<br>المجموع 1.","ص14"],
-["Dose rate","الجرعة لكل وحدة وقت. جرعة بتسبب ضرر لا رجعة فيه لو اتاخدت في وقت قصير، ممكن الخلية أو الكائن يعيش لو اتاخدت على فترة أطول.","ص11"],
-["خصائص النسيج المستهدف","الحساسية بتختلف من نسيج لنسيج. الخلايا كتيرة الانقسام (زي خلايا نخاع العظم المكوّنة للدم) أكتر تأثراً من قليلة الانقسام (زي النسيج الضام والدهني). أكتر مراحل الدورة حساسية: G1 وS وG2 (والـ M). عوامل الأيض زي تركيز الأكسجين مهمة.","ص12"],
-["Overkill effect","منحنى الـ RBE مقابل الـ LET بينزل عند LET أعلى من 100 keV/µm. السبب إن كثافة التأيّن في الخلية الواحدة أكبر من حدثين اللازمين لتعطيلها، وأي جرعة فوق كده بتضيع. الإشعاع كثيف التأيّن مش كفء في إنتاج أقصى موت خلوي.","ص17"],
-["تصنيف Michalowski","Hierarchical: مقسّم لمقصورتين (متمايزة وغير متمايزة)، خلاياه H-type زي الـ stem cells وخلايا الأمعاء، بتستجيب بسرعة (acute). Flexible: مش مقسّم، خلاياه F-type بتموت مع بعض، زي خلايا الكبد والغدة الدرقية، واستجابتها متأخرة (late).","ص22-23"],
-["ترتيب الحساسية (من الجدول)","الأكتر حساسية: lymphocyte وimmature hematopoietic cells وintestinal epithelium وspermatogonia وovarian follicle cells.<br>حساس: bladder وesophagus وgastric mucosa وepidermis وoptic lens.<br>حساسية متوسطة: endothelium وgrowing bone وcartilage وfibroblast وglial cells وmammary وlung وrenal وhepatic وpancreas وthyroid وadrenal.<br>الأقل حساسية: mature erythrocyte وmuscle cell وmature connective tissue وmature bone وcartilage وganglion cell.","ص20"]]],
-[3,"تفاصيل · Extra",[
-["نوع الإشعاع","Protons وneutrons وα بتفقد طاقتها في مسافات أقصر بكتير من X وγ بنفس الطاقة.","ص4"],
-["مراحل التأثير والزمن (من الرسم)","Physical stage حوالي 10^-15 ث. First chemical stage 10^-10 ث. Second chemical stage 10^-5 ث. Biological stage من دقايق لشهور وسنين. التسلسل: فوتون داخل ثم إلكترون سريع ثم جذور مؤينة ثم جذور حرة ثم كسر DNA ثم التأثير الحيوي.","ص18"],
-["الـ ICRP والـ reference human","عرّفت ICRP إنسان مرجعي لتقدير الجرعات في أماكن معينة من الجسم. حدود الـ dose equivalent مبنية على تعرض منتظم للجسم كله.","ص13"],
-["عوامل Ancel وVintemberger","(1) الضغط الحيوي: الخلايا سريعة الانقسام ضررها بدري والبطيئة ضررها متأخر. (2) حالة الخلية قبل وبعد الجرعة: الاستجابة بتزيد في الظروف المثالية وتقل في غير المثالية. (3) الخلايا المتمايزة قدرتها على الانقسام أقل فهي أقل ضرراً. (4) استجابة الـ serial والـ parallel organs.","ص25-28"],
-["أنسجة قليلة الحساسية","الخلايا اللي مبتجددش نفسها (CNS وعضلات striated) أقل حساسية، والضرر غالباً من تأثر الـ vascular stroma. الجرعة اللي بتقتل معظم الـ stem cells بتنشّط إعادة تكاثر الخلايا الناضجة وبترجّع وظيفة النسيج.","ص24"]]]],
-cheat:["الـ LET: keV/µm. يزيد بزيادة الشحنة وبنقص السرعة (ص5)",
-"α: LET أعلى. β: LET أقل (ص5)",
-"Absorbed = Gy. Equivalent = Sv (ص7-9)",
-"HT = Σ(Gy × WR) (ص9)",
-"Effective dose = HT × WT (ص15)",
-"WR: photon وelectron = 1. Alpha = 20. Proton >20: 5 (ص10)",
-"WT: gonads 0.20. Lung/BM/stomach/colon 0.12. Skin 0.01 (ص14)",
-"RBE = جرعة 250 kV X ÷ جرعة الإشعاع المختبر (ص16)",
-"Overkill: RBE ينزل لما LET > 100 keV/µm (ص17)",
-"أكتر خلايا حساسية: lymphocyte وhematopoietic وintestinal epithelium (ص20)",
-"Bergonie-Tribondeau: غير متمايز + سريع الانقسام = أكتر حساسية (ص21)",
-"Serial: ضرر وحدة = ضرر العضو (spinal cord). Parallel: يكمّل (lung, liver) (ص27-28)"],
-flags:"الجداول في الشرائح 6 و10 و14 و18 و20 كانت صور وقرأتها بالعين من الصور. الشريحة 6 (قيم LET لأنواع الإشعاع) صورة ومقرأتهاش، فمفيش أرقام LET في الملخص."}
+[1,"Must know",[
+["LET","Energy transferred to tissue per unit track length; unit keV/micrometre. A function of charge and velocity: it increases as charge increases and as velocity decreases. Alpha particles are slow and positive so LET is higher; beta particles are fast and negative so LET is lower. Lethal effects increase with LET. A dose of high-LET radiation is more destructive than the same dose of low-LET radiation.","p.5-6"],
+["Absorbed, equivalent and effective dose","Absorbed dose: energy absorbed per unit mass, unit gray (Gy). Equivalent dose (HT) = sum of absorbed dose x radiation weighting factor (WR), unit sievert (Sv), formerly rem. Effective dose = equivalent dose x tissue weighting factor (WT), also in Sv.","p.7-9, p.15"],
+["Bergonie and Tribondeau law","Tissue radiosensitivity rises with: more less-differentiated cells, more actively mitotic cells, and a longer period of active proliferation. Radiation affects undifferentiated, highly mitotic cells far more than differentiated, non-dividing cells.","p.21"],
+["RBE","RBE = 250 kV X-ray dose needed for a specific effect / test radiation dose needed for the same effect. It is related to LET.","p.16"],
+["Serial vs parallel organs","Serial: functional subunits (FSUs) in series, so critical damage to one FSU causes complications in the whole organ (spinal cord, esophagus, rectum, coronary arteries). Parallel: FSUs in parallel, so critical damage affects only that subunit and the organ keeps working (lungs, liver, myocardium).","p.27-28"]]],
+[2,"Important",[
+["Radiation weighting factors (WR) from the table","Photons (gamma and X-rays): 1. Electrons: 1. Neutrons: 5 (<10), 10 (10-100), 20 (100 to 2 MV), 10 (2-20 MV), 5 (>20 MV). Protons >20 MV: 5. Alpha particles and heavy nuclei: 20. (The slide prints the energy units as kV and MV; copied as printed.)","p.10"],
+["Tissue weighting factors (WT) from the table","Gonads 0.20. Lung, bone marrow, stomach, colon 0.12. Thyroid, liver, esophagus, breast, bladder 0.05. Bone surface 0.01. Skin 0.01. Other organs 0.05. Total 1.","p.14"],
+["Dose rate","Dose per unit time. A dose that causes irreparable damage when delivered over a short time may be survived if delivered over a longer period.","p.11"],
+["Target tissue characteristics","Different tissues have different radiosensitivities. Frequently dividing cells (for example blood-forming cells in bone marrow) are affected more than rarely dividing cells (connective and fat tissue). Cell cycle phases G1, S, G2 (greatest sensitivity) and M. Metabolic factors such as oxygen concentration also matter.","p.12"],
+["Overkill effect","The RBE curve against LET falls above 100 keV/micrometre. Ionization density inside one cell is greater than the two ionization events needed to inactivate it, so extra dose is wasted. Densely ionizing radiation is inefficient at producing maximum cell death.","p.17"],
+["Michalowski classification","Hierarchical tissues: two compartments (differentiated and undifferentiated), H-type cells such as stem cells and intestinal epithelium, respond acutely. Flexible tissues: no compartments, F-type cells die together, cells divide if needed (liver, thyroid), late responding.","p.22-23"],
+["Sensitivity ranking (from the table)","Most sensitive: lymphocyte, immature hematopoietic cells, intestinal epithelium, spermatogonia, ovarian follicle cells. Sensitive: bladder epithelium, esophagus, gastric mucosa, epidermis, optic lens epithelium. Moderately sensitive: endothelium, growing bone and cartilage, fibroblast, glial cells, mammary, lung, renal, hepatic, pancreas, thyroid, adrenal epithelium. Less sensitive: mature erythrocyte, muscle cell, mature connective tissue, mature bone and cartilage, ganglion cell.","p.20"]]],
+[3,"Extra",[
+["Type of radiation","Protons, neutrons and alpha particles lose their energy over much shorter distances than X-rays and gamma rays of the same energy.","p.4"],
+["Stages and timing (from the diagram)","Physical stage about 10 to the power -15 s. First chemical stage about 10 to the power -10 s. Second chemical stage about 10 to the power -5 s. Biological stage: minutes, months, years. Sequence: incoming photon, fast electron, ionized radicals, free radicals, DNA breakage, biological effect.","p.18"],
+["ICRP reference human","ICRP defined a mean reference human to estimate absorbed doses at places in the body. Dose equivalent limits are based on regular irradiation of the whole body.","p.13"],
+["Ancel and Vintemberger factors","(1) Biological stress: rapidly dividing cells show damage early, slowly dividing cells late. (2) Cell status before and after the dose: response rises in optimal and falls in suboptimal conditions. (3) Well-differentiated cells divide less and so take less damage. (4) Response of serial and parallel organs.","p.25-28"],
+["Less sensitive tissues","Cells that cannot renew themselves (CNS, striated muscle) are less sensitive; damage is mostly via the vascular stroma. A dose that kills most parenchymal stem cells triggers repopulation by mature cells, which restores tissue function.","p.24"]]]],
+cheat:["LET unit: keV/micrometre. Rises with charge, falls with speed (p.5)",
+"Alpha: high LET. Beta: low LET (p.5)",
+"Absorbed dose = Gy. Equivalent dose = Sv (p.7-9)",
+"HT = sum of (Gy x WR) (p.9)",
+"Effective dose = HT x WT (p.15)",
+"WR: photon and electron 1. Alpha 20. Proton >20: 5 (p.10)",
+"WT: gonads 0.20. Lung, bone marrow, stomach, colon 0.12. Skin 0.01 (p.14)",
+"RBE = 250 kV X-ray dose / test radiation dose (p.16)",
+"Overkill: RBE falls when LET > 100 keV/micrometre (p.17)",
+"Most sensitive cells: lymphocyte, hematopoietic, intestinal epithelium (p.20)",
+"Bergonie-Tribondeau: undifferentiated and fast dividing means most sensitive (p.21)",
+"Serial organ: one FSU damaged means organ affected (spinal cord). Parallel: keeps working (lung, liver) (p.27-28)"],
+flags:"The tables on slides 6, 10, 14, 18 and 20 are images; I read slides 10, 14, 18 and 20 visually. Slide 6 (LET values for radiation types) was not read, so no LET numbers are included."}
 };
 (function(){
  const old=window.notes; let showOld=false;
@@ -117,16 +117,17 @@ flags:"الجداول في الشرائح 6 و10 و14 و18 و20 كانت صور 
  window.notes=function(sid){
   const S=SUMM[sid];
   if(!S)return old(sid);
-  if(showOld)return `<div class="card"><button class="btn ghost" onclick="toggleOldNotes()">رجوع للملخص الذكي</button></div>`+old(sid);
-  let h=`<div class="card" dir="rtl" style="text-align:right"><b>الملخص الذكي · ${S.title}</b><div class="small">المصدر: ${S.file}. كل رقم "ص" هو رقم الشريحة في الـ PDF. الملخص من اللي مكتوب في الشرايح بس.</div></div>`;
-  h+=`<div class="card" dir="rtl" style="text-align:right"><div class="ntier" style="margin-top:0">صفحة واحدة · One-page summary</div>`+S.one.map((x,i)=>`<div class="nq" style="margin:8px 0"><span class="nn">${i+1}</span>${x}</div>`).join("")+`</div>`;
+  if(showOld)return `<div class="card"><button class="btn ghost" onclick="toggleOldNotes()">Back to smart summary</button></div>`+old(sid);
+  const D='dir="ltr" style="text-align:left"', NN='<span class="nn" style="display:inline-block;margin-right:10px">';
+  let h=`<div class="card" ${D}><b>Smart summary: ${S.title}</b><div class="small">Source: ${S.file}. "p." is the slide number in the PDF. Summarised only from what the slides say.</div></div>`;
+  h+=`<div class="card" ${D}><div class="ntier" style="margin-top:0">One-page summary</div>`+S.one.map((x,i)=>`<div class="nq" style="margin:8px 0;display:block">${NN}${i+1}</span>${x}</div>`).join("")+`</div>`;
   let k=0;
   S.tiers.forEach(([tr,lab,L])=>{
-   h+=`<div class="ntier">${lab}</div>`;
-   L.forEach(c=>{k++;h+=`<div class="note t${tr}" dir="rtl" style="text-align:right"><div class="nq"><span class="nn">${k}</span>${c[0]}</div><div class="na">${c[1]}</div><span class="ntag">${c[2]}</span></div>`});
+   h+=`<div class="ntier" ${D}>${lab}</div>`;
+   L.forEach(c=>{k++;h+=`<div class="note t${tr}" ${D}><div class="nq" style="display:block">${NN}${k}</span>${c[0]}</div><div class="na">${c[1]}</div><span class="ntag">${c[2]}</span></div>`});
   });
-  h+=`<div class="card" dir="rtl" style="text-align:right;border:2px solid var(--acc,#e8a33d)"><div class="ntier" style="margin-top:0">📝 ورقة ليلة الامتحان · Cheat sheet</div>`+S.cheat.map(x=>`<div class="nterm">• ${x}</div>`).join("")+`</div>`;
-  h+=`<div class="card" dir="rtl" style="text-align:right"><div class="small"><b>تنبيه:</b> ${S.flags}</div><button class="btn ghost" onclick="toggleOldNotes()" style="margin-top:8px">النوتس القديمة (التلقائية)</button></div>`;
+  h+=`<div class="card" ${D}><div class="ntier" style="margin-top:0">Cheat sheet: last-night revision</div>`+S.cheat.map(x=>`<div class="nterm">- ${x}</div>`).join("")+`</div>`;
+  h+=`<div class="card" ${D}><div class="small"><b>Caution:</b> ${S.flags}</div><button class="btn ghost" onclick="toggleOldNotes()" style="margin-top:8px">Old auto notes</button></div>`;
   return h;
  };
 })();
