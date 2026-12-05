@@ -94,7 +94,7 @@ function askPaint(sid){
 window.askSend=function(sid){
  var inp=document.getElementById("askin-"+sid),q=(inp.value||"").trim();
  if(!q||askBusy[sid]||!gk())return;
- var ms=askMsgs(sid);ms.push({q:q});askBusy[sid]=1;askPaint(sid);
+ var ms=askMsgs(sid);ms.push({q:q});saveAsk(sid,ms);askBusy[sid]=1;askPaint(sid);
  var ctx="";ms.slice(-4,-1).forEach(function(m){ctx+="س: "+m.q+"\nج: "+m.a+"\n"});
  var prompt="أنت مساعد طالب في مادة وضعيات الأشعة. جاوب على سؤاله بالعامية المصرية في 2-4 جمل، معتمدًا على محتوى المحاضرة تحت بس. المصطلحات العلمية تفضل بالإنجليزي زي ما هي في الكتاب. لو الإجابة مش موجودة في المحتوى، قول بوضوح إن المحاضرة مش بتغطي النقطة دي ومتخترعش إجابة.\n"+(ctx?"=== آخر أسئلة ===\n"+ctx:"")+"=== سؤال الطالب ===\n"+q+"\n\n=== محتوى المحاضرة ===\n"+lecText(sid);
  gText(prompt).then(function(out){
