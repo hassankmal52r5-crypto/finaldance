@@ -4,7 +4,7 @@
    and caches on-device. */
 (function(){
 var GAPI="https://generativelanguage.googleapis.com/v1beta/";
-function gk(){try{return localStorage.getItem("sheetat_gk")||localStorage.getItem("clarkpos.gk")||localStorage.getItem("my3go.gk")||""}catch(e){return""}}
+function gk(){try{return localStorage.getItem("my3go.gk")||localStorage.getItem("sheetat_gk")||localStorage.getItem("clarkpos.gk")||""}catch(e){return""}}
 function setGk(k){try{localStorage.setItem("my3go.gk",k)}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function strip(h){var d=document.createElement("div");d.innerHTML=h||"";return d.textContent||""}
