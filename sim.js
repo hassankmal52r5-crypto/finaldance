@@ -27,8 +27,8 @@ window.aiSaveKey=function(sid){
  if(!v){inp.style.borderColor="#dc2626";msg.style.display="block";msg.style.color="#dc2626";msg.textContent="الصق المفتاح الأول";return}
  inp.style.borderColor="";msg.style.display="block";msg.style.color="#78716c";msg.textContent="بيتأكد من المفتاح…";
  fetch(GAPI+"models?pageSize=1&key="+encodeURIComponent(v)).then(function(r){
-  if(!r.ok)throw new Error("bad");
-  setGk(v);msg.style.display="none";render()},
+  if(r.ok){setGk(v);msg.style.display="none";render();return}
+  inp.style.borderColor="#dc2626";msg.style.color="#dc2626";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"},
  function(){inp.style.borderColor="#dc2626";msg.style.color="#dc2626";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"})};
 
 /* ---- 🎭 محاكي الحالات ---- */
