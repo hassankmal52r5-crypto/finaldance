@@ -256,6 +256,3 @@ addEventListener("popstate",function(){
 last=H.key?H.key():null;
 if(H.wrap)H.wrap(window.__bkSync);
 })();
-
-/* mind map tab (loaded from its own file) */
-(function(){var s=document.createElement("script");s.src="mindmap.js?v=1";document.head.appendChild(s)})();
