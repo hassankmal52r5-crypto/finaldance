@@ -1,6 +1,6 @@
 {
- "name": "جينو و اللي جاي هنهينو",
- "short_name": "جينو و اللي جاي هنهينو",
+ "name": "My 3go",
+ "short_name": "My 3go",
  "description": "Offline study app: CT, Radiobiology, Nuclear Medicine, Photography and Technique lectures with flashcards, quizzes and a study plan.",
  "start_url": "./",
  "scope": "./",
@@ -43,5 +43,5 @@
    ]
   }
  ],
- "id": "./jino-lab"
+ "id": "./my-3go"
 }
