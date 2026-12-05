@@ -1,5 +1,5 @@
-const CACHE = "my3go-v10";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "stickers.js", "stickers-all-1.js", "stickers-all-2.js", "extra.js", "figs2.js", "figs3_np.js", "figs3_photo.js", "figs3_tech.js", "clark.js", "clark_figs.js", "summ.js", "sim.js", "mindmap.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "icon-quiz-192.png"];
+const CACHE = "my3go-v11";
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "figs.js", "stickers.js", "stickers-all-1.js", "stickers-all-2.js", "extra.js", "figs2.js", "figs3_np.js", "figs3_photo.js", "figs3_tech.js", "clark.js", "clark_figs.js", "summ.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "icon-quiz-192.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(() => self.skipWaiting()));
 });
@@ -17,8 +17,7 @@ function inject(res, req) {
   return res.text().then((html) => {
     const out = html.includes("figs2.js") ? html : (html.includes("</body>") ? html.replace("</body>", TAG + "</body>") : html + TAG);
     const out2 = out.includes("summ.js") ? out : out.replace("</body>", '<script src="summ.js" defer></' + 'script></body>');
-    const out25 = out2.includes("sim.js") ? out2 : (out2.includes("</body>") ? out2.replace("</body>", '<script src="sim.js" defer></' + 'script></body>') : out2 + '<script src="sim.js" defer></' + 'script>');
-  const out3 = out25.includes("hk-credit") ? out25 : (out25.includes("</body>") ? out25.replace("</body>", CREDIT + "</body>") : out25 + CREDIT);
+  const out3 = out2.includes("hk-credit") ? out2 : (out2.includes("</body>") ? out2.replace("</body>", CREDIT + "</body>") : out2 + CREDIT);
     // hide the "online" status text (keep offline warning) — patch applied to served HTML
     const out4 = out3.split("${navigator.onLine?'online':'offline'}").join("${navigator.onLine?'':'offline'}").split('el.textContent=on?"online":"offline"').join('el.textContent=on?"":"offline"');
     return new Response(out4, { status: res.status, statusText: res.statusText, headers: h });
