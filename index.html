@@ -1707,8 +1707,13 @@ function ensureDom(){
  document.body.appendChild(panel);
 }
 function left(){return st?(st.paused?st.remain:st.endsAt-Date.now()):0}
-function advance(silent){
+function advance(silent,manual){
  if(!st)return;
+ if(st.mode!=="focus"&&!manual){
+  st=null;try{localStorage.removeItem(PK)}catch(e){}paint();
+  if(!silent){beep(660);setTimeout(function(){beep(520)},180);if(navigator.vibrate)navigator.vibrate([160,90,160])}
+  return;
+ }
  if(st.mode==="focus"){st.done=(st.done||0)+1;if(st.round>=ROUNDS){st.mode="long";st.endsAt=Date.now()+LONG}else{st.mode="short";st.endsAt=Date.now()+SHORT}}
  else{if(st.mode==="long")st.round=1;else st.round++;st.mode="focus";st.endsAt=Date.now()+FOCUS}
  st.paused=false;delete st.remain;save();paint();
@@ -1756,7 +1761,7 @@ function paint(){
  }
  var brk=st.mode!=="focus";
  var dots="";for(var i=1;i<=ROUNDS;i++)dots+='<i class="'+(i<=st.round?"on":"")+'"></i>';
- var sub=st.mode==="focus"?(st.paused?"متوقف مؤقتًا ⏸️":"وقت تركيز — الموبايل بعيد عنك دلوقتي 💪"):(st.mode==="short"?"راحة — خد نفسك ☕ الجولة الجاية بتبدأ لوحدها":"راحة طويلة — استحقيتها 🌟");
+ var sub=st.mode==="focus"?(st.paused?"متوقف مؤقتًا ⏸️":"وقت تركيز — الموبايل بعيد عنك دلوقتي 💪"):(st.mode==="short"?"راحة — خد نفسك ☕ بعد الراحة الجلسة بتخلص لوحدها":"راحة طويلة — استحقيتها 🌟");
  var mainBtn=brk?'<button class="pm-main brk" id="pm-now">ابدأ الجولة دلوقتي</button>':'<button class="pm-main" id="pm-pause">'+(st.paused?"متابعة":"إيقاف مؤقت")+"</button>";
  p.innerHTML='<h3>🍅 بومودورو <span class="pm-lec">'+(st.lec||"")+'</span><button class="pm-x" onclick="pomoOpen()">✕</button></h3>'
  +'<div class="pm-time'+(brk?" brk":"")+'">'+mmss(left())+'</div>'
@@ -1767,8 +1772,8 @@ function paint(){
  +'<button class="pm-stop" id="pm-stop">إنهاء الجلسة</button>';
  var b;
  if(b=p.querySelector("#pm-pause"))b.onclick=togglePause;
- if(b=p.querySelector("#pm-now"))b.onclick=function(){advance(true);paint()};
- if(b=p.querySelector("#pm-skip"))b.onclick=function(){advance(true);paint()};
+ if(b=p.querySelector("#pm-now"))b.onclick=function(){advance(true,true);paint()};
+ if(b=p.querySelector("#pm-skip"))b.onclick=function(){advance(true,true);paint()};
  if(b=p.querySelector("#pm-stop"))b.onclick=stopAll;
 }
 function offer(){if(st)return;ensureDom();var pill=$("pm-pill");pill.style.display="flex";pill.className="offer";pill.textContent="🍅 ابدأ جولة تركيز"}
