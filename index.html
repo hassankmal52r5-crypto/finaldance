@@ -1832,10 +1832,10 @@ function close(){open=false;gen++;dim.style.display="none";sh.style.display="non
  try{var s=getSelection();if(s)s.removeAllRanges()}catch(e){}cur=null}
 dim.addEventListener("click",close);dim.addEventListener("touchend",function(e){e.preventDefault();close()});
 function wc(t){return t.split(/\s+/).filter(Boolean).length}
-function models(){var l=jget("sheetat_gl",[]);var out=[];l.forEach(function(x){if(out.indexOf(x)<0)out.push(x)});if(out.indexOf("gemini-2.5-flash")<0)out.push("gemini-2.5-flash");return out.slice(0,4)}
+function models(){var out=[];var m="";try{m=localStorage.getItem("sheetat_gm")||""}catch(e){}if(m)out.push(m);jget("sheetat_gl",[]).forEach(function(x){if(out.indexOf(x)<0)out.push(x)});["gemini-2.5-flash","gemini-2.0-flash"].forEach(function(x){if(out.indexOf(x)<0)out.push(x)});return out.slice(0,5)}
 async function gcall(model,body){
  var r;try{r=await fetch(GAPI+"models/"+model+":generateContent?key="+encodeURIComponent(gk()),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){var er=new Error("net");er.k="net";throw er}
- if(!r.ok){var er2=new Error("http"+r.status);er2.k=(r.status===400||r.status===401||r.status===403)?"key":(r.status===429?"rate":"api");er2.s=r.status;throw er2}
+ if(!r.ok){var bj=null;try{bj=await r.json()}catch(e){}var bm=(bj&&bj.error&&bj.error.message)||"";var bs=(bj&&bj.error&&bj.error.status)||"";var er2=new Error("http"+r.status);er2.k=(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(bm+bs)))?"key":(r.status===429?"rate":"api");er2.d=model+" "+r.status+" "+bs+" "+bm.slice(0,90);throw er2}
  return r.json();
 }
 async function translate(text,word){
@@ -1844,10 +1844,10 @@ async function translate(text,word){
  var ms=models(),last=null;
  for(var i=0;i<ms.length;i++){
   try{
-   var j=await gcall(ms[i],{contents:[{parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:0.2}});
+   var j=await gcall(ms[i],{contents:[{parts:[{text:p}]}],generationConfig:{temperature:0.2}});
    var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(x){return x.text||""}).join("");
-   var o=JSON.parse(t.replace(/^```json|```$/g,"").trim());if(o&&o.ar)return o;
-  }catch(e){last=e;if(e.k==="net"||e.k==="key")throw e}
+   var mm=t.match(/\{[\s\S]*\}/);if(!mm){var e0=new Error("parse");e0.d=ms[i]+" no-json: "+t.slice(0,60);throw e0}var o=JSON.parse(mm[0]);if(o&&o.ar)return o;var e1=new Error("noar");e1.d=ms[i]+" no-ar";throw e1;
+  }catch(e){e.d=e.d||(ms[i]+" "+(e.message||"err"));last=e;if(e.k==="net"||e.k==="key")throw e}
  }
  throw last||new Error("api");
 }
@@ -1871,7 +1871,7 @@ async function tts(text){
    var j=await gcall(ms[i],{contents:[{parts:[{text:"Say it clearly and calmly in natural American English: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Puck"}}}}});
    var d=(((((j.candidates||[])[0]||{}).content||{}).parts||[])[0]||{}).inlineData;
    if(d&&d.data){var b=wav(d.data);aPut(key,b);return b}
-  }catch(e){last=e;if(e.k==="net"||e.k==="key")throw e}
+  }catch(e){e.d=e.d||(ms[i]+" "+(e.message||"err"));last=e;if(e.k==="net"||e.k==="key")throw e}
  }
  throw last||new Error("tts");
 }
@@ -1892,7 +1892,7 @@ async function play(text,btn){
 function saveItem(it){var l=jget(SK,[]);if(!l.some(function(x){return x.t.toLowerCase()===it.t.toLowerCase()}))l.unshift(it);jset(SK,l.slice(0,300))}
 function errHtml(e){
  var m=e&&e.k==="net"?"محتاج نت عشان الترجمة والنطق (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين).":(e&&e.k==="key"?"مفتاح Gemini مش مقبول. الصق مفتاح جديد:":(e&&e.k==="rate"?"وصلت للحد المجاني من Gemini دلوقتي. جرب تاني بعد دقيقة.":"حصلت مشكلة في الترجمة. جرب تاني."));
- return '<div class="msg">'+m+'</div>';
+ return '<div class="msg">'+m+'</div>'+(e&&e.d?'<div class="src" style="font-size:11px;opacity:.7">'+esc(e.d)+'</div>':'');
 }
 function keyBox(){
  return '<div class="msg">محتاج مفتاح Gemini (نفس مفتاح شيتات). الصقه مرة واحدة:</div><input id="sp-key" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="b" id="sp-keyb">حفظ</button>';
