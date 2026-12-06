@@ -1910,9 +1910,11 @@ function check(){
  var t=s.toString().replace(/\s+/g," ").trim();
  if(t.length<2||t.length>600||!/[A-Za-z]{2}/.test(t))return;
  if(!inApp(s.anchorNode)||!inApp(s.focusNode))return;
+ try{s.removeAllRanges()}catch(e){}
  show(t);
 }
-document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,750)});
+document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,350)});
+document.addEventListener("contextmenu",function(e){var el=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(el&&el.closest&&el.closest("#app")&&!el.closest("input,textarea"))e.preventDefault()},true);
 })();
 
 render();
