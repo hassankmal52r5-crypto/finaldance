@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html translate="no" lang="en">
+<head><meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script src="sc.js" defer></script>
 <title>My 3go</title>
@@ -1796,7 +1796,6 @@ document.addEventListener("DOMContentLoaded",function(){ensureDom();paint()});
 /* ---------- selection panel: translation + pronunciation (Puck) ---------- */
 (function(){
 var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v1",SK="my3go.saved.v1";
-function gk(){try{return localStorage.getItem("sheetat_gk")||""}catch(e){return ""}}
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var css=document.createElement("style");
@@ -1832,91 +1831,62 @@ function close(){open=false;gen++;dim.style.display="none";sh.style.display="non
  try{var s=getSelection();if(s)s.removeAllRanges()}catch(e){}cur=null}
 dim.addEventListener("click",close);dim.addEventListener("touchend",function(e){e.preventDefault();close()});
 function wc(t){return t.split(/\s+/).filter(Boolean).length}
-function models(){var out=[];var m="";try{m=localStorage.getItem("sheetat_gm")||""}catch(e){}if(m)out.push(m);jget("sheetat_gl",[]).forEach(function(x){if(out.indexOf(x)<0)out.push(x)});["gemini-2.5-flash","gemini-2.0-flash"].forEach(function(x){if(out.indexOf(x)<0)out.push(x)});return out.slice(0,5)}
-async function gcall(model,body){
- var r;try{r=await fetch(GAPI+"models/"+model+":generateContent?key="+encodeURIComponent(gk()),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){var er=new Error("net");er.k="net";throw er}
- if(!r.ok){var bj=null;try{bj=await r.json()}catch(e){}var bm=(bj&&bj.error&&bj.error.message)||"";var bs=(bj&&bj.error&&bj.error.status)||"";var er2=new Error("http"+r.status);er2.k=(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(bm+bs)))?"key":(r.status===429?"rate":"api");er2.d=model+" "+r.status+" "+bs+" "+bm.slice(0,90);throw er2}
- return r.json();
+async function gtx(q){
+ var r;try{r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q="+encodeURIComponent(q))}catch(e){var er=new Error("net");er.k="net";throw er}
+ if(!r.ok){var e2=new Error("http");e2.k=r.status===429?"rate":"api";e2.d="translate "+r.status;throw e2}
+ var j=await r.json();var t=(j[0]||[]).map(function(x){return x[0]||""}).join("").trim();
+ if(!t){var e3=new Error("empty");e3.d="empty translation";throw e3}return t;
+}
+async function ipaOf(w){
+ if(!/^[A-Za-z-]+$/.test(w))return "";
+ try{var c=new AbortController();var tm=setTimeout(function(){c.abort()},3500);
+  var r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w.toLowerCase()),{signal:c.signal});clearTimeout(tm);
+  if(!r.ok)return "";var j=await r.json();var e=j[0]||{};var p=e.phonetic||((e.phonetics||[]).find(function(x){return x.text})||{}).text||"";return p}catch(e){return ""}
 }
 async function translate(text,word){
- var p=word?'You are a medical radiology terminology expert. For the English term below return ONLY JSON {"ar":"standard scientific Arabic medical translation (keep the English abbreviation in parentheses if one exists)","ipa":"IPA pronunciation between slashes","def":"one or two short Arabic sentences defining it in the context of medical imaging and radiography"}. Term: '+text
- :'Translate this English medical/radiography sentence to clear scientific Arabic. Keep standard medical terms accurate. Return ONLY JSON {"ar":"the Arabic translation"}. Sentence: '+text;
- var ms=models(),last=null;
- for(var i=0;i<ms.length;i++){
-  try{
-   var j=await gcall(ms[i],{contents:[{parts:[{text:p}]}],generationConfig:{temperature:0.2}});
-   var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(x){return x.text||""}).join("");
-   var mm=t.match(/\{[\s\S]*\}/);if(!mm){var e0=new Error("parse");e0.d=ms[i]+" no-json: "+t.slice(0,60);throw e0}var o=JSON.parse(mm[0]);if(o&&o.ar)return o;var e1=new Error("noar");e1.d=ms[i]+" no-ar";throw e1;
-  }catch(e){e.d=e.d||(ms[i]+" "+(e.message||"err"));last=e;if(e.k==="net"||e.k==="key")throw e}
- }
- throw last||new Error("api");
+ var ar=await gtx(text);var o={ar:ar};
+ if(word){var ip=await ipaOf(text);if(ip)o.ipa=ip}
+ return o;
 }
-/* audio cache in IndexedDB */
-function idb(){return new Promise(function(res,rej){var r=indexedDB.open("my3go-tts",1);r.onupgradeneeded=function(){r.result.createObjectStore("a")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-async function aGet(k){try{var d=await idb();return await new Promise(function(res){var q=d.transaction("a").objectStore("a").get(k);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}})}catch(e){return null}}
-async function aPut(k,v){try{var d=await idb();d.transaction("a","readwrite").objectStore("a").put(v,k)}catch(e){}}
-function wav(b64){
- var bin=atob(b64),n=bin.length,u=new Uint8Array(44+n),dv=new DataView(u.buffer);
- function w(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))}
- w(0,"RIFF");dv.setUint32(4,36+n,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,24000,true);dv.setUint32(28,48000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n,true);
- for(var i=0;i<n;i++)u[44+i]=bin.charCodeAt(i);
- return new Blob([u],{type:"audio/wav"});
+function voice(){
+ try{var v=speechSynthesis.getVoices()||[];
+  var en=v.filter(function(x){return /^en[-_]US/i.test(x.lang)});
+  var pick=en.find(function(x){return /google/i.test(x.name)})||en.find(function(x){return x.localService===false})||en[0]||v.find(function(x){return /^en/i.test(x.lang)});
+  return pick||null}catch(e){return null}
 }
-async function tts(text){
- var key="p|"+text.toLowerCase();
- var c=await aGet(key);if(c)return c;
- var ms=["gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"],last=null;
- for(var i=0;i<ms.length;i++){
-  try{
-   var j=await gcall(ms[i],{contents:[{parts:[{text:"Say it clearly and calmly in natural American English: "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Puck"}}}}});
-   var d=(((((j.candidates||[])[0]||{}).content||{}).parts||[])[0]||{}).inlineData;
-   if(d&&d.data){var b=wav(d.data);aPut(key,b);return b}
-  }catch(e){e.d=e.d||(ms[i]+" "+(e.message||"err"));last=e;if(e.k==="net"||e.k==="key")throw e}
- }
- throw last||new Error("tts");
-}
-function fallbackSpeak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;u.onend=function(){sh.classList.remove("pl")};sh.classList.add("pl");speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-async function play(text,btn){
- if(audio){try{audio.pause()}catch(e){}audio=null;sh.classList.remove("pl");btn.innerHTML=SPK;return}
- var g=gen;btn.style.opacity=".6";
+function speak(text,btn){
  try{
-  var b=await tts(text);if(g!==gen)return;
-  var a=new Audio(URL.createObjectURL(b));audio=a;sh.classList.add("pl");btn.innerHTML=STP;
-  a.onended=function(){audio=null;sh.classList.remove("pl");btn.innerHTML=SPK};
-  await a.play();
- }catch(e){
-  audio=null;sh.classList.remove("pl");btn.innerHTML=SPK;
-  if(g===gen)fallbackSpeak(text);
- }finally{btn.style.opacity=""}
+  if(speechSynthesis.speaking){speechSynthesis.cancel();sh.classList.remove("pl");btn.innerHTML=SPK;return}
+  var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;var v=voice();if(v){u.voice=v;u.lang=v.lang}
+  u.onstart=function(){sh.classList.add("pl");btn.innerHTML=STP};
+  u.onend=u.onerror=function(){sh.classList.remove("pl");btn.innerHTML=SPK};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(e){}
 }
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+function play(text,btn){speak(text,btn)}
 function saveItem(it){var l=jget(SK,[]);if(!l.some(function(x){return x.t.toLowerCase()===it.t.toLowerCase()}))l.unshift(it);jset(SK,l.slice(0,300))}
 function errHtml(e){
- var m=e&&e.k==="net"?"محتاج نت عشان الترجمة والنطق (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين).":(e&&e.k==="key"?"مفتاح Gemini مش مقبول. الصق مفتاح جديد:":(e&&e.k==="rate"?"وصلت للحد المجاني من Gemini دلوقتي. جرب تاني بعد دقيقة.":"حصلت مشكلة في الترجمة. جرب تاني."));
+ var m=e&&e.k==="net"?"محتاج نت عشان الترجمة (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين).":(e&&e.k==="rate"?"الخدمة مشغولة دلوقتي. جرب تاني بعد شوية.":"حصلت مشكلة في الترجمة. جرب تاني.");
  return '<div class="msg">'+m+'</div>'+(e&&e.d?'<div class="src" style="font-size:11px;opacity:.7">'+esc(e.d)+'</div>':'');
-}
-function keyBox(){
- return '<div class="msg">محتاج مفتاح Gemini (نفس مفتاح شيتات). الصقه مرة واحدة:</div><input id="sp-key" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="b" id="sp-keyb">حفظ</button>';
 }
 function shell(inner){sh.innerHTML='<div class="grab"></div>'+inner}
 async function show(text){
  var word=wc(text)<=4;cur=text;open=true;var g=++gen;
  dim.style.display="block";sh.style.display="block";sh.classList.remove("pl");
  var head=word?'<div class="row"><div><div class="en">'+esc(text)+'</div></div><button class="play" id="sp-play">'+SPK+'</button></div>':'';
- var ck=jget(TK,{}),key=(word?"w|":"s|")+text.toLowerCase(),o=ck[key];
+ var ck=jget(TK,{}),key=(word?"w2|":"s2|")+text.toLowerCase(),o=ck[key];
  if(!o){
-  if(!gk()){shell(head+keyBox());bind(text,word,null);var kb=document.getElementById("sp-keyb");if(kb)kb.onclick=function(){var v=(document.getElementById("sp-key").value||"").trim();if(v){try{localStorage.setItem("sheetat_gk",v)}catch(e){}show(text)}};return}
   shell(head+'<div class="ld"></div>');
   try{o=await translate(text,word)}catch(e){
    if(g!==gen)return;
-   shell(head+errHtml(e)+(e.k==="key"?'<input id="sp-key" placeholder="AIza..." autocomplete="off" spellcheck="false"><button class="b" id="sp-keyb">حفظ</button>':""));
-   bind(text,word,null);var kb2=document.getElementById("sp-keyb");if(kb2)kb2.onclick=function(){var v=(document.getElementById("sp-key").value||"").trim();if(v){try{localStorage.setItem("sheetat_gk",v)}catch(e){}show(text)}};
-   return;
+   shell(head+errHtml(e));bind(text,word,null);return;
   }
   if(g!==gen)return;
   ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
  }
  if(word){
-  shell(head.replace('</div></div><button','</div><div class="ipa">'+esc(o.ipa||"")+'</div></div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+(o.def?'<div class="def">'+esc(o.def)+'</div>':'')+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
+  shell(head.replace('</div></div><button','</div><div class="ipa">'+esc(o.ipa||"")+'</div></div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
  }else{
   var bars=[8,16,24,14,20,9,15].map(function(h){return '<i style="height:'+h+'px"></i>'}).join("");
   shell('<div class="row"><div class="pill">جملة · '+wc(text)+' كلمة</div><div style="display:flex;align-items:center;gap:10px"><div class="wave">'+bars+'</div><button class="play" id="sp-play">'+SPK+'</button></div></div><div class="ar s">'+esc(o.ar||"")+'</div><div class="src">'+esc(text)+'</div><button class="b" id="sp-add">أضف للملاحظات</button>');
