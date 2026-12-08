@@ -1,6 +1,6 @@
 /* Generated illustrations (Dec 8 update): photo/tech captions. Replaced figures get the generated caption; kept real photos and radiographs keep the original lecture-slide caption. */
 (function(){
-var GEN={"photo3_52.webp": 1, "photo4_10.webp": 1, "photo5_5.webp": 1, "photo6_8.webp": 1, "photo8_2.webp": 1, "photo8_3.webp": 1, "tech3_19.webp": 1, "tech3_28.webp": 1, "tech3_30.webp": 1, "tech8_11.webp": 1, "tech11_4.webp": 1, "tech16_4.webp": 1};
+var GEN={"photo3_52.webp": 1, "photo4_10.webp": 1, "photo5_5.webp": 1, "photo6_8.webp": 1, "photo8_2.webp": 1, "photo8_3.webp": 1, "tech3_19.webp": 1, "tech3_28.webp": 1, "tech3_30.webp": 1, "tech8_11.webp": 1, "tech11_4.webp": 1, "tech16_4.webp": 1, "photo3_44.webp": 1, "photo8_5.webp": 1, "photo8_6.webp": 1, "photo9_6.webp": 1, "photo9_12.webp": 1, "photo9_16.webp": 1, "tech2_11.webp": 1, "tech4_24.webp": 1, "tech11_11.webp": 1, "tech11_24.webp": 1, "tech16_8.webp": 1, "photo9_4.webp": 1, "photo9_21.webp": 1, "tech12_4.webp": 1};
 function patch(){
  if(typeof window.picsFor!=="function")return;
  if(window.picsFor.__genpt)return;
@@ -10,7 +10,7 @@ function patch(){
   if(typeof h!=="string"||!/^(photo|tech)/.test(sid))return h;
   return h.replace(/<img alt="slide (\d+)" data-f="([^"]+)"><div class="figcap">[^<]*<\/div>/g,function(m,s,f){
    if(!GEN[f])return m;
-   return '<img alt="illustration" data-f="'+f+'"><div class="figcap">\u0631\u0633\u0645\u0629 \u062a\u0648\u0636\u064a\u062d\u064a\u0629 \u0645\u062a\u0648\u0644\u062f\u0629 \u00b7 \u0645\u0643\u0627\u0646 \u0635\u0648\u0631\u0629 \u0633\u0644\u0627\u064a\u062f '+s+' \u00b7 \u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0643\u0628\u064a\u0631</div>';
+   return '<img alt="illustration" data-f="'+f+'"><div class="figcap">رسمة توضيحية متولدة · مكان صورة سلايد '+s+' · اضغط للتكبير</div>';
   });
  };
  n.__genpt=1;window.picsFor=n;
