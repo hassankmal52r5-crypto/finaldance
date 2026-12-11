@@ -1828,7 +1828,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* ---------- selection panel: translation + pronunciation (Puck) ---------- */
 (function(){
-var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v2",SK="my3go.saved.v1";
+var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v3",SK="my3go.saved.v1";
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var css=document.createElement("style");
@@ -1872,9 +1872,24 @@ async function gtx(q){
 }
 async function ipaOf(w){
  if(!/^[A-Za-z-]+$/.test(w))return "";
- try{var c=new AbortController();var tm=setTimeout(function(){c.abort()},3500);
-  var r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w.toLowerCase()),{signal:c.signal});clearTimeout(tm);
-  if(!r.ok)return "";var j=await r.json();var e=j[0]||{};var p=e.phonetic||((e.phonetics||[]).find(function(x){return x.text})||{}).text||"";return p}catch(e){return ""}
+ try{var c=new AbortController();var tm=setTimeout(function(){c.abort()},4500);
+  var u="https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvslots=main&rvprop=content&origin=*&titles="+encodeURIComponent(w.toLowerCase());
+  var r=await fetch(u,{signal:c.signal});clearTimeout(tm);
+  if(!r.ok)return "";
+  var j=await r.json();var pg=(j.query&&j.query.pages&&j.query.pages[0])||null;
+  if(!pg||pg.missing||!pg.revisions||!pg.revisions[0])return "";
+  var sl=pg.revisions[0].slots||{};var txt=(sl.main&&sl.main.content)||"";
+  var m=txt.match(/^==\s*English\s*==\s*$/m);if(!m)return "";
+  var rest=txt.slice(m.index+m[0].length);var nx=rest.search(/^==[^=]/m);
+  var sec=nx>=0?rest.slice(0,nx):rest;
+  var re=/\{\{\s*IPA\s*\|([^}]*)\}\}/g,mm,out="";
+  while((mm=re.exec(sec))&&!out){
+   var parts=mm[1].split("|");
+   for(var i=0;i<parts.length;i++){var t=parts[i].trim();
+    if(t.length>2&&((t.charAt(0)==="/"&&t.charAt(t.length-1)==="/")||(t.charAt(0)==="["&&t.charAt(t.length-1)==="]"))){out=t;break}}
+  }
+  return out;
+ }catch(e){return ""}
 }
 async function translate(text,word){
  var ar=await gtx(text);var o={ar:ar};
@@ -1920,7 +1935,7 @@ async function show(text){
   o.at=Date.now();ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
  }
  if(word){
-  shell(head.replace('</div></div><button','</div><div class="ipa">'+esc(o.ipa||"")+'</div></div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
+  shell(head.replace('</div></div><button','</div>'+(o.ipa?'<div class="ipa">'+esc(o.ipa)+'</div>':'')+'</div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
  }else{
   var bars=[8,16,24,14,20,9,15].map(function(h){return '<i style="height:'+h+'px"></i>'}).join("");
   shell('<div class="row"><div class="pill">جملة · '+wc(text)+' كلمة</div><div style="display:flex;align-items:center;gap:10px"><div class="wave">'+bars+'</div><button class="play" id="sp-play">'+SPK+'</button></div></div><div class="ar s">'+esc(o.ar||"")+'</div><div class="src">'+esc(text)+'</div><button class="b" id="sp-add">أضف للملاحظات</button>');
