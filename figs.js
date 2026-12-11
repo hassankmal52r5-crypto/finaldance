@@ -1,6 +1,6 @@
 (function(){
 var NAME="Final Dance";
-var files=["s8m-v3.js","s8d-v3.js"];
+var files=["s8m-v3.js","s8d-v4.js"];
 function load(i,cb){
   if(i>=files.length){cb();return;}
   var s=document.createElement("script");
