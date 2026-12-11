@@ -1,4 +1,4 @@
-const CACHE = "my3go-v42";
+const CACHE = "my3go-v43";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "icon-quiz-192.png"];
 const REST = ["./", "index.html", "manifest.webmanifest", "figs.js", "sc.js", "sim.js", "stickers.js", "stickers-all-1.js", "stickers-all-2.js", "extra.js", "figs2.js", "figs3_np.js", "figs3_photo.js", "figs3_tech.js", "clark.js", "clark_figs.js", "summ.js", "figs_gen1.js", "figs_gen2.js", "figs_gen3.js", "figs_gen4.js", "figs_gen5.js", "figs_gen6.js", "figs_gen7.js", "figs_gen8.js", "figs_gen9.js", "figs_gen10.js", "figs_gen11.js", "figs_gen12.js", "figs_gen13.js", "figs_gen14.js", "figs_gen15.js", "figs_gen16.js", "figs_gen17.js", "figs_gen18.js", "figs_gen19.js", "figs_gen20.js", "figs_gen21.js", "figs_gen22.js", "figs_gen23.js", "figs_gen24.js", "figs_gen25.js", "figs_gen26.js", "figs_gen27.js", "figs_gen28.js", "figs_gen29.js", "figs_gen30.js", "figs_gen31.js", "figs_gen32.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "icon-quiz-192.png"].filter(a => !CORE.includes(a));
 self.addEventListener("install", (e) => {
@@ -36,9 +36,17 @@ function inject(res, req) {
 // network first (fresh content when online), cache fallback (works offline)
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const sameOrigin = new URL(e.request.url).origin === location.origin;
-  e.respondWith(fetch(e.request, sameOrigin ? { cache: "no-store" } : {}).then((res) => {
+  const url = new URL(e.request.url);
+  // Only our own files are cached or served from cache. A cross-origin request (translation,
+  // pronunciation, any API) is network only: if it fails it must fail, never be answered with a
+  // cached response for a different query or with the app page.
+  if (url.origin !== location.origin) return;
+  e.respondWith(fetch(e.request, { cache: "no-store" }).then((res) => {
     if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return inject(res, e.request);
-  }).catch(() => caches.match(e.request,{ignoreSearch:true}).then((hit) => inject(hit, e.request)).then((r) => r || caches.match("./").then((h) => inject(h, e.request)))));
+  }).catch(() => caches.match(e.request).then((hit) => inject(hit, e.request)).then((r) => {
+    if (r) return r;
+    if (e.request.mode === "navigate") return caches.match("./").then((h) => inject(h, e.request));
+    return Response.error();
+  })));
 });

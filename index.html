@@ -1828,7 +1828,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* ---------- selection panel: translation + pronunciation (Puck) ---------- */
 (function(){
-var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v3",SK="my3go.saved.v1";
+var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v4",SK="my3go.saved.v1";
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var css=document.createElement("style");
@@ -1871,7 +1871,11 @@ function wc(t){return t.split(/\s+/).filter(Boolean).length}
 async function gtx(q){
  var r;try{r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q="+encodeURIComponent(q))}catch(e){var er=new Error("net");er.k="net";throw er}
  if(!r.ok){var e2=new Error("http");e2.k=r.status===429?"rate":"api";e2.d="translate "+r.status;throw e2}
- var j=await r.json();var t=(j[0]||[]).map(function(x){return x[0]||""}).join("").trim();
+ var j=await r.json();var rows=j[0]||[];
+ var src=rows.map(function(x){return x[1]||""}).join(" ").replace(/\s+/g," ").trim().toLowerCase();
+ var want=String(q).replace(/\s+/g," ").trim().toLowerCase();
+ if(src&&src.indexOf(want)<0&&want.indexOf(src)<0){var em=new Error("mismatch");em.k="mismatch";em.d="response not for this word";throw em}
+ var t=rows.map(function(x){return x[0]||""}).join("").trim();
  if(!t||!/[\u0600-\u06FF]/.test(t)){var e3=new Error("empty");e3.d="empty translation";throw e3}return t;
 }
 async function ipaOf(w){
@@ -1919,7 +1923,8 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}cat
 function play(text,btn){speak(text,btn)}
 function saveItem(it){var l=jget(SK,[]);if(!l.some(function(x){return x.t.toLowerCase()===it.t.toLowerCase()}))l.unshift(it);jset(SK,l.slice(0,300))}
 function errHtml(e){
- var m=e&&e.k==="net"?"محتاج نت عشان الترجمة (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين).":(e&&e.k==="rate"?"الخدمة مشغولة دلوقتي. جرب تاني بعد شوية.":"حصلت مشكلة في الترجمة. جرب تاني.");
+ var off=!("onLine" in navigator)||!navigator.onLine;
+ var m=(e&&e.k==="net")?(off?"مفيش ترجمة أوفلاين للكلمة دي، ومفيش نت دلوقتي.":"محتاج نت عشان الترجمة (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين)."):(e&&e.k==="rate"?"الخدمة مشغولة دلوقتي. جرب تاني بعد شوية.":(off?"مفيش ترجمة أوفلاين للكلمة دي، ومفيش نت دلوقتي.":"حصلت مشكلة في الترجمة. جرب تاني."));
  return '<div class="msg">'+m+'</div>'+(e&&e.d?'<div class="src" style="font-size:11px;opacity:.7">'+esc(e.d)+'</div>':'');
 }
 function shell(inner){sh.innerHTML='<div class="grab"></div>'+inner}
