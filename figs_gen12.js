@@ -61,7 +61,7 @@ function advance(silent,manual){
 }
 function start(lec){
  st={mode:"focus",endsAt:Date.now()+FOCUS,round:1,done:0,paused:false,lec:lec||""};
- save();paint();beep(880);
+ lastKey="";save();paint();beep(880);
 }
 function togglePause(){
  if(!st)return;
@@ -69,7 +69,7 @@ function togglePause(){
  else{st.paused=true;st.remain=Math.max(0,st.endsAt-Date.now())}
  save();paint();
 }
-function stopAll(){st=null;try{localStorage.removeItem(PK)}catch(e){}paint()}
+function stopAll(){st=null;lastKey="";try{localStorage.removeItem(PK)}catch(e){}paint()}
 function togglePanel(forceOpen){
  if(!ensureDom())return;
  var p=$("pm-panel");
@@ -133,7 +133,7 @@ function tick(){
   var n=0;
   while(st&&!st.paused&&Date.now()>=st.endsAt&&n<600){advance(n>0);n++}
  }
- paint();
+ if(st)paint();          // no session: leave the "start a round" pill alone
 }
 function arm(){try{if(ivId)clearInterval(ivId)}catch(e){}ivId=setInterval(tick,1000)}
 function init(){
