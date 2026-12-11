@@ -1,6 +1,6 @@
 (function(){
 var NAME="Final Dance";
-var files=["s8m-v5.js","s8d-v5.js"];
+var files=["s8m-v3.js","s8d-v3.js"];
 function load(i,cb){
   if(i>=files.length){cb();return;}
   var s=document.createElement("script");
@@ -20,6 +20,10 @@ function apply(){
     if(typeof SUBJECTS!=="undefined"&&SUBJECTS&&S8.SUBJECTS){
       Object.keys(SUBJECTS).forEach(function(k){delete SUBJECTS[k]});
       Object.assign(SUBJECTS,S8.SUBJECTS);
+    }
+    if(typeof SUBJ!=="undefined"&&SUBJ&&S8.SUBJECTS){
+      SUBJ.length=0;
+      Object.keys(S8.SUBJECTS).forEach(function(k){SUBJ.push(k)});
     }
     if(typeof LECTURES!=="undefined"&&LECTURES&&S8.LECTURES){
       Object.keys(LECTURES).forEach(function(k){delete LECTURES[k]});
