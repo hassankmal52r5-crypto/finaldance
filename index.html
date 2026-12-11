@@ -1673,16 +1673,22 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
 /*END*/
 
 
-/* 🍅 Pomodoro (floating, offline, persisted) */
+/* 🍅 Pomodoro (floating, offline, persisted) — wall-clock based, survives background/lock.
+   Single instance per page (guarded by window.__pomoV2). Remaining time is always computed from
+   the stored end timestamp, never from a counter that only ticks while the page is visible. */
 (function(){
+if(window.__pomoV2)return;window.__pomoV2=true;
 var PK="my3go.pomo.v1",FOCUS=25*60e3,SHORT=5*60e3,LONG=15*60e3,ROUNDS=4;
 var st=null;try{st=JSON.parse(localStorage.getItem(PK)||"null")}catch(e){st=null}
+if(st&&(!st.mode||(st.paused?typeof st.remain!=="number":typeof st.endsAt!=="number")))st=null;
 function save(){try{localStorage.setItem(PK,JSON.stringify(st))}catch(e){}}
 function $(id){return document.getElementById(id)}
-function mmss(ms){ms=Math.max(0,ms);var s=Math.round(ms/1000),m=Math.floor(s/60);return (m<10?"0":"")+m+":"+((s%60)<10?"0":"")+(s%60)}
+function mmss(ms){ms=Math.max(0,ms);var s=Math.ceil(ms/1000),m=Math.floor(s/60);return (m<10?"0":"")+m+":"+((s%60)<10?"0":"")+(s%60)}
 function beep(f){try{var ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.resume)ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.22,ac.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.55);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}catch(e){}}
 function ensureDom(){
- if($("pm-pill"))return;
+ if($("pm-pill"))return true;
+ var root=document.body||document.documentElement;
+ if(!root)return false;
  var css=document.createElement("style");
  css.textContent="#pm-pill{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:990;background:#3b2f8f;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(40,20,120,.35);display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;white-space:nowrap}"
  +"#pm-pill.brk{background:#166534}#pm-pill.offer{background:#5b4bc4;animation:pmPulse 2s infinite}@keyframes pmPulse{50%{box-shadow:0 0 0 8px rgba(91,75,196,.18)}}"
@@ -1704,22 +1710,24 @@ function ensureDom(){
  +"#pm-panel .pm-stop{display:block;margin:8px auto 0;border:0;background:none;color:#cbd5e1;font-size:12px;cursor:pointer;text-decoration:underline}";
  document.head.appendChild(css);
  var pill=document.createElement("div");pill.id="pm-pill";pill.style.display="none";
- pill.onclick=function(){togglePanel()};document.body.appendChild(pill);
+ pill.onclick=function(){togglePanel()};root.appendChild(pill);
  var panel=document.createElement("div");panel.id="pm-panel";panel.style.display="none";
- document.body.appendChild(panel);
+ root.appendChild(panel);
+ return true;
 }
-function left(){return st?(st.paused?st.remain:st.endsAt-Date.now()):0}
+function left(){return st?(st.paused?Math.max(0,st.remain||0):Math.max(0,st.endsAt-Date.now())):0}
 function advance(silent,manual){
  if(!st)return;
- if(st.mode!=="focus"&&!manual){
-  st=null;try{localStorage.removeItem(PK)}catch(e){}paint();
-  if(!silent){beep(660);setTimeout(function(){beep(520)},180);if(navigator.vibrate)navigator.vibrate([160,90,160])}
-  return;
+ if(st.mode==="focus"){
+  st.done=(st.done||0)+1;
+  if((st.round||1)>=ROUNDS){st.mode="long";st.endsAt=Date.now()+LONG}
+  else{st.round=Math.min(ROUNDS,(st.round||1)+1);st.mode="short";st.endsAt=Date.now()+SHORT}
+ }else{
+  if(st.mode==="long")st.round=1;
+  st.mode="focus";st.endsAt=Date.now()+FOCUS;
  }
- if(st.mode==="focus"){st.done=(st.done||0)+1;if(st.round>=ROUNDS){st.mode="long";st.endsAt=Date.now()+LONG}else{st.mode="short";st.endsAt=Date.now()+SHORT}}
- else{if(st.mode==="long")st.round=1;else st.round++;st.mode="focus";st.endsAt=Date.now()+FOCUS}
  st.paused=false;delete st.remain;save();paint();
- if(!silent){beep(st.mode==="focus"?880:520);setTimeout(function(){beep(st.mode==="focus"?1174:660)},180);if(navigator.vibrate)navigator.vibrate([160,90,160])}
+ if(!silent){var m=st.mode;beep(m==="focus"?880:520);setTimeout(function(){if(st)beep(m==="focus"?1174:660)},180);if(navigator.vibrate)navigator.vibrate([160,90,160])}
 }
 function start(lec){
  st={mode:"focus",endsAt:Date.now()+FOCUS,round:1,done:0,paused:false,lec:lec||""};
@@ -1733,7 +1741,8 @@ function togglePause(){
 }
 function stopAll(){st=null;try{localStorage.removeItem(PK)}catch(e){}paint()}
 function togglePanel(forceOpen){
- ensureDom();var p=$("pm-panel");
+ if(!ensureDom())return;
+ var p=$("pm-panel");
  var open=forceOpen===true?true:(p.style.display==="none");
  p.style.display=open?"block":"none";paint();
 }
@@ -1747,30 +1756,36 @@ function pillTxt(){
  if(st.mode==="short")return "☕ "+t+" · راحة قصيرة";
  return "🛋️ "+t+" · راحة طويلة";
 }
+var lastKey="";
 function paint(){
- ensureDom();var pill=$("pm-pill"),p=$("pm-panel");
- if(!st){pill.style.display="none"}
+ if(!ensureDom())return;
+ var pill=$("pm-pill"),p=$("pm-panel");
+ if(!pill||!p)return;
+ var open=p.style.display!=="none";
+ var key=(st?(st.mode+"|"+(st.round||1)+"|"+(st.paused?1:0)+"|"+mmss(left())+"|"+(st.lec||"")):"idle")+"|"+(open?1:0)+"|"+pill.style.display+"|"+pill.className;
+ if(key===lastKey)return;lastKey=key;
+ if(!st){pill.style.display="none";pill.className=""}
  else{pill.style.display="flex";pill.className=st.mode==="focus"?"":"brk";pill.textContent=pillTxt()}
- if(p.style.display==="none")return;
+ if(!open)return;
  if(!st){
    p.innerHTML='<h3>🍅 بومودورو <button class="pm-x" onclick="pomoOpen()">✕</button></h3>'
    +'<div class="pm-time">25:00</div><div class="pm-sub">جاهز؟ ابدأ أول جولة تركيز وخلي الموبايل بعيد عنك 💪</div>'
    +'<div class="pm-rounds"><i></i><i></i><i></i><i></i></div>'
    +'<div class="pm-btns"><button class="pm-main" id="pm-start">ابدأ التركيز</button></div>'
-   +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · التايمر شغال وانت بتذاكر عادي</div>';
+   +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · الجولات بتكمل لوحدها لحد ما توقفها</div>';
    p.querySelector("#pm-start").onclick=function(){start(lecTitle())};
    return;
  }
  var brk=st.mode!=="focus";
  var dots="";for(var i=1;i<=ROUNDS;i++)dots+='<i class="'+(i<=st.round?"on":"")+'"></i>';
- var sub=st.mode==="focus"?(st.paused?"متوقف مؤقتًا ⏸️":"وقت تركيز — الموبايل بعيد عنك دلوقتي 💪"):(st.mode==="short"?"راحة — خد نفسك ☕ بعد الراحة الجلسة بتخلص لوحدها":"راحة طويلة — استحقيتها 🌟");
+ var sub=st.mode==="focus"?(st.paused?"متوقف مؤقتًا ⏸️":"وقت تركيز — الموبايل بعيد عنك دلوقتي 💪"):(st.mode==="short"?"راحة — خد نفسك ☕ بعد الراحة بتبدأ جولة جديدة لوحدها":"راحة طويلة — استحقيتها 🌟");
  var mainBtn=brk?'<button class="pm-main brk" id="pm-now">ابدأ الجولة دلوقتي</button>':'<button class="pm-main" id="pm-pause">'+(st.paused?"متابعة":"إيقاف مؤقت")+"</button>";
  p.innerHTML='<h3>🍅 بومودورو <span class="pm-lec">'+(st.lec||"")+'</span><button class="pm-x" onclick="pomoOpen()">✕</button></h3>'
  +'<div class="pm-time'+(brk?" brk":"")+'">'+mmss(left())+'</div>'
  +'<div class="pm-sub">'+sub+'</div>'
  +'<div class="pm-rounds">'+dots+'</div>'
  +'<div class="pm-btns">'+mainBtn+'<button class="pm-ghost" id="pm-skip">تخطي</button></div>'
- +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · التايمر شغال وانت بتذاكر عادي</div>'
+ +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · الجولات بتكمل لوحدها لحد ما توقفها</div>'
  +'<button class="pm-stop" id="pm-stop">إنهاء الجلسة</button>';
  var b;
  if(b=p.querySelector("#pm-pause"))b.onclick=togglePause;
@@ -1778,20 +1793,37 @@ function paint(){
  if(b=p.querySelector("#pm-skip"))b.onclick=function(){advance(true,true);paint()};
  if(b=p.querySelector("#pm-stop"))b.onclick=stopAll;
 }
-function offer(){if(st)return;ensureDom();var pill=$("pm-pill");pill.style.display="flex";pill.className="offer";pill.textContent="🍅 ابدأ جولة تركيز"}
-function unoffer(){if(st)return;ensureDom();$("pm-pill").style.display="none"}
+function offer(){if(st)return;if(!ensureDom())return;var pill=$("pm-pill");pill.style.display="flex";pill.className="offer";pill.textContent="🍅 ابدأ جولة تركيز"}
+function unoffer(){if(st)return;if(!ensureDom())return;$("pm-pill").style.display="none"}
 window.pomoOffer=offer;window.pomoUnoffer=unoffer;
-// resume after reload: fast-forward through finished phases silently
-if(st){while(st&&!st.paused&&Date.now()>=st.endsAt)advance(true)}
-setInterval(function(){
- if(st&&!st.paused&&Date.now()>=st.endsAt)advance(false);
- if(st)paint(); 
-},1000);
+var ivId=0,lastTick=Date.now();
+function tick(){
+ lastTick=Date.now();
+ if(st&&!st.paused){
+  var n=0;
+  while(st&&!st.paused&&Date.now()>=st.endsAt&&n<600){advance(n>0);n++}
+ }
+ paint();
+}
+function arm(){try{if(ivId)clearInterval(ivId)}catch(e){}ivId=setInterval(tick,1000)}
+function init(){
+ if(!ensureDom())return;
+ if(st&&!st.paused){var g=0;while(st&&!st.paused&&Date.now()>=st.endsAt&&g<600){advance(true);g++}}
+ paint();arm();
+ if(window.requestAnimationFrame){
+  var loop=function(){if(Date.now()-lastTick>=900)tick();window.requestAnimationFrame(loop)};
+  try{window.requestAnimationFrame(loop)}catch(e){}
+ }
+ setInterval(function(){if(Date.now()-lastTick>3000){arm();tick()}},3000);
+ document.addEventListener("visibilitychange",function(){tick()});
+ window.addEventListener("focus",function(){tick()});
+ window.addEventListener("pageshow",function(){tick()});
+}
 // entry hooks
 var _gl=window.goLec;if(_gl)window.goLec=function(lid,t){_gl(lid,t);setTimeout(function(){if(!st)offer()},400)};
 var _gh=window.goHome;if(_gh)window.goHome=function(){_gh();unoffer()};
 var _gs=window.goSubj;if(_gs)window.goSubj=function(s){_gs(s);unoffer()};
-document.addEventListener("DOMContentLoaded",function(){ensureDom();paint()});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
 /* ---------- selection panel: translation + pronunciation (Puck) ---------- */
