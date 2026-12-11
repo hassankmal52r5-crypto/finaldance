@@ -39,7 +39,7 @@ function planEditOpen(jsd){
 window.planEditOpen=planEditOpen;
 function planEditSet(i,k,v){const r=planEdit.rows[i];if(k==="s"){r.s=v;r.l=0}else r.l=parseInt(v,10);render()}
 function planEditDel(i){planEdit.rows.splice(i,1);render()}
-function planEditAdd(){const r=planEdit.rows,last=r[r.length-1];r.push(last?{s:last.s,l:Math.min(last.l+1,LECTURES[last.s].length-1)}:{s:"ct",l:0});render()}
+function planEditAdd(){const r=planEdit.rows,last=r[r.length-1];r.push(last?{s:last.s,l:Math.min(last.l+1,LECTURES[last.s].length-1)}:{s:SUBJ[0],l:0});render()}
 function planEditAuto(){planEdit.rows=[];planEditSave()}
 function planEditCancel(){planEdit=null;render()}
 function planEditSave(){
@@ -187,7 +187,7 @@ function wrappedCard(){
 })();
 
 (function(){var m=/[?&]go=(quiz)/.exec(location.search);if(!m)return;
- var l=S.last&&DATA[S.last]?S.last:builtLecs("ct")[0];
+ var l=S.last&&DATA[S.last]?S.last:builtLecs(SUBJ[0])[0];
  S.tourDone=S.tourDone||0;cur=l;tab=m[1];render();
  try{history.replaceState(null,"",location.pathname)}catch(e){}})();
 
@@ -741,7 +741,7 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
   Object.keys(DATA).forEach(function(lid){const t=JSON.stringify(DATA[lid]).toLowerCase(),sc=[];
    ks.forEach(function(k){let n=0,i=-1;while((i=t.indexOf(k,i+1))>-1&&n<50)n++;if(n)sc.push([k,n])});
    sc.sort((a,b)=>b[1]-a[1]);TC[lid]=sc.slice(0,8).map(x=>x[0])});return TC}
- function lids(){return Object.keys(DATA).filter(l=>/^[a-z]+\d+$/.test(l)).sort((a,b)=>{const m=/^([a-z]+)(\d+)$/,x=m.exec(a),y=m.exec(b);const O=['ct','bio','np','photo','tech'];return x[1]===y[1]?x[2]-y[2]:(O.indexOf(x[1])-O.indexOf(y[1]))})}
+ function lids(){return Object.keys(DATA).filter(l=>/^[a-z]+\d+$/.test(l)).sort((a,b)=>{const m=/^([a-z]+)(\d+)$/,x=m.exec(a),y=m.exec(b);const O=SUBJ;return x[1]===y[1]?x[2]-y[2]:(O.indexOf(x[1])-O.indexOf(y[1]))})}
  window.dexOpen=function(){
   const L=lids(),T=termsFor();let n=0;
   const cards=L.map(function(lid){const dn=window.lecDone(lid),m=/^([a-z]+)(\d+)$/.exec(lid),sj=SUBJECTS[m[1]]?(SUBJECTS[m[1]].short||m[1]):m[1];if(dn)n++;
@@ -796,7 +796,7 @@ window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()}
  function col(s){if(!s.a)return "#e2e8f0";const r=1-s.w/s.a;const h=Math.round(r*120);return "hsl("+h+",70%,"+(r>.5?"62%":"66%")+")"}
  window.heatOpen=function(){
   let rows="";
-  ['ct','bio','np','photo','tech'].forEach(function(sj){const d=SUBJECTS[sj];let cells="";
+  SUBJ.forEach(function(sj){const d=SUBJECTS[sj];let cells="";
    d.titles.forEach(function(t,i){const lid=sj+(i+1);if(!DATA[lid]){cells+=`<span class="hcell" style="background:#f1f5f9;opacity:.5">${i+1}</span>`;return}
     const s=stat(lid);if(window.lecLocked(lid)){cells+=`<span class="hcell" style="background:#e2e8f0;opacity:.6">🔒</span>`;return}cells+=`<button class="hcell" style="background:${col(s)}" onclick="ovClose('heatov');goLec('${lid}')" aria-label="${d.short} ${i+1}">${i+1}</button>`});
    rows+=`<div class="hrow2"><b>${d.short||sj}</b><div class="hcells">${cells}</div></div>`});
