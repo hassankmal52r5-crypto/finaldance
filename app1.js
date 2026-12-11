@@ -311,6 +311,13 @@ function noteData(sid){
  return NCACHE[sid]={cards:cards,terms:terms.slice(0,8)};
 }
 function notes(sid){
+ const D0=DATA[sid];
+ if(D0&&D0.notes&&D0.notes.length){
+  let h=`<div class="card"><div class="nhead"><div dir="rtl" style="text-align:right"><b>Notes · نقاط المحاضرة</b><div class="small">نقاط مكتوبة من المحاضرة، وكل نقطة معاها أرقام السلايدات اللي جاية منها.</div></div></div>`;
+  D0.notes.forEach((p,i)=>{h+=`<div class="note t1"><div class="nq"><span class="nn">${i+1}</span>${p.t}</div><div class="na">سلايد ${p.n}</div></div>`});
+  h+=`</div>`;
+  return h;
+ }
  const nd=noteData(sid);
  const tiers=[[1,"★ الأهم · Must know"],[2,"مهم · Important"],[3,"تفاصيل · Extra"]];
  let h=`<div class="card"><div class="nhead"><div dir="rtl" style="text-align:right"><b>Notes · نقاط المحاضرة</b><div class="small">نقاط مجمّعة تلقائياً من المحاضرة ومترتبة حسب الأهمية (الأكتر ظهوراً في الشرح والكويز والتسميع فوق).</div></div><button class="btn ghost" onclick="toggleNotesTop()">${notesTop?"عرض الكل":"الأهم بس"}</button></div></div><div class="nlist">`;
@@ -632,4 +639,4 @@ function planView(){
  }
  h+=`</div>`;
  return h;
-}
+    }
