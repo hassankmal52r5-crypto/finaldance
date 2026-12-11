@@ -1854,7 +1854,9 @@ css.textContent="#sp-dim{position:fixed;inset:0;z-index:1000;background:rgba(30,
 +"#app .gl{position:relative;display:inline}"
 +"#app .glt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:10px;line-height:1.2;color:#a09ab6;font-weight:700;white-space:nowrap;direction:rtl;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;z-index:3;letter-spacing:0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 2px #fff}"
 +"#app .glx{position:absolute;font-size:10px;line-height:1.2;color:#a09ab6;font-weight:700;white-space:nowrap;direction:rtl;cursor:pointer;user-select:none;-webkit-user-select:none;z-index:4;letter-spacing:0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 2px #fff;pointer-events:auto}"
-+"#gls-chip{position:fixed;z-index:1002;background:#5b21b6;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(91,33,182,.35);display:none;font-family:inherit}";
++"#gls-chip{position:fixed;z-index:1002;background:#5b21b6;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(91,33,182,.35);display:none;font-family:inherit}"
++"#app .glm{text-decoration:underline dotted #b3a9c9;text-underline-offset:2px}"
++"#sp-sheet .mtag{display:inline-block;font-size:11px;font-weight:700;color:#8b7fae;background:#f3f0fa;border-radius:7px;padding:2px 7px;margin-inline-start:8px;vertical-align:middle;direction:rtl}";
 document.head.appendChild(css);
 var dim=document.createElement("div");dim.id="sp-dim";
 var sh=document.createElement("div");sh.id="sp-sheet";
@@ -1935,6 +1937,10 @@ async function show(text){
  var ck=jget(TK,{}),key=(word?"w2|":"s2|")+text.toLowerCase(),o=ck[key];
  if(o&&(Date.now()-(o.at||0))>259200000)o=null;
  if(!o){
+  var dj=await loadDict(),dh=dictHit(dj,text);
+  if(dh){o={ar:dh.ar,src:dh.src,at:Date.now()};ck[key]=o;jset(TK,ck)}
+ }
+ if(!o){
   shell(head+'<div class="ld"></div>');
   try{o=await translate(text,word)}catch(e){
    if(g!==gen)return;
@@ -1944,7 +1950,7 @@ async function show(text){
   o.at=Date.now();ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
  }
  if(word){
-  shell(head.replace('</div></div><button','</div>'+(o.ipa?'<div class="ipa">'+esc(o.ipa)+'</div>':'')+'</div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
+  shell(head.replace('</div></div><button','</div>'+(o.ipa?'<div class="ipa">'+esc(o.ipa)+'</div>':'')+'</div><button')+'<div class="ar">'+esc(o.ar||"")+(o.src==="m"?'<span class="mtag">ترجمة آلية</span>':"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
  }else{
   var bars=[8,16,24,14,20,9,15].map(function(h){return '<i style="height:'+h+'px"></i>'}).join("");
   shell('<div class="row"><div class="pill">جملة · '+wc(text)+' كلمة</div><div style="display:flex;align-items:center;gap:10px"><div class="wave">'+bars+'</div><button class="play" id="sp-play">'+SPK+'</button></div></div><div class="ar s">'+esc(o.ar||"")+'</div><div class="src">'+esc(text)+'</div><button class="b" id="sp-add">أضف للملاحظات</button>');
@@ -1989,7 +1995,25 @@ function check(){
 document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,350)});
 document.addEventListener("contextmenu",function(e){var el=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(el&&el.closest&&el.closest("#app")&&!el.closest("input,textarea"))e.preventDefault()},true);
 /* ---------- inline glosses: permanent Arabic above the tapped word ---------- */
-var GK="my3go.gl.v2";
+var GK="my3go.gl.v2",DK="my3go.dict.v1",dict=null,dictLoad=null;
+function loadDict(){
+ if(dict)return Promise.resolve(dict);
+ var c=jget(DK,null);
+ if(c&&c.v===1&&c.c&&c.m){dict=c;return Promise.resolve(dict)}
+ if(dictLoad)return dictLoad;
+ dictLoad=fetch("dict_ar.json",{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.v===1&&j.c&&j.m){dict=j;try{jset(DK,j)}catch(e){}}
+  return dict;
+ }).catch(function(){dictLoad=null;return null});
+ return dictLoad;
+}
+function dictHit(j,text){
+ if(!j)return null;
+ var w=String(text).toLowerCase().replace(/\s+/g," ").trim();
+ if(j.c&&j.c[w])return {ar:j.c[w],src:"c"};
+ if(j.m&&j.m[w])return {ar:j.m[w],src:"m"};
+ return null;
+}
 function gStore(){return jget(GK,{})}
 function gLid(){try{return cur==null?"":String(cur)}catch(e){return ""}}
 function gKey(card,word,occ,kind){var sec=card&&card.getAttribute?card.getAttribute("data-sec"):"";return gLid()+"|"+(sec||"")+"|"+(kind||"w")+"|"+String(word).toLowerCase()+"|"+(occ||0)}
@@ -2028,13 +2052,13 @@ function findPhrase(idx,txt,occ){
  }
  return idxToRange(idx,at,at+needle.length);
 }
-function placeGloss(card,txt,ar,kind,occ){
+function placeGloss(card,txt,ar,kind,occ,src){
  if(card.querySelector('.glx[data-k="'+kind+'"][data-occ="'+occ+'"][data-gl="'+String(txt).toLowerCase().replace(/"/g,"")+'"]'))return true;
  var idx=textIndex(card),r=kind==="s"?sentenceRange(card,idx,txt,occ):findPhrase(idx,txt,occ);
  if(!r)return false;
  if(getComputedStyle(card).position==="static")card.style.position="relative";
  var rr=r.getBoundingClientRect(),cr=card.getBoundingClientRect();
- var el=document.createElement("i");el.className="glx";el.setAttribute("data-gl",String(txt).toLowerCase());
+ var el=document.createElement("i");el.className="glx"+(src==="m"?" glm":"");el.setAttribute("data-gl",String(txt).toLowerCase());
  el.setAttribute("data-occ",String(occ));el.setAttribute("data-k",kind);el.textContent=ar;
  el.setAttribute("data-w",txt);
  card.appendChild(el);
@@ -2068,18 +2092,19 @@ function paintGlosses(){
   for(var c=0;c<cards.length;c++){
    var card=cards[c];
    if((card.getAttribute("data-sec")||"")!==sec)continue;
+   var src=all[k]&&all[k].src;
    if(kind==="w"){
     if(card.querySelector('.gl[data-gl="'+String(word).replace(/"/g,"")+'"][data-occ="'+occ+'"]'))continue;
-    wrapWord(card,word,ar,occ);
+    wrapWord(card,word,ar,occ,src);
    }else{
-    placeGloss(card,word,ar,kind,occ);
+    placeGloss(card,word,ar,kind,occ,src);
    }
   }
  }
 }
-function wrapWord(card,word,ar,occ){
+function wrapWord(card,word,ar,occ,src){
  var ms=matchesOf(card,word),m=ms[occ]||ms[0];if(!m)return false;
- var sp=document.createElement("span");sp.className="gl";
+ var sp=document.createElement("span");sp.className="gl"+(src==="m"?" glm":"");
  sp.setAttribute("data-gl",String(word).toLowerCase());sp.setAttribute("data-occ",String(occ));
  var g=document.createElement("i");g.className="glt";g.setAttribute("data-w",word);g.textContent=ar;
  try{var r=document.createRange();r.setStart(m.node,m.index);r.setEnd(m.node,m.index+word.length);r.surroundContents(sp)}catch(e){return false}
@@ -2088,18 +2113,21 @@ function wrapWord(card,word,ar,occ){
 async function lookupAr(text){
  var key="w2|"+String(text).toLowerCase(),ck=jget(TK,{}),o=ck[key];
  if(o&&(Date.now()-(o.at||0))>259200000)o=null;
- if(o&&o.ar)return o.ar;
+ if(o&&o.ar)return {ar:o.ar,src:o.src||"c"};
+ var dh=dictHit(await loadDict(),text);
+ if(dh){o={ar:dh.ar,src:dh.src,at:Date.now()};ck[key]=o;jset(TK,ck);return dh}
  var ar=await gtx(text);
- o=o||{};o.ar=ar;o.at=Date.now();ck[key]=o;
+ o=o||{};o.ar=ar;o.src="m";o.at=Date.now();ck[key]=o;
  var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];
- jset(TK,ck);return ar;
+ jset(TK,ck);return {ar:ar,src:"m"};
 }
 async function addGloss(text,card,occ,kind){
  var key=gKey(card,text,occ,kind),all=gStore();
  if(all[key])return false;
- var ar;try{ar=await lookupAr(text)}catch(e){return false}
+ var hit;try{hit=await lookupAr(text)}catch(e){return false}
+ var ar=hit&&hit.ar;
  if(!ar||!/[\u0600-\u06FF]/.test(ar))return false;
- all=gStore();all[key]={ar:ar,t:Date.now()};
+ all=gStore();all[key]={ar:ar,src:hit.src||"c",t:Date.now()};
  var ks=Object.keys(all);if(ks.length>1500)delete all[ks[0]];
  jset(GK,all);paintGlosses();return true;
 }
