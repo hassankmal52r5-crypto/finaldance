@@ -1,0 +1,1294 @@
+function planForm(jsd){planEdit=null;planFormDay=(planFormDay===jsd?null:jsd);render();if(planFormDay!==null)planLecOpts()}
+window.planForm=planForm;
+function planLecOpts(){
+ const subj=document.getElementById("pf-subj").value;
+ const sel=document.getElementById("pf-lec");
+ let o="";
+ if(subj==="rev")o=`<option value="-1">مراجعة عامة</option>`;
+ else LECTURES[subj].forEach((l,i)=>{o+=`<option value="${i}">Lec ${i+1}: ${l}</option>`});
+ sel.innerHTML=o;
+}
+window.planLecOpts=planLecOpts;
+function planAdd(jsd){
+ const subj=document.getElementById("pf-subj").value;
+ const lec=parseInt(document.getElementById("pf-lec").value,10);
+ const p=planState();
+ p[planWeek][jsd].push(subj==="rev"?{s:"rev",l:-1,done:false,label:"مراجعة عامة"}:{s:subj,l:lec,done:false});
+ save();planFormDay=null;render();
+}
+window.planAdd=planAdd;
+function subjOpts(sel){return Object.keys(SUBJECTS).map(k=>`<option value="${k}"${k===sel?' selected':''}>${SUBJECTS[k].name}</option>`).join("")}
+function planEditorHTML(jsd){
+ const e=planEdit,fri=(jsd===5);
+ let h=`<div class="addbox" style="border:2px solid #fbbf24"><div class="small" dir="rtl" style="text-align:right;margin-bottom:6px">${fri?"مراجعة الجمعة: اختار المحاضرات اللي عاوز تراجعها (الافتراضي: اللي علّمت عليها «تم» الأسبوع ده).":"اختار عدد المحاضرات واللي هتذاكرها اليوم دا. احذف صف أو ضيف صف."}</div>`;
+ e.rows.forEach((r,i)=>{
+  h+=`<div style="display:flex;gap:6px;margin:6px 0;align-items:center"><select style="flex:1;min-width:0" onchange="planEditSet(${i},'s',this.value)">${subjOpts(r.s)}</select><select style="flex:1.4;min-width:0" onchange="planEditSet(${i},'l',this.value)">${LECTURES[r.s].map((l,j)=>`<option value="${j}"${j===r.l?' selected':''}>Lec ${j+1}: ${l}</option>`).join("")}</select><button class="del" onclick="planEditDel(${i})">حذف</button></div>`;
+ });
+ if(!e.rows.length)h+=`<div class="small" style="margin:6px 0">${fri?"مفيش محاضرات مختارة، هتتبني تلقائي من اللي علّمت عليه «تم».":"اليوم دا هيبقى راحة."}</div>`;
+ h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="chk" onclick="planEditAdd()">+ محاضرة</button>${fri?`<button class="chk" onclick="planEditAuto()">رجّع تلقائي</button>`:''}<button class="btn" style="flex:1;padding:8px" onclick="planEditSave()">حفظ</button><button class="chk" onclick="planEditCancel()">إلغاء</button></div></div>`;
+ return h;
+}
+function planEditOpen(jsd){
+ if(planEdit&&planEdit.jsd===jsd){planEdit=null;render();return}
+ const p=planState(),list=p[planWeek][jsd]||[];planFormDay=null;
+ let rows;
+ if(jsd===5){const it=list.find(x=>x.s==="rev");rows=it?revLecs(planWeek,it).map(x=>({s:x.s,l:x.l})):[]}
+ else rows=list.filter(x=>x.s!=="rev").map(x=>({s:x.s,l:x.l}));
+ planEdit={jsd,rows};render();
+}
+window.planEditOpen=planEditOpen;
+function planEditSet(i,k,v){const r=planEdit.rows[i];if(k==="s"){r.s=v;r.l=0}else r.l=parseInt(v,10);render()}
+function planEditDel(i){planEdit.rows.splice(i,1);render()}
+function planEditAdd(){const r=planEdit.rows,last=r[r.length-1];r.push(last?{s:last.s,l:Math.min(last.l+1,LECTURES[last.s].length-1)}:{s:"ct",l:0});render()}
+function planEditAuto(){planEdit.rows=[];planEditSave()}
+function planEditCancel(){planEdit=null;render()}
+function planEditSave(){
+ const p=planState(),j=planEdit.jsd,old=p[planWeek][j]||[];
+ if(j===5){
+  const it=old.find(x=>x.s==="rev");
+  const lecs=planEdit.rows.map(r=>({s:r.s,l:r.l}));
+  if(it){if(lecs.length){it.lecs=lecs;it.auto=false}else{delete it.lecs;it.auto=true;delete it.custom}}
+  else p[planWeek][5].push({s:"rev",l:-1,done:false,auto:!lecs.length,lecs:lecs.length?lecs:undefined});
+ }else{
+  const nl=planEdit.rows.map(r=>{const o=old.find(x=>x.s===r.s&&x.l===r.l);return {s:r.s,l:r.l,done:o?!!o.done:false}});
+  p[planWeek][j]=nl.concat(old.filter(x=>x.s==="rev"));
+ }
+ planEdit=null;save();render();
+}
+window.planEditSet=planEditSet;window.planEditDel=planEditDel;window.planEditAdd=planEditAdd;window.planEditAuto=planEditAuto;window.planEditCancel=planEditCancel;window.planEditSave=planEditSave;
+function planToggle(jsd,i){const p=planState();p[planWeek][jsd][i].done=!p[planWeek][jsd][i].done;save();render()}
+window.planToggle=planToggle;
+function planDel(jsd,i){const p=planState();p[planWeek][jsd].splice(i,1);save();render()}
+window.planDel=planDel;
+
+/* ---------- guided tour ---------- */
+const TOUR=[
+ {go:null,sel:null,text:"أهلاً بيك في My 3go يا خوي! دي جولة سريعة على كل المميزات. دقيقة واحدة بس."},
+ {go:"home",sel:".subj",text:"كل بطاقة مادة فيها محاضرات كاملة: شرح ودكتور غاضب ولعبة غلطة وتسميع ونوتس وتقدم. دوس على المادة تفتح قائمة المحاضرات."},
+ {go:"home",sel:".dockbg .heatbtn",text:"خريطة قوتك 🌡️ (دايرة تحت): صف لكل مادة وخانة لكل محاضرة بلون من إجاباتك المسجلة: أخضر بتجاوب صح، أحمر بتغلط، رمادي لسّا مافيش إجابات. دوس على رقم يفتح المحاضرة. الألوان بتتحدث مع كل إجابة في الدكتور والأسئلة."},
+ {go:"home",sel:".dockbg .weakbtn",text:"أضعف 10 ⏱️ (دايرة تحت جنب My 3go): 10 أسئلة من أكتر الأسئلة اللي بتغلط فيها (من تسجيل إجاباتك)، وعندك 60 ثانية. لو لسّا معندكش أسئلة ضعيفة كفاية بيكمل بأسئلة عشوائية وبيقولك. كل إجابة صح بتديك XP، وفي الآخر بتشوف الغلط والإجابة الصح."},
+ {go:"home",sel:".dockbg .dexbtn",text:"Radi-dex 🧬 (دايرة تحت): كارت لكل محاضرة. الكارت بيتفتح لما تخلّص المحاضرة (🔒 قبلها). دوس على كارت مفتوح تشوف أهم كلماته العلمية ومعناها بالعربي. الكلمات اتاخدت من نص المحاضرة نفسه."},
+ {go:"plan",sel:".shplanbtn",text:"📤 شارك خطتي: الزرار دا في صفحة جدول المذاكرة بيطلعلك ملخص نصي للخطة: إنت في الأسبوع الكام من 7، كام جلسة خلصت من كام، وجلسات كل أسبوع بالأيام وعلامة ✓ على اللي خلص. دوس نسخ وبعدين Paste في الشات. النص بيتنسخ على جهازك بس ومفيش حاجة بتتبعت لوحدها. دوس برا الصندوق يقفل."},
+ {go:"home",sel:".dockbg .chest",text:"صندوق اليوم 🎁 (دايرة تحت): مرة كل يوم تفتحه وتختار واحدة من 3 جوايز: ⚡ XP ×2 لمدة ساعة، 🛡️ حماية الستريك (تسامحك يوم واحد في فتح الصندوق)، 💡 تلميح مجاني (في سؤال الدكتور يشيل إجابة غلط)، أو 📖 كلمة علمية بمعناها. الـXP بتاخده على كل إجابة صح (10 للدكتور والكويز، 5 للتسميع) وبيظهر جوّه صندوق اليوم لمّا تفتحه."},
+ {go:"subj:ct",sel:".subj",text:"صفحة المحاضرات: كل محاضرة متضافة بتظهر بمحتواها. دوس على المحاضرة تفتحها."},
+ {go:"subj:ct",sel:".subj.locked",text:"المحاضرات بتتفتح بالترتيب في كل مادة: المحاضرة 1 مفتوحة، والباقي عليه 🔒 لحد ما تخلّص امتحان (Doctor) المحاضرة اللي قبلها بـ 85% أو أكتر وكمان تعدّي البوس 👹 بتاعها (تاب بوس: اشرحها بدماغك، وبيتفتح بعد الدكتور 85% وبتعدّيه بالدرجة الكاملة بس). كل المحاضرات بدأت من الأول بالنظام دا. اللي خلصتها بتاخد 🔥 ستريك بتكبر مع كل محاضرة جديدة تخلصها (دوس على النار تشوف الستريك) وبتفضل مفتوحة. ولو كان عندك ستريك وطلعت من امتحان المحاضرة بأقل من 85% الدكتور يعمل للشعلة جنازة 🪦 وروست حداد (رمزي، المحاضرات المفتوحة بتفضل مفتوحة). لو دست على مقفولة هتظهر رسالة بتقولك إيه المطلوب."},
+ {go:"subj:ct",sel:".rcbadge",text:"بادج 🔁 «فيه ريكول للمحاضرة دي»: بتظهر جنب اسم المحاضرة لمّا يجي ميعاد مراجعتها (بعد 3 أيام من أول مذاكرة، وبعدها 7 و14 و30 يوم). دوس عليها تفتحلك تبويب Recall، وأول ما تخلّص التسميع للآخر بتختفي لحد الميعاد الجاي. من غير إشعارات ولا صوت."},
+ {go:["ct1","learn"],sel:".tabs",text:"التبويبات السبعة جوّه كل محاضرة: Learn للشرح، Notes لمراجعة سريعة، Doctor للاختبار (بدل الكويز)، Recall للتسميع، Mistake للعبة امسك الغلطة، بوس 👹 (اشرحها بدماغك) هوّ البوس اللي لازم تعدّيه عشان المحاضرة الجاية تتفتح، Progress لمتابعة مستواك."},
+ {go:["ct1","learn"],sel:".langbtn",text:"سويتش اللغة: حرّكه لناحية ع يظهر الترجمة العربية تحت كل فقرة إنجليزي في السكشن دا بس، وارجعه EN يرجع إنجليزي بس."},
+ {go:["ct1","learn"],sel:".chip",text:"المصطلحات المهمة آخر كل سكشن: دوس على المصطلح يظهر تعريفه إنجليزي وعربي."},
+ {go:["ct1","learn"],sel:".svgfig",text:"الرسومات دي 2D مسطّحة بتشرح الخلية والأنسجة والمخ والجانتري. الأرقام الصفرا على الرسمة بتفسرها القايمة تحتها."},
+ {go:["ct1","learn"],sel:".svgfig",text:"الرسومات التوضيحية (2D) كمان: دوس على الرسمة أو زرار «⤢ تكبير» تفتح على الشاشة كلها بحجم كبير، حرّكها بإصبعك وكبّرها بزراري + و −."},
+ {go:["ct1","learn"],sel:".pic",text:"صور من سلايدات المحاضرة: أشعة وصور أجهزة ورسومات حقيقية من السلايدات نفسها وسط السكاشن (مش كل محاضرة فيها صور). دوس على الصورة تفتح بالحجم الكبير، حرّكها بإصبعك وكبّرها بزراري + و −."},
+ {go:["ct1","notes"],sel:".nlist",text:"تبويب Notes (قبل الكويز): مراجعة سريعة، بيطلّعلك لوحده أهم نقاط المحاضرة مترتبة بالأهمية (★ الأهم الأول)، من غير ما تكتب حاجة. زرار «الأهم بس» يعرضلك أهم النقاط بس، ولو دوست «عرض الكل» تشوف الباقي والمصطلحات الأساسية."},
+ {go:["ct1","quiz"],sel:".card",text:"تبويب Doctor (كان الكويز): أسئلة المحاضرة دي اختيار من متعدد، الدكتور يحكم على كل إجابة ويرد بروست، وبعد كل إجابة الشرح بالعربي. في الآخر درجتك وأفضل نتيجة وعدد المحاولات للمحاضرة دي لوحدها، وقايمة الأسئلة اللي غلطت فيها. وفيه نفس رد الدكتور: بيتجنن على كل صح وبيفرح ويتريّق على كل غلط."},
+ {go:["ct1","recall"],sel:".card",text:"التسميع: جاوب من دماغك الأول، وبعدين اعرض الإجابة النموذجية وقارن وقيّم نفسك."},
+ {go:["ct1","err"],sel:".card",text:"تبويب Mistake (امسك الغلطة): معلومة من المحاضرة دي، ساعات بيتغير فيها رقم عمدًا. جول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي. لو غلطت بيتريق عليك بجملة مختلفة كل مرة، ولو صح بيحترمك على مضض. الأقسام اللي معلوماتها من غير أرقام مش بتظهر هِنا."},
+ {go:["ct1","tb"],sel:".card",text:"تبويب بوس 👹 (اشرحها بدماغك): البوس بتاع المحاضرة (بيتقفل لحد ما تعدّي امتحان الدكتور 85%). 8 مفاهيم من المحاضرة، كل واحد تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة (رقم أو كلمة اتغيّرت أو شرح مصطلح شبهه). دوس على الصح من غير كتابة، وبعد الاختيار بيقولك ليه الباقيين غلط. لازم الدرجة الكاملة 100% (8 من 8، ولو غلطت في واحد بتعيد بأسئلة جديدة). بعد ما تعدّي البوس بالكامل وامتحان الدكتور 85% المحاضرة اللي بعدها تتفتح 🔓."},
+ {go:["ct1","prog"],sel:".card",text:"صفحة التقدم: كام سؤال خلصت في كل جزء من المحاضرة دي، وأفضل درجة كويز، وعدد المحاولات. التقدم بيتسجل على جهازك دا بس."},
+ {go:"plan",sel:".card",text:"جدول المذاكرة: خطة مقترحة جاهزة لكل المواد الخمسة (حوالي 10 محاضرات في الأسبوع من السبت للخميس والجمعة مراجعة)، علامة «اليوم» بتتحرك لوحدها حسب التاريخ، وتقدر تضيف وتمسح وتعلّم الجلسة لمّا تخلصها. والمحاضرات الموجودة في التطبيق ليها زرار (افتح) يوديك عليها على طول."},
+ {go:"plan",sel:".sess.late",text:"المحاضرات المتأخرة: لو أسبوع خلص وفي محاضرة مش متعلّم عليها «تم»، بتظهر الأسبوع اللي بعده في نفس يوم محاضرة نفس المادة، بعلامة حمرا «متأخرة» ومكتوب منين جت. علّمها «تم» وتختفي. ولو المادة مفيهاش محاضرات تانية، بتظهر في أقرب يوم باقي."},
+ {go:"plan",sel:".editday",text:"زرار «تعديل اليوم»: غيّر عدد محاضرات اليوم دا وإختار أنهي محاضرات بالظبط. وفي يوم الجمعة، المراجعة بتتبني من المحاضرات اللي علّمت عليها «تم» الأسبوع دا، وتقدر تعدّلها بإيدك."},
+  {go:"home",sel:".labcard",text:"زرار My 3go (الدايرة الزرقا تحت في النص): بوابة أدوات المذاكرة التجريبية في النسخة دي بس: مراجعة ذكية، إنقاذ ليلة الامتحان، تحدي 60 ثانية، وضع الطوارئ، خريطة الأخطاء، وعدّاد الامتحان. دوس عليها تفتح المعمل."},
+ {go:"lab",sel:".lab-srs",text:"مراجعة النهاردة (Spaced repetition): أي سؤال بتجاوبه في الكويز أو التسميع بيتسجل. الغلط بيرجعلك بسرعة والصح بيتباعد (يوم، 2، 4، 8، 16). الزرار بيفتحلك الأسئلة المستحقة النهاردة، ولو مفيش بيدّيك 10 أسئلة جديدة."},
+ {go:"lab",sel:".lab-rescue",text:"إنقاذ ليلة الامتحان: اختار المادة وتبدأ جلسة 10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). العدّاد فوق، ولما يخلص بتشوف نتيجتك والأسئلة اللي تراجعها."},
+ {go:"lab",sel:".lab-trap",text:"بنك الفخاخ: أي سؤال اختيار من متعدد غلطت فيه (في الدكتور أو المراجعة أو غيرهم) بيتسجل كفخ باختيارك الغلط، ويرجعلك بعد يوم ثم 3 ثم 7 ثم 14. لمّا يرجع بيتعلّم 🪤، وبعد ما تحله بيبيّنلك الفخ اللي وقعت فيه. 4 مرات صح ورا بعض والفخ بيتشال."},
+ {go:"lab",sel:".lab-blitz",text:"تحدي الـ60 ثانية: اختار المادة وجاوب أكبر عدد صح في دقيقة. الإجابة بتتحسب وتنتقل للسؤال اللي بعده لوحدها، وأفضل رقم ليك بيتحفظ لكل مادة."},
+ {go:"lab",sel:".lab-emerg",text:"وضع الطوارئ: اختار المادة تظهرلك أهم 20 نقطة فيها (من الـNotes، الأهم أولاً حسب ظهورها في الكويز والتسميع). دوس على أي نقطة تظهر إجابتها."},
+ {go:"lab:map",sel:".labmap",text:"خريطة الأخطاء: لكل مادة أضعف 3 محاضرات حسب إجاباتك (عدد الغلط والدقة)، وتحت كل واحدة زرار «تمرّن على أخطائها» يفتحلك الأسئلة اللي غلطت فيها بس."},
+ {go:"lab:exam",sel:".labexam",text:"عدّاد الامتحان: دخّل تاريخ امتحان كل مادة (التطبيق مش بيخمّن تواريخ). بعدها بتظهر الأيام الباقية وخطة النهاردة: كام محاضرة تذاكرها من كل مادة، مرتبة حسب أقرب امتحان وأقل تقدم، وكل محاضرة ليها زرار «افتح»."},
+ {go:"lab",sel:".lab-lvl",text:"مستواك وأوسمتك: لقب بيتغير مع نقطك (من «طالب مستجد» لحد «عفريت الأشعة»، 10 مستويات) وتحته تريقة على مستواك، ونقط من إجاباتك الصح ونقط الألعاب، ومستوى السرعة من أفضل تحدي 60 ثانية. الأوسمة الرمادي لسّا مقفولة وتحت كل واحد شرطه."},
+ {go:"lab",sel:".lab-doc",text:"الدكتور الغاضب: اختار المادة وهيسألك 8 أسئلة اختيار من متعدد من بنك الكويز، ويحكم على كل إجابة فورًا ويرد عليك بروست، ومزاجه بيتغير حسب أدائك. لو جاوبت صح بيتجنن وكل صح ورا بعض بيزود هيستيريا، ولو غلطت بيفرح بغلطتك ويتريّق عليك ويهزقك. وكل غلطة ورا بعض بتزود عصبيته."},
+ {go:"lab",sel:".lab-mock",text:"امتحان تجريبي لكل مادة: أسئلة المادة دي بس بتايمر، وتقدر تغير العدد والمدة. في الآخر درجتك وتحليل كل محاضرة والأسئلة اللي غلطت فيها."},
+ {go:"lab",sel:".lab-err",text:"مناظرة امسك الغلطة: معلومة من المحاضرة، ساعات بيتغير فيها رقم عمدًا. جول صح أو فيها غلط، ولو في غلطة بتشوف الرقم الأصلي."},
+ {go:"lab",sel:".lab-off",text:"جاهز أوفلاين: زرار «افحص» يتأكد إن ملفات التطبيق متخزنة على موبايلك، و«حدّث التخزين» يعيد تحميلها (محتاج نت)."},
+ {go:["ct1","learn"],sel:".jitem",text:"النكت: لو القسم فيه نكتة أو تفكيرة مصرية، بتلاقيها تحت القسم دا بالذات (تحت السلايد اللي مربوطة بيه) ومعاها المعلومة الأصلية. الأقسام اللي مالهاش نكتة مفيهاش حاجة."},
+ {go:"home",sel:null,text:"خلصت الجولة! تجدر تعيدها في أي وقت من زرار (؟ جولة) فوق. بالتوفيق في المذاكرة يا جينو يا بيه، وربنا يفتحها في وشك 💪"},
+];
+let tourI=0;
+function tourStart(){tourI=0;showTourStep()}
+window.tourStart=tourStart;
+function showTourStep(){
+ const s=TOUR[tourI];
+ if(s.go){if(s.go==="home"){if(cur)goHome()}else if(s.go==="plan"){if(cur!=="plan")goPlan()}else if(typeof s.go==="string"&&s.go.indexOf("lab")===0){if(cur!==s.go)goLabTo(s.go)}else if(typeof s.go==="string"){if(cur!==s.go)goSubj(s.go.slice(5))}else if(cur!==s.go[0]||tab!==s.go[1])goLec(s.go[0],s.go[1]);}
+ setTimeout(()=>{
+  $("#tourbg").style.display="block";
+  const card=$("#tourcard");
+  $("#tourtext").textContent=s.text;
+  $("#tourcount").textContent=(tourI+1)+" / "+TOUR.length;
+  $("#tournext").textContent=tourI===TOUR.length-1?"خلاص":"التالي";
+  card.style.display="block";
+  const hl=$("#tourhl");
+  const el=s.sel?document.querySelector(s.sel):null;
+  if(el){
+   el.scrollIntoView({block:"center"});
+   setTimeout(()=>{
+    const r=el.getBoundingClientRect();
+    hl.style.display="block";
+    hl.style.left=(r.left-6)+"px";hl.style.top=(r.top-6)+"px";
+    hl.style.width=(r.width+12)+"px";hl.style.height=(r.height+12)+"px";
+    const ch=card.offsetHeight;
+    let top=r.bottom+14;
+    if(top+ch>window.innerHeight-10)top=Math.max(10,r.top-ch-14);
+    card.style.top=top+"px";
+   },420);
+  }else{
+   hl.style.display="none";
+   card.style.top="30%";
+  }
+ },s.go?380:60);
+}
+function tourNext(){tourI++;if(tourI>=TOUR.length){tourEnd();return}showTourStep()}
+window.tourNext=tourNext;
+function tourEnd(){$("#tourbg").style.display="none";$("#tourhl").style.display="none";$("#tourcard").style.display="none";S.tourDone=true;save();goHome()}
+window.tourEnd=tourEnd;
+
+function render(){
+ if(!cur){home();return}
+ if(cur.startsWith("subj:")){picker(cur.slice(5));return}
+ if(cur==="plan"){
+  hdr.innerHTML=`<button class="back" onclick="goHome()">&#8592; All subjects</button><div class="hrow"><h1>Study plan</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>جدول المذاكرة الأسبوعي</p>`;
+  app.innerHTML=planView();
+  return;
+ }
+ headerSubj(cur);
+ if(tab==="cards")tab="learn";let body="";
+ if(tab==="learn")body=learn(cur);
+ 
+ else if(tab==="quiz")body=labLecDoc(cur);else if(tab==="err")body=labLecErr(cur);else if(tab==="tb")body=labLecTb(cur);
+ else if(tab==="recall")body=recall(cur);
+ 
+ else if(tab==="notes")body=notes(cur);
+ else body=prog(cur);
+ app.innerHTML=tabsHtml(cur)+body;
+ initViewers();
+}
+/* ---------- fun pack: streak, boss, wrapped ---------- */
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function dback(n){const d=new Date();d.setDate(d.getDate()-n);return dkey(d)}
+function actDay(){if(!S.act)S.act={};const k=dkey();if(!S.act[k])S.act[k]={q:0,c:0,f:0,r:0,b:0,l:{}};return S.act[k]}
+function logAct(kind,ok,lid){const a=actDay();if(kind==="q"){a.q++;if(ok)a.c++}else a[kind]=(a[kind]||0)+1;if(lid){a.l[lid]=(a.l[lid]||0)+1}save()}
+function weekStats(){
+ const act=S.act||{};let days=0,q=0,c=0,f=0,r=0;const L={};
+ for(let i=0;i<7;i++){const a=act[dback(i)];if(!a)continue;days++;q+=a.q;c+=a.c;f+=a.f;r+=a.r;for(const k in a.l)L[k]=(L[k]||0)+a.l[k]}
+ let top=null,tv=0;for(const k in L)if(L[k]>tv){tv=L[k];top=k}
+ return {days:days,q:q,c:c,f:f,r:r,acc:pct(c,q),top:top};
+}
+function wrappedCard(){
+ const w=weekStats();
+ return "";
+}
+
+
+/* hooks */
+(function(){
+ const oa=window.ans;window.ans=function(sid,i){const q=DATA[sid].quiz[qi];const was=qlock;oa(sid,i);if(!was&&q)logAct("q",i===q.a,sid)};
+ const orr=window.recallAns;window.recallAns=function(sid,ok){logAct("r",ok,sid);orr(sid,ok)};
+ const ogl=window.goLec;window.goLec=function(l,t){if(l&&DATA[l]){S.last=l;save()}ogl(l,t)};
+})();
+
+(function(){var m=/[?&]go=(quiz)/.exec(location.search);if(!m)return;
+ var l=S.last&&DATA[S.last]?S.last:builtLecs("ct")[0];
+ S.tourDone=S.tourDone||0;cur=l;tab=m[1];render();
+ try{history.replaceState(null,"",location.pathname)}catch(e){}})();
+
+window.JOKES=[{"l": "np3", "t": "الرونتجن (R) بيتقاس في الهوا بس وللأشعة السينية وجاما بس. ما تسألوش عليه في الميّة 🌬️", "f": "Roentgen limits: only gamma and X-rays, only in air"}, {"l": "np4", "t": "النشاط الإشعاعي بيقل زي رصيدك آخر الشهر: N = N0 e^(-λt) 💸", "f": "Decay law: N(t) = N0 e^(-λt)"}, {"l": "np5", "t": "اللي بيطلّع النظائر ثلاثة: المولّد (Generator)، السيكلوترون (Cyclotron)، الريأكتور (Reactor). تلاتة وأخوهم الكبير 😎", "f": "Three ways to produce isotopes: generator, cyclotron, reactor"}, {"l": "np8", "t": "Tc-99m مع tin colloid بيروح الكبد. القصدير راح الكبدة 🥫", "f": "Tc-99m tin colloid goes to the liver"}, {"l": "np9", "t": "SPECT = فوتون واحد (Single Photon) و PET = بوزيترون. لو نسيت: الأول 'سنجل' زي حالتك قبل الامتحان 😂", "f": "SPECT: Single Photon Emission CT; PET: Positron Emission Tomography"}, {"l": "np10", "t": "الـPET بيشوف أزواج أشعة جاما الناتجة من فناء البوزيترون. البوزيترون والإلكترون بيتقابلوا ويطلعوا اتنين جاما 💥", "f": "PET detects pairs of gamma rays from positron annihilation"}, {"l": "np12", "t": "ثلاث مبادئ ICRP: Justification و Optimization و Limitation. أول حرف من كل واحد J-O-L: قولها 'جول' وانت داخل الامتحان ⚽", "f": "Three ICRP principles: justification, optimization, limitation"}, {"l": "photo2", "t": "فيلم الأشعة سندوتش: قاعدة بوليستر + طبقة هاليد الفضة في الجيلاتين 🥪", "f": "Film components: base (polyester) and emulsion (silver halide in gelatin)"}, {"l": "photo3", "t": "الفيلم بيتفاعل مع أقل من 1% من الأشعة والشاشة مع 30%. يعني الشاشة بتشتغل والفيلم قاعد يتفرج 🍿", "f": "X-rays interacting with film <1%; with screen ~30%"}, {"l": "photo7", "t": "في التثبيت: اليدوي Sodium thiosulphate والأوتوماتيك Ammonium thiosulphate. الأوتوماتيك والأمونيوم: A و A زي 'آه آه' من الفيلم 😆", "f": "Fixer clearing agent: sodium thiosulphate (manual), ammonium thiosulphate (automatic)"}, {"l": "photo8", "t": "المعالجة السريعة 90 إلى 115 ثانية: أسرع من انتظارك للمكروباص 🚌", "f": "Rapid cycle: 90-115 seconds"}, {"l": "photo10", "t": "بيانات الفيلم: الاسم والتاريخ ورقم الأشعة وتاريخ الميلاد وعلامة Rt/Lt. حتى الفيلم له بطاقة 🪪", "f": "Film ID: name, date/time, X-ray no., DOB, Rt/Lt marker"}, {"l": "photo11", "t": "خطوط Pi: بتتكرر بمسافة محيط الرولر. π يعني محيط الدايرة، شفت إزاي الاسم اتسمّى؟ 🥧", "f": "Pi lines: spaced at roller circumference"}, {"l": "tech2", "t": "الـkVp في أشعة الأسنان 60 إلى 70 بس، أهدى من أشعة الصدر 🦷", "f": "Dental kVp range: 60-70 kVp"}, {"l": "tech4", "t": "في الـParalleling: الفيلم موازي لمحور السن والشعاع عمودي على الاتنين. صاحبين ماشيين جنب بعض والأشعة جاية تقطع عليهم بزاوية 90 درجة 🚦", "f": "Paralleling: film parallel to tooth long axis; beam at right angles to tooth and film"}, {"l": "tech5", "t": "أشعة البطن: على الزفير (Expiration) وبين 70 و80 kVp. خد نفس واطلعه بجى 😮‍💨", "f": "Abdomen exposure phase: expiration; kVp 70-80"}, {"l": "tech11", "t": "الضلوع 12 زوج: 7 حقيقيين و3 مزيّفين و2 عايمين (floating). زي شلة الأصحاب بالظبط 😂", "f": "Ribs: 12 pairs: 7 true, 3 false, 2 floating"}, {"l": "tech12", "t": "أشعة الصدر PA: 80 kV و 2.5 mAs. الـLateral أعلى شوية: 85 إلى 90 kV 🫁", "f": "PA chest 80 kV, 2.5 mAs; lateral chest 85-90 kV"}, {"l": "tech13", "t": "الجمجمة 22 عظمة: 8 للمخ و14 للوش. الوش أكتر من المخ في العظام، وبعدين يقولوا الشكل مش مهم 😎", "f": "Skull bones: 22 (8 cranial, 14 facial)"}, {"l": "tech15", "t": "الجيوب الأنفية الأربعة M-F-E-S: Maxillary و Frontal و Ethmoid و Sphenoid. اقرأها 'مفيش' ... مفيش حاجة تنساها 😄", "f": "Paranasal sinuses: maxillary, frontal, ethmoid, sphenoid"}, {"l": "tech17", "t": "النخاع الشوكي بيخلص عند L1 (conus medullaris). لساته بدري على الفقرات اللي بعدها يا خوي 😅", "f": "Spinal cord ends at the lower border of L1 (conus medullaris)"}, {"l": "tech18", "t": "1-5-7: C1 عند الماستويد، C5 عند الغضروف الدرقي، C7 هو Vertebra prominens. اعتبرها رقم موبايل صاحبك 📱", "f": "Mastoid C1; thyroid cartilage C5; vertebra prominens C7"}];
+/* ---------- Jino Lab ---------- */
+(function(){
+
+function LB(){if(!S.lab)S.lab={srs:{},best60:{},exam:{}};if(!S.lab.srs)S.lab.srs={};if(!S.lab.best60)S.lab.best60={};if(!S.lab.exam)S.lab.exam={};return S.lab}
+const IV=[0,1,2,4,8,16];
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return dkey(d)}
+function rec(key,ok){const L=LB(),e=L.srs[key]||{b:0,d:dkey(),a:0,w:0};e.a++;if(ok){e.b=Math.min(5,e.b+1)}else{e.b=0;e.w++}e.d=addDays(IV[e.b]);L.srs[key]=e;save()}
+const TIV=[1,3,7,14];
+function trapRec(key,pick,ok){const L=LB();if(!L.traps)L.traps={};const e=L.traps[key];
+ if(ok){if(e){e.n++;if(e.n>=TIV.length)delete L.traps[key];else e.d=addDays(TIV[e.n]);save()}}
+ else{L.traps[key]={p:pick,n:0,d:addDays(TIV[0]),w:(e?e.w:0)+1};save()}}
+window.__trapRec=trapRec;
+function trapKeys(sj,onlyDue){const L=LB(),T=L.traps||{},t=dkey(),ls=new Set(lecs(sj));return Object.keys(T).filter(k=>ls.has(k.split("|")[0])&&(!onlyDue||T[k].d<=t)).sort((a,b)=>T[b].w-T[a].w)}
+function lecs(sj){return sj==="all"?SUBJ.reduce((a,s)=>a.concat(builtLecs(s)),[]):builtLecs(sj)}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function sname(sj){return sj==="all"?"كل المواد":SUBJECTS[sj].short}
+function subjOf(lid){return lid.replace(/\d+$/,"")}
+/* hooks: record every answer */
+(function(){
+ const oa=window.ans;window.ans=function(sid,i){const q=DATA[sid].quiz[qi],was=qlock;oa(sid,i);if(!was&&q)rec(sid+"|q|"+qi,i===q.a)};
+ const orr=window.recallAns;window.recallAns=function(sid,ok){const idx=getRdeck(sid)[ri];rec(sid+"|r|"+idx,ok);orr(sid,ok)};
+})();
+function itemOf(k){const p=k.split("|"),lid=p[0],t=p[1],i=+p[2],d=DATA[lid];if(!d)return null;
+ if(t==="q"){const q=d.quiz[i];return q?{lid:lid,t:t,k:k,q:q.q,o:q.o,a:q.a,w:q.w}:null}
+ if(t==="f"){const c=d.flash[i];return c?{lid:lid,t:t,k:k,q:c.f,ans:c.b}:null}
+ const c=d.recall[i];return c?{lid:lid,t:t,k:k,q:c.q,ans:c.a,w:c.w}:null}
+function allQKeys(sj){const r=[];lecs(sj).forEach(l=>DATA[l].quiz.forEach((q,i)=>r.push(l+"|q|"+i)));return r}
+function dueKeys(sj){const L=LB(),t=dkey(),ls=new Set(lecs(sj));return Object.keys(L.srs).filter(k=>ls.has(k.split("|")[0])&&L.srs[k].d<=t).sort((a,b)=>L.srs[a].b-L.srs[b].b)}
+function weakKeys(sj){const L=LB(),ls=new Set(lecs(sj));return Object.keys(L.srs).filter(k=>ls.has(k.split("|")[0])&&(L.srs[k].w>0||L.srs[k].b<=1)).sort((a,b)=>(L.srs[b].w-L.srs[a].w)||(L.srs[a].b-L.srs[b].b))}
+/* ---------- runner ---------- */
+let R=null,TM=0,AT=0;
+const MODEN={trap:"بنك الفخاخ",srs:"مراجعة النهاردة",rescue:"إنقاذ ليلة الامتحان",blitz:"تحدي الـ60 ثانية",mist:"تمرين على أخطائك"};
+function start(mode,sj,keys,secs){keys=keys.filter(k=>itemOf(k));R={mode:mode,sj:sj,keys:keys,k:0,score:0,n:0,lock:false,sel:null,show:false,secs:secs||0,end:secs?Date.now()+secs*1000:0,done:false,wrong:[]};cur="lab:run";render();window.scrollTo(0,0);
+ if(secs){clearInterval(TM);TM=setInterval(tick,250)}}
+function tick(){if(!R||R.done||!R.end){clearInterval(TM);TM=0;return}
+ const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));const el=document.getElementById("ltime");
+ if(el){el.textContent=pad2(Math.floor(left/60))+":"+pad2(left%60);if(left<=10)el.classList.add("hot")}
+ if(left<=0){finish()}}
+function finish(){if(!R)return;R.done=true;clearInterval(TM);TM=0;clearTimeout(AT);
+ if(R.mode==="blitz"){const L=LB(),b=L.best60[R.sj]||0;R.newBest=R.score>b;if(R.newBest){L.best60[R.sj]=R.score}save()}
+ render()}
+function cardTop(){const left=R.end?Math.max(0,Math.ceil((R.end-Date.now())/1000)):0;
+ return `<div class="ltop"><b>${MODEN[R.mode]} · ${sname(R.sj)}</b>${R.end?`<span id="ltime" class="ltime">${pad2(Math.floor(left/60))+":"+pad2(left%60)}</span>`:`<span class="small">${Math.min(R.k+1,R.keys.length)}/${R.keys.length}</span>`}</div><div class="small" style="margin-bottom:6px">الصح: ${R.score} · اللي جاوبته: ${R.n}</div>`}
+function runView(){
+ if(!R)return `<div class="card center">مفيش جلسة شغالة.</div>`;
+ if(R.done||R.k>=R.keys.length){
+  const p=pct(R.score,R.n);
+  let h=`<div class="card center"><div class="score-big">${R.score}/${R.n}</div><p><b>${p}%</b> · ${R.n?(p>=80?"جامد جوي 🔥":p>=60?"كويس، كمّل 👌":"محتاج مراجعة، بس هتظبط 💪"):"لساته ما جاوبتش حاجة"}</p>`;
+  if(R.mode==="blitz")h+=`<p>${R.newBest?"🏆 رقم قياسي جديد!":"أفضل رقم ليك"}: <b>${LB().best60[R.sj]||0}</b> إجابة صح في 60 ثانية</p>`;
+  h+=`<button class="btn" onclick="labAgain()">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+  if(R.wrong.length){h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+R.wrong.map(it=>`<div class="missed"><b>${it.q}</b><br>${it.o?"Correct: "+it.o[it.a]:it.ans}${it.w?`<span class="ar" style="display:block;direction:rtl;text-align:right">${it.w}</span>`:""}</div>`).join("")+`</div>`}
+  return h}
+ const it=itemOf(R.keys[R.k]);
+ let h=`<div class="card">`+cardTop()+`<div class="small">${DATA[it.lid].name} · ${DATA[it.lid].lec}</div><div class="q">${it.q}</div>`;
+ {const tp=(LB().traps||{})[R.keys[R.k]];if(tp&&!R.lock)h+=`<div class="small" dir="rtl" style="margin:4px 0;color:#b45309">🪤 سؤال فخ: وقعت فيه قبل إكده. ركّز!</div>`;if(tp&&R.lock&&it.o&&tp.p!==it.a&&R.sel!==tp.p)h+=`<div class="small" dir="rtl" style="color:#b45309">الفخ كان: «${it.o[tp.p]}»</div>`}
+ if(it.t==="q"){
+  it.o.forEach((op,i)=>{let c="opt";if(R.lock){if(i===it.a)c+=" ok";else if(i===R.sel)c+=" bad"}h+=`<button class="${c}" ${R.lock?"disabled":""} onclick="labAns(${i})">${op}</button>`});
+  if(R.lock){const right=R.sel===it.a;h+=`<div class="fb ${right?"ok":"bad"}">${right?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div>${right?"":`<div class="small" dir="rtl" style="color:#b45309;margin-top:4px">🪤 اتسجل في بنك الفخاخ، هيرجعلك بعد يوم.</div>`}`;if(R.mode!=="blitz")h+=`<button class="btn" onclick="labNext()">التالي</button>`}
+ }else{
+  if(!R.show)h+=`<button class="btn" onclick="labShow()">اعرض الإجابة</button>`;
+  else h+=`<div class="fb ok" style="direction:ltr;text-align:left">${it.ans}${it.w?`<span class="ar">${it.w}</span>`:""}</div><div class="tn2"><button class="btn" onclick="labGrade(1)">عرفتها ✅</button><button class="btn ghost" onclick="labGrade(0)">ماعرفتهاش ❌</button></div>`;
+ }
+ return h+`</div>`}
+function advance(){R.k++;R.lock=false;R.sel=null;R.show=false;if(R.k>=R.keys.length)finish();else render()}
+window.labAns=function(i){if(!R||R.lock||R.done)return;const it=itemOf(R.keys[R.k]),ok=i===it.a;R.lock=true;R.sel=i;R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,ok);trapRec(it.k,i,ok);logAct("q",ok,it.lid);render();
+ if(R.mode==="blitz"){clearTimeout(AT);AT=setTimeout(function(){if(R&&!R.done)advance()},ok?600:1400)}};
+window.labNext=function(){advance()};
+window.labShow=function(){R.show=true;render()};
+window.labGrade=function(ok){const it=itemOf(R.keys[R.k]);R.n++;if(ok)R.score++;else R.wrong.push(it);rec(it.k,!!ok);logAct(it.t==="f"?"f":"r",!!ok,it.lid);advance()};
+window.labAgain=function(){if(R)labGo(R.mode,R.sj)};
+/* ---------- starters ---------- */
+function labGo(mode,sj){
+ if(mode==="srs"){let k=dueKeys(sj);if(!k.length){const L=LB();k=shuf(allQKeys(sj).filter(x=>!L.srs[x])).slice(0,10)}start("srs",sj,k.slice(0,20));return}
+ if(mode==="trap"){let k=trapKeys(sj,true);if(!k.length)k=trapKeys(sj,false);start("trap",sj,k.slice(0,15));return}
+ if(mode==="rescue"){let k=weakKeys(sj);const L=LB();const rest=shuf(allQKeys(sj).filter(x=>k.indexOf(x)<0&&!(L.srs[x]&&L.srs[x].b>=3)));k=k.concat(rest).slice(0,60);start("rescue",sj,k,600);return}
+ if(mode==="blitz"){start("blitz",sj,shuf(allQKeys(sj)),60);return}
+}
+window.labGo=labGo;window.labRec=rec;window.__labR=function(){return R};
+window.labMist=function(lid){const L=LB();const k=Object.keys(L.srs).filter(x=>x.split("|")[0]===lid&&L.srs[x].w>0).sort((a,b)=>L.srs[b].w-L.srs[a].w).slice(0,15);start("mist",subjOf(lid),k)};
+window.goLab=function(x){cur=x||"lab";render();window.scrollTo(0,0)};
+window.goLabTo=function(x){cur=x;render();window.scrollTo(0,0)};
+/* ---------- views ---------- */
+function sbtn(fn,all){return `<div class="lgrid">`+(all?`<button class="lbtn" onclick="${fn}('all')">كل المواد</button>`:"")+SUBJ.map(s=>`<button class="lbtn" onclick="${fn}('${s}')">${SUBJECTS[s].short}</button>`).join("")+`</div>`}
+function hub(){
+ const due=dueKeys("all").length,tot=Object.keys(LB().srs).length;
+ let h=`<div class="card lab-srs"><h3 style="margin-top:0">🔁 مراجعة النهاردة <span class="small">Spaced repetition</span></h3><p class="small" dir="rtl">الأسئلة اللي غلطت فيها بترجع بسرعة، واللي بتجاوبها صح بتتباعد (يوم، 2، 4، 8، 16). مستحق النهاردة: <b>${due}</b> من ${tot} سؤال متسجل.</p><button class="btn" onclick="labGo('srs','all')">${due?"ابدأ المراجعة":"ابدأ 10 أسئلة جديدة"}</button></div>`;
+ h+=`<div class="card lab-rescue"><h3 style="margin-top:0">🚨 إنقاذ ليلة الامتحان · 10 دقايق</h3><p class="small" dir="rtl">10 دقايق بالظبط على نقط ضعفك (الأسئلة اللي غلطت فيها الأول). اختار المادة:</p>${sbtn("labRescue",true)}</div>`;
+ {const tn=trapKeys("all",false).length,td=trapKeys("all",true).length;h+=`<div class="card lab-trap"><h3 style="margin-top:0">🪤 بنك الفخاخ</h3><p class="small" dir="rtl">أي سؤال اتخدعت فيه بتختار إجابة غلط بيتسجل هِنا ويرجعلك بعد يوم، 3، 7، 14. 4 مرات صح ورا بعض والفخ بيتشال. في البنك: <b>${tn}</b> فخ · مستحق: <b>${td}</b>.</p><button class="btn" onclick="labGo('trap','all')">${tn?"افتح الفخاخ":"لساته مفيش فخاخ"}</button></div>`}
+ h+=`<div class="card lab-blitz"><h3 style="margin-top:0">⚡ تحدي الـ60 ثانية</h3><p class="small" dir="rtl">أكبر عدد إجابات صح في دقيقة. اختار المادة:</p>${sbtn("labBlitz",true)}<div class="small" style="margin-top:6px">أفضل أرقامك: ${Object.keys(LB().best60).map(s=>sname(s)+" "+LB().best60[s]).join(" · ")||"لساته ما لعبتش"}</div></div>`;
+ h+=`<div class="card lab-emerg"><h3 style="margin-top:0">🆘 وضع الطوارئ · أهم 20 نقطة</h3><p class="small" dir="rtl">أهم 20 نقطة في المادة (من الـNotes، مترتبة بالأهمية) في صفحة واحدة تقراها قبل الامتحان بدقايق.</p>${sbtn("labEmerg",false)}</div>`;
+ h+=`<button class="card labrow lab-map" onclick="goLab('lab:map')"><b>🗺️ خريطة الأخطاء</b><span class="small">أضعف 3 محاضرات في كل مادة</span></button>`;
+ h+=`<button class="card labrow lab-exam" onclick="goLab('lab:exam')"><b>⏳ عدّاد الامتحان وخطة اليوم</b><span class="small">دخّل تاريخ كل مادة والخطة تتحسب لوحدها</span></button>`;
+ return h}
+window.labRescue=function(s){labGo("rescue",s)};window.labBlitz=function(s){labGo("blitz",s)};window.labEmerg=function(s){goLab("lab:emerg:"+s)};
+function emergView(sj){
+ let all=[];lecs(sj).forEach(l=>{try{noteData(l).cards.forEach(c=>all.push({l:l,f:c.f,b:c.b,t:c.tier,h:c.hits||0}))}catch(e){}});
+ all.sort((a,b)=>(a.t-b.t)||(b.h-a.h));const top=all.slice(0,20);
+ let h=`<div class="card"><h3 style="margin-top:0">🆘 أهم ${top.length} نقطة · ${SUBJECTS[sj].name}</h3><p class="small" dir="rtl">مترتبة من الأهم (★) حسب بيظهر قد إيه في الكويز والتسميع. دوس على أي نقطة تظهرلك إجابتها.</p></div>`;
+ top.forEach((c,i)=>{h+=`<div class="card emn" onclick="this.classList.toggle('open')"><div class="nq"><span class="nn">${i+1}</span>${c.f}</div><div class="na emb">${c.b}</div><div class="small">${DATA[c.l].lec}</div></div>`});
+ return h}
+function mapView(){
+ const L=LB();let h=`<div class="card labmap"><h3 style="margin-top:0">🗺️ خريطة الأخطاء</h3><p class="small" dir="rtl">أضعف 3 محاضرات في كل مادة حسب إجاباتك. الخريطة بتتملي كل ما تحل أسئلة في الكويز أو التسميع.</p></div>`;
+ for(const s of SUBJ){
+  const st2={};Object.keys(L.srs).forEach(k=>{const l=k.split("|")[0];if(subjOf(l)!==s)return;const e=L.srs[k];(st2[l]=st2[l]||{a:0,w:0});st2[l].a+=e.a;st2[l].w+=e.w});
+  const rows=Object.keys(st2).filter(l=>st2[l].w>0).sort((a,b)=>(st2[b].w/st2[b].a-st2[a].w/st2[a].a)||(st2[b].w-st2[a].w)).slice(0,3);
+  h+=`<div class="card"><b>${SUBJECTS[s].name}</b>`;
+  if(!Object.keys(st2).length)h+=`<div class="small">لسّا مفيش إجابات متسجلة. حل كويز وتعالى.</div>`;
+  else if(!rows.length)h+=`<div class="small">✅ مفيش أخطاء متسجلة لحد دلوك.</div>`;
+  rows.forEach(l=>{const e=st2[l],acc=pct(e.a-e.w,e.a);h+=`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[l].lec}</b><div class="small">${e.w} غلط من ${e.a} · دقة ${acc}%</div></div><div class="bar"><div style="width:${acc}%;background:#ef4444"></div></div><button class="btn ghost" onclick="labMist('${l}')">تمرّن على أخطائها</button></div>`});
+  h+=`</div>`}
+ return h}
+const _jsec={};
+function jokeSecs(lid){
+ if(_jsec[lid])return _jsec[lid];
+ const d=DATA[lid],res={};
+ const strip=s=>s.replace(/<[^>]+>/g," ").toLowerCase();
+ const txt=d.sections.map(s=>strip(s.title_en+" "+s.blocks.map(b=>b.en).join(" ")));
+ (window.JOKES||[]).filter(j=>j.l===lid).forEach(j=>{
+  const w=j.f.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>3);
+  let best=0,bs=-1;
+  txt.forEach((t,k)=>{const sc=w.filter(x=>t.includes(x)).length;if(sc>bs){bs=sc;best=k}});
+  (res[best]=res[best]||[]).push(j)});
+ return _jsec[lid]=res}
+function jokesUnder(lid,k){
+ const L=jokeSecs(lid)[k];
+ if(!L)return "";
+ return L.map(j=>`<div class="jitem" dir="rtl"><div class="jt">${j.t}</div><div class="small" dir="ltr" style="text-align:left">📌 ${j.f}</div></div>`).join("")}
+window.jokesUnder=jokesUnder;
+function daysTo(s){if(!s)return null;const a=new Date(dkey()+"T00:00:00"),b=new Date(s+"T00:00:00");return Math.round((b-a)/864e5)}
+window.labExam=function(s,v){LB().exam[s]=v||"";save();render()};
+function examView(){
+ const E=LB().exam;let h=`<div class="card labexam"><h3 style="margin-top:0">⏳ عدّاد الامتحان</h3><p class="small" dir="rtl">دخّل تاريخ امتحان كل مادة (لو لساته مش معروف سيبه فاضي، التطبيق مش بيخمّن). الخطة بتوزع المحاضرات اللي لساته ماخلصتهاش على الأيام اللي فاضلة.</p>`;
+ for(const s of SUBJ){const d=daysTo(E[s]);h+=`<div class="erow"><b>${SUBJECTS[s].short}</b><input type="date" value="${E[s]||""}" onchange="labExam('${s}',this.value)"><span class="small">${E[s]?(d>0?"فاضل "+d+" يوم":d===0?"الامتحان النهاردة!":"عدّى"):"حدد التاريخ"}</span></div>`}
+ h+=`</div>`;
+ const act=SUBJ.filter(s=>E[s]&&daysTo(E[s])>=0).sort((a,b)=>daysTo(E[a])-daysTo(E[b]));
+ if(!act.length){return h+`<div class="card center small" dir="rtl">دخّل تاريخ مادة واحدة على الأقل عشان تظهرلك خطة النهاردة.</div>`}
+ h+=`<div class="card"><h3 style="margin-top:0">📋 خطة النهاردة</h3>`;
+ for(const s of act){const d=daysTo(E[s]),left=builtLecs(s).filter(l=>lecProgress(l)<100).sort((a,b)=>lecProgress(a)-lecProgress(b));
+  const per=left.length?Math.ceil(left.length/Math.max(1,d)):0,today=left.slice(0,per);
+  h+=`<div class="prow2"><b>${SUBJECTS[s].name}</b> <span class="small">· فاضل ${d} يوم · ${left.length} محاضرة لسّا · النهاردة ${today.length}</span>`;
+  h+=today.map(l=>`<div class="prow3"><span dir="ltr">${DATA[l].lec}</span><button class="btn ghost" onclick="goLec('${l}','learn')">افتح</button></div>`).join("")||`<div class="small">✅ كل محاضرات المادة خلصت.</div>`;
+  h+=`</div>`}
+ return h+`</div>`}
+/* ---------- render ---------- */
+function labHdr(t,sub){hdr.innerHTML=`<button class="back" onclick="${cur==="lab"?"goHome()":"goLab()"}">&#8592; ${cur==="lab"?"All subjects":"المعمل"}</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${sub}</p>`}
+function labRender(){
+ const c=cur;
+ if(c==="lab"){labHdr("My 3go 🧪","أدوات مذاكرة تجريبية");app.innerHTML=hub()}
+ else if(c==="lab:run"){labHdr("جلسة","");app.innerHTML=runView()}
+ else if(c==="lab:map"){labHdr("خريطة الأخطاء","");app.innerHTML=mapView()}
+ else if(c==="lab:exam"){labHdr("عدّاد الامتحان","");app.innerHTML=examView()}
+ else if(c.indexOf("lab:emerg:")===0){labHdr("وضع الطوارئ","");app.innerHTML=emergView(c.slice(10))}
+ else{cur="lab";labRender()}
+}
+const _r=render;render=function(){if(!(cur&&cur.indexOf("lab")===0)&&TM){clearInterval(TM);TM=0}if(cur&&cur.indexOf("lab")===0){labRender();return}_r()};
+const _h=home;home=function(){_h();app.innerHTML=`<div class="dockbg"><button class="dock labcard" onclick="goLab()" aria-label="My 3go"><span class="di">🧪</span><span class="dl">My 3go</span></button></div>`+app.innerHTML};
+})();
+/* no-repeat line generator: separate Doctor and Mistake banks, global memory across lectures and retakes */
+const LG=(function(){
+const MK="my3go.lines.v1";let mem={};try{mem=JSON.parse(localStorage.getItem(MK)||"{}")}catch(e){mem={}}
+
+function save(){try{localStorage.setItem(MK,JSON.stringify(mem))}catch(e){}}
+function ri(n){return Math.floor(Math.random()*n)}
+function gen(cat,O,C,E,fill){
+ const total=O.length*C.length*E.length;let used=mem[cat]||[];
+ if(used.length>=total*0.98){used=[];mem[cat]=used}
+ const set=new Set(used);const cn=mem["n_"+cat]=mem["n_"+cat]||{o:[],c:[],e:[]};
+ function mn(a,L){while(a.length<L)a.push(0);const m=Math.min.apply(null,a.slice(0,L));const r=[];for(let x=0;x<L;x++)if(a[x]===m)r.push(x);return r}
+ let i,j,k,key,t=0;
+ do{const po=mn(cn.o,O.length),pc=mn(cn.c,C.length),pe=mn(cn.e,E.length);i=po[ri(po.length)];j=pc[ri(pc.length)];k=pe[ri(pe.length)];key=i+"."+j+"."+k;t++;if(t>20&&set.has(key)){i=ri(O.length);j=ri(C.length);k=ri(E.length);key=i+"."+j+"."+k}}while(t<200&&set.has(key));
+ cn.o[i]++;cn.c[j]++;cn.e[k]++;used.push(key);mem[cat]=used;save();
+ let o=O[i];if(fill)o=fill(o);
+ const c=C[j];const sep=/[؟!.…]$/.test(c)?" ":". ";
+ return o+" "+c+sep+E[k]}
+const D={
+ next:[["السؤال اللي بعده.", "يالا بينا،", "هدّي أعصابك،", "جاهز؟", "دورك تاني،", "طيب،", "نكمل؟", "وبعدين،", "ركّز،", "بص،", "سؤال جديد،", "استعد،"],
+["ورّيني هتعمل إيه المرة دي", "شد حيلك وافتح مخك", "مش هرحمك في اللي جاي", "الأسئلة مش هتخلص لوحدها", "كل سؤال فرصة تفضحنا أو تفرّحنا", "ماتبصش في السقف، الإجابة مش هناك", "قلمك معاك ومخك لساته برا", "الجاي دا من السلايد بالظبط", "خد نفس وفكّر قبل ما تدوس", "أنا بقرا في عينك إنك مش متأكد", "الدكتور واقف وراك", "عدّى اللي فات وركّز في اللي جاي", "الوقت بيجري والأسئلة مستنياك", "متفتكرش إن دا أسهل من اللي فات"],
+["ركّز المرة دي.", "وماتغلطش بجى.", "وأنا هنا بتفرج.", "بلاش تخمين.", "هنشوف.", "وإياك تضحك عليا.", "ماتخذلنيش.", "استعن بالله.", "وعيني عليك.", "يا رب تعدّي."]],
+ nextm:[["لساته فيه سؤال؟!", "إيه دا كمان سؤال؟!", "استنى استنى،", "لا لا لا مش كمان!", "يا ساتر يا رب،", "مش قادر،", "كمان؟!", "أنا بدوخ،", "ااااه،", "هوّ لسّا فيه؟!"],
+["أنا مش قادر أكمل", "قلبي مش مستحمل", "دماغي بتلف", "خلاص أعصابي باظت", "أنا محتاج أقعد", "ركبي بتخبط في بعض", "إنت خلّتني أفقد السيطرة", "أنا بتصبب عرق", "حد يلحقني", "مش مصدق إنك لسّا واقف", "الجو سخن عليا", "أنا بحلم ولا إيه", "دا مش معقول", "أنا اتلخبطت خالص"],
+["حد يديني مية!", "حد يجيبلي كرسي!", "اطلبوا الإسعاف!", "سيبوني أتنفس!", "هاتولي مروحة!", "اسندوني!", "فين الكوباية دي؟", "ماتسيبنيش دلوأتي!", "ادعيلي!", "شدّوني من هِنا!"]],
+ open:[["اجلس.", "اجعد يا واد،", "يالا،", "أهلاً بيك في اللجنة،", "صباح الخير ع المصيبة،", "تعالى،", "قدّام،", "اتفضل،"],
+["هسألك واختار صح", "الامتحان بدأ ومفيش هروب", "أنا هِنا علشان أفضحك", "هسألك أسئلة من السلايدات بس", "هتجاوب وأنا هحكم", "الجولة دي هتوريني مستواك الحقيقي", "أنا جاهز بالروست من الأول", "هبدأ بالسهل وأنت اللي هتصعّبه", "مافيش مجاملات النهاردة", "خد راحتك، أنا هتسلى"],
+["وماتحاولش تضحك عليا.", "وعيني عليك.", "وإياك تخمّن.", "ابدأ وربنا يستر.", "ماتخذلنيش.", "هنشوف مين فينا اللي هيزعل.", "وحاول تبقى جامد.", "استعن بالله."]],
+ fun:[["🪦 تعالوا نودّع الشعلة...", "🕯️ الشعلة انطفت يا ناس.", "⚰️ البقاء لله في ستريك {n}.", "😭 ستريك {n} مات النهاردة.", "🔥➡️🪦 الله يرحمها.", "🕯️ دقيقة حداد على الشعلة."],
+["عاشت {n} محاضرات وماتت بسبب إجابة واحدة غلط", "كانت شعلة مجتهدة ومحدّش قدّر يحميها منك", "خسرناها وهي لساته في عز شبابها", "اللي قتلها مش الامتحان، اللي قتلها قلة المذاكرة", "ماتت وفي إيديها سلايدات مقروءة نص قراءة", "وصّت قبل ما تموت إنك تذاكر الأول", "جنازتها هتبقى بعد الامتحان الجاي بإذن الله", "دفنّاها جنب ملخصات محدّش فتحها", "الدكتور بيعيّط على كتف سكشن الأشعة", "آخر كلامها كان: كنت لساته هبقى كبيرة"],
+["الشعلة هترجع لو جبت 85%.", "والمحاضرات اللي فاتت لساته مفتوحة، ماتخافش يا خوي.", "ذاكر وهنولّعها تاني.", "العزاء بعد المذاكرة مش قبلها.", "وماتنساش تذاكر قبل ما تعمل كمان محاولة.", "هنعمل لها ثلاثين بعد 85%."]],
+right:[["صح.","أيوه.","تمام.","ماشي.","جامد.","عدّت.","بص بجى،","هو إيه دا يا واد؟","احا،","لا لا لا،","مممم،","طيب،","صح 😳","أيوه إكده!","تمام التمام.","شاطر.","ماشي يا دكتور،","أحسنت،","مظبوط.","يا سلام،"],
+["الإجابة دي صح وأنا مش مبسوط","إنت جاوبت صح وده بيقلقني","السلايد كان معاك المرة دي","دا المستوى اللي أنا عايزه","معلومتك سليمة بالظبط","ماكنتش متوقع منك دا","جبتها من أول مرة من غير دوشة","الإجابة كاملة ومظبوطة","أنا شايف مجهود حقيقي هنا","المعلومة دي في السلايد فعلاً","الاختيار دا بتاع واحد مذاكر","إنت دلوك بتفكر مش بتخمّن","ولا غلطة في الجملة دي","مخك اشتغل على غير عادته","الإجابة دي سليمة ولا غلطة فيها","جبتها زي فيلم أشعة نضيف","إنت دلوأتي فاهم مش حافظ","المعلومة دي طالعة من مخك مش من الحظ","إكده بتبقى زي الـ detector بتلقط الصح","اختيارك دا بتاع واحد مركّز","شكلك قاعد على السلايد بقالك ساعة","دا رد طالب مش بيضيّع وقت","الإجابة دي بتتقدم في معرض الصح 🖼️","إنت لساته بتفاجئني بالمستوى دا","الصح جه من أول مرة وبدون مجاملة","نص الأسئلة كدا وهتبقى استشاري","دا شغل رجّالة يا خوي، كمّل","إجابة زي الفل وإنت لساته بتسخّن يا معلم","عاش يا ولدي، دا مخ بيشتغل مش بيتكيّف","إجابة زي الدهب يا ريّس، من غير غش","ماشي يا واد، بس بلاش تفتكر إنك بقيت الدكتور","الصح جه منك إنت المرة دي مش من الحظ يا بيه","دا مخ بيذاكر على الجمر مش بيخمّن","كفو يا معلم، الحركة دي مش من الحظ 🤌","فلّة جوي، كمّل يا ريّس","دا شغل مش NPC يا خوي","سيجما بجد، بس بعد الغدا 😂","أورا زيادة يا بيه، الإجابة صح ✅","الحكم بيراجع... والإجابة صح، كمّل يا واد"],
+["بس ماتتغرّش","كمّل قبل ما تغلط","لسّا فاضل أسئلة","مش هقولك برافو","وعيني عليك","ماتفتكرش إني نسيت غلطاتك","اهدى مفيش جايزة","استمر بجى","خلّي الحظ يكمل","دا مش آخر امتحان","بس ماتفتكرش إن الأصعب خلص","وده مش معناه إني بحبك","مستني الغلطة الجاية بفارغ الصبر","مش هتاخد جايزة، خد بس نقطة","فاضل ولسه 😏","ماتخليش الحماس يضيّع التركيز","هسجّلها وأكمّل بحذر","كدة كويس، كدة كويس","لساته بدري على الاحتفال","قبل ما تفرح السؤال الجاي أمكر"]],
+wrong:[["لا لا لا.","احا!","يا نهار.","اشخر على الإجابة دي.","استنى بس.","ياااه.","بص.","هوّ إيه دا يا ريّس؟","يا خبر.","لأ لأ.","أستغفر الله.","اااه.","يا لهوي!","غلط 😬","اهدا بس يا واد.","هاه؟!","ما شاء الله!","لا يا بيه،","كدة كمان؟","طيب إزاي؟"],
+["الاختيار دا ما لوش علاقة بالسلايد","إنت دوست وإنت نايم ولا إيه","في سلايد كامل بيجول عكس كدا","دا مش غلط، دا اختراع جديد في الأشعة","الإجابة دي كانت هتعمل اجتماع طارئ في اللجنة","إنت اخترت أبعد إجابة عن الحقيقة","دا تخمين من غير ولا ذرة مذاكرة","الورقة دي كانت هتتصحح بالقلم الأحمر كله","إجابتك مش في الكتاب ولا في السلايد ولا في الحلم","دا نوع من الأشعة لساته ما اتكشفش","المعلومة دي اتعرضت تلات مرات وإنت فاتتك","الإجابة دي تنفع في فيلم كوميدي مش في امتحان","إنت متأكد إنك حاضر المحاضرة دي","عينك زاغت على الاختيارات الغلط","السؤال كان سهل والإجابة جت أصعب","دي مش إجابة، دي محاولة هروب","إجابتك دي خارج الـ field تماماً","دا اختيار واحد مش واخد باله من السلايد","لو دا الـ AP يبقى الـ lateral هيبقى كارثة","إنت عملت exposure من غير ما تظبط الـ kVp","الإجابة دي فيها motion artifact واضح","دا الغلط اللي بيرجّع التصوير من الأول 🔁","اختيارك بعيد عن الصح بعد القاهرة عن أسوان","الصح كان جدام عينك واخترت أصعب طريق","كأنك سألت الحيطة وصدّقتها","الإجابة دي تتحط في متحف الأخطاء 🖼️","دي إجابة بتوجع الـ cortex 🧠","إنت متأكد إنك فتحت الشرح قبل السؤال؟","المحاضرة اتشرحت بالتفصيل وإنت لسّا مصمم","فيه فرق بين تخمين وانتحار علمي","الاختيار دا كان هيعدّي لو الامتحان كوميدي","دا مش غلطة، دا موقف ثابت 😤","يا بوي على الغلط! حتى الحيطة كانت هتجاوب أحسن منك","إجابتك دي جابتلي ضغط يا ولدي، ارجع للسلايد","دا غلط على الطريقة البحرية: بيغرق بس بيضحّك","يا خوي السلايد جدامك، إنت بتبص فين؟","اختيارك دا يتحط في كتاب أخطاء المنوفية","يا معلم، إجابتك رايحة في اتجاه والصح في اتجاه تاني ومفيش ميعاد يتقابلوا","دا غلط ما يتعملش حتى في الأفراح يا ريّس","الحكم بيراجع... والإجابة غلط ❌","أوفسايد بمللي يا خوي، بس لأ الإجابة غلط","إنت بقيت delulu يا واد، السلايد جدامك","دا Red Flag في إجابتك يا معلم 🚩","كبّر دماغك وارجع للسلايد يا ريّس","هتذاكر من بكرة صح؟ لأ يا ولدي من دلوك","مطنّش السلايد ليه يا بيه؟"],
+["ارجع للسلايد","راجع قبل ما نكمّل","كمّل بس ركّز","دا درس مجاني","هسامحك المرة دي","ماتعملهاش تاني","شغّل عقلك","ومع ذلك أنا بحبك","هنعدّيها وبعدين نتكلم","وعد مني هتفتكرها","رجّع السلايد من أوله","خد نفس وارجع للتفصيلة","الدرس دا مجاني المرة دي","ماتكررهاش وإلا هتحاسب","دا تحذير أخير. تقريباً.","قوم اغسل وشك وارجع","ركّز في الكلمات المفتاحية","هنعدّيها بس والله بقيت أراقبك","سجّلها في ورقة وماتنسهاش","ذاكر وارجع أقولك برافو"]],
+glee:[["ههههه 😂","يا سلام يا سلام!","أيوه! غلطت!","هاها، وقعت!","كنت مستني اللحظة دي 😈","أخيراً غلطة!","الله الله!","يا فرحتي!","بالظبط اللي كنت عايزه 🤣","ايوه كدة فرّحني!"],
+["غلطة بالجودة العالية دي تتعلّق في برواز","إنت اخترت أبعد إجابة عن الحقيقة بالمسطرة","السلايد كان قدامك ومع إكده روحت في الاتجاه المعاكس","دا مستوى مذاكرة بالنية بس","إجابة زي صورة أشعة مقلوبة ومتحركة","فيه ناس بتغلط، وفيه إنت بتبدع في الغلط","دا الغلط اللي بيتدرّس في كلية الغلط","دي إجابة تتحط تحت مجهر الضحك","اللجنة هتعمل لك بروفايل على الغلطة دي","الدكتور اتبسط وانت اتفضحت","أنا هحكيها في كل محاضرة بعد كدا","إجابتك دي تستاهل تصفيق حاد 👏","بتغلط بثقة غريبة، أنا معجب","الصح كان جنبك وإنت قفلت عليه الباب","إنت لساته فاكر إن دا اختيار معقول؟"],
+["ذاكر بجى يا خوي","ماتزعلش، أنا بتسلى","ارجع للسلايد وبطّل هزار","وده الروست بتاعك المجاني 🔥","هتفتكرها لحد الامتحان","دا درس مدفوع الأجر من حسابي","دلوك تعيّط ولا نكمل؟","كمّل بس بلاش تفرّحني تاني","مش هنسيها ليك أبداً","وده لسّا أول الغيث"]],
+calm:[["هههههه!","ايوه كدا!","كنت عارف!","شفت؟","وقعت أخيراً!","هاها!","استريح بجى.","دا اللي كنت مستنيه،","أيوه رجعنا،","الله!","هههههه 😂","أيوه كدا رجعنا!","وقعت!","كنت متأكد!","شفت؟","الله الله،","هاها 😏","أخيراً،"],
+["المعجزة خلصت يا معلم","كنت واثق إن الحظ مش هيكمل معاك","الغش ما بيكملش","ارجع لمستواك الحقيقي","كل دا تمثيل وبعدين تفضحنا بغلطة","السلسلة اللي بنيتها انهارت في ثانية","شايف؟ الصح كان بالصدفة","النار انطفت","مكنتش مصدّق إنك هتكمل أصلاً","سيبتك تحلم وخلاص صحيت","خلص السحر وانتهت الأسطورة","السلسلة دي كانت بالحظ وبس","كل دا كان إحماء قبل الغلطة","الغش المنظّم بيفتضح","المعجزة لقت نهايتها","كنت صابر عليك لحد ما تقع","الحظ سابك في الأمتار الأخيرة","رجعت لحجمك الطبيعي يا خوي","التمثيلية خلصت والستار نزل","كان لازم تقع وقعت"],
+["تعالى هزّقك بجى","وبعدين هنبدأ من الأول","استعد للروست","أنا هِنا كنت مستني","ماتزعلش دا الطبيعي","خلّينا نرجع للواقع","شد حيلك","الجولة الجاية على حسابي","دلوك نبدأ الروست بجد","استعد لجولة جديدة","ماتزعلش، أنا اللي بفرح","الخطوة الجاية على حسابك","رجعنا لحياتنا الطبيعية","خد نفس وتعالى","الشغل الحقيقي لسّا بيبدأ","خلّينا نرجع للمذاكرة"]]};
+const MO=["استنى... {n} صح ورا بعض؟","{n} إجابة صح ورا بعض!","إيه دا يا ولدي؟ {n} على التوالي!","{n}؟! إنت بتعمل إيه؟","واضح إن {n} إجابات صح مش صدفة.","هوّ دا الرقم {n} صح ورا بعض؟","أنا بعدّ... {n} صح!","استوووب. {n} صح.","{n} صح ورا بعض؟ اتأكد إنك مش بتغش.","يا نهار! {n} إجابة صح مرة واحدة!","إيه دا يا ولدي؟ {n} صح من غير ولا غلطة!","{n}... فين اللي كان بيغلط؟","أنا اتفاجئت: {n} صح ورا بعض.","مين دا؟ {n} على التوالي!","{n} صح ورا بعض؟ دا أورا يا معلم","{n} على التوالي، إنت مش NPC يا خوي","الحركة دي! {n} صح ورا بعض 🤌"];
+const MC=[
+["أنا بدأت أشك فيك","في حاجة غريبة بتحصل هنا","مش عارف أصدق ولا أكدّب","دا فوق المتوقع بصراحة","عينك بقت حادة فجأة","إنت بتذاكر في السر؟","مين اللي ساعدك؟","واضح إن في حاجة غريبة 🤨","أنا ببدأ أحترمك بس بحذر","مش بالصدفة دا","بقيت أراقبك بعين مفتوحة"],
+["إنت كنت فاتح الكتاب تحت الترابيزة؟","أنا شايف حاجة مش طبيعية","دا مش مستواك اللي أعرفه","في حد بيوشوشك الإجابات؟","هوّ إنت جايب الأسئلة من بدري؟","أنا مش مرتاح للموضوع دا","عيني عليك يا ولدي","هو إنت ماسك سلايدات في إيدك؟","في حد بيبعتلك الإجابات؟","أنا بدأت أجمع أدلة عليك","دا مش بيحصل في عائلتنا"],
+["إنت غشيت! أنا شايفك!","ورّيني إيدك الأول!","إنت مخبي ورقة في الكم!","أكيد في سماعة في ودنك!","الغش دا بيتعمل بشطارة!","هطلب تفتيش حالاً","دي سرقة علمية!","إنت أكيد في غش متطور!","إيدك بتتحرك بشكل مريب","هطلب تفتيش الكراس 🔍","الإجابات دي مش طبيعية!"],
+["أنا مش مصدق عيني، حد يطلبلي الإسعاف","قلبي وقف ثانية","دماغي هتقف","أنا هقع من الكرسي","حد يجيبلي كوباية مية","يا ربي أنا بحلم","ركبي بتخبط في بعض","أنا هقع! حد يلحقني","نبضي علي، حد يجيب إسعاف","وشي اتلون من الصدمة","دماغي وقفت من التحليل"],
+["خلاص أنا هسيب المهنة وأفتح كشك فول","أنا هقدّم استقالتي حالاً","هرجع أبيع جرجير في السوق","اتعلمت خمس سنين علشان دا؟","مش هقدر أكمل بعد النهارده","أنا هسافر وأعيش في الجبل","أنا أخدت قرار: هبقى حلاق","أنا هبيع الدكتوراه وأفتح محل عصير","أنا بجد هقعد في البيت","سيبوني أبيع بطاطا في الشارع","دي نهاية مسيرتي المهنية"],
+["دا مش طالب دا جوجل بيتنفس","إنت ذكاء اصطناعي متنكر","إنت أينشتاين جاي من المستقبل","السلايدات بتتكلم معاك مباشرة؟","إنت خريج قبل ما تبدأ","مخك دا يتباع في الصيدلية","إنت بتقرا أفكاري؟","إنت مخلوق من المستقبل","أكيد إنت متصل بالإنترنت جوا مخك","إنت موسوعة ماشية على رجلين","إنت أسطورة الأشعة 😮"],
+["أنا بعيّط... أمي كانت عندها حق","دموعي نزلت على لوحة المفاتيح","أنا مش قادر أوقف ضحك وعياط","بقيت أتكلم مع الحيطة","أنا بكلم الشاشة وبصرخ","ركبي سابتني وقعدت على الأرض","أنا فقدت النطق","دموعي نزلت من غير ما أحس","أنا فقدت الكلام والإحساس","أنا بعيّط ومش عارف ليه","أنا خلاص اتحولت لمشاعر"],
+["أنا اتجننت رسمي، سلّموني للمستشفى","قولوا للجنة النجاح للطالب دا فوراً","ضعوني في الحجز، الأمور خرجت عن السيطرة","خلاص أنا بقيت بقول كلام من غير معنى","فين رقم الطوارئ؟ أنا بتحول","أنا مش أنا، أنا دلوأتي علبة مناديل","الكون كله انهار على إجابة واحدة","خلاص أنا بقيت مجنون رسمي","اللجنة تتجمع حالاً","كل الأوراق تتسلّم للمستقبل","أنا هعمل احتفال وطني 🎉"]];
+const ME=[["ركّز معايا","هنشوف هتكمل ولا لأ","ماتفرحش جوي","أنا بتابعك","استمر بس بحذر","في حاجة مش مظبوطة","ركّز معايا شوية","لساته بدري عليك","هنشوف النهاية فين"],["اسندني","مش قادر أكمل","عاوز أقعد","أنا لساته مش مصدق","تعالى نتصالح","دا كتير عليا","مش قادر أنطق","اسند ضهري","دا فوق احتمالي"],["بس كمّل يا واد","أنا استسلمت","دا الاستسلام بعينه","شوف مين اللي بيحكم دلوك","أنا بقيت من جمهورك","ارحمني بجى","أنا من جمهورك","حد يصفّق له 👏","دا بجى تاريخ"]];
+const R={
+r:[["عين صقر!","شاطر!","مسكتها!","كشفتها!","بالظبط!","ممتاز يا مفتش،","يا سلام،","شغل نضيف،","صح عليك،","تمام التمام،","عين النسر 🦅","شاطر!","مسكتها!","كشفتك!","يا سلام،","جامد يا مفتش،","بالظبط،","ممتاز،"],
+["الغلطة ما قدرتش تستخبى منك","عينك لقطت التفصيلة الصغيرة","دا تركيز محترف","الرقم دا كان فخ وإنت عدّيت منه","فرّقت بين الأصلي والمزوّر","معلومة سليمة وإنت عارفها","اختياراتك النهارده بتتكلم","ولا حاجة بتعدّي من تحت إيدك","السلايد اتحط في دماغك صح","حاسّتك السادسة شغالة","الغلطة المزروعة ما قدرتش تستخبى منك","عينك لقطت اللي معظم الناس بتفوّته","دا تركيز طالب أشعة بجد","فرّقت بين الأصلي والمقلّد بسهولة","التفصيلة الصغيرة دي كانت فخ ونجوت","معلومة سليمة وإنت اتأكدت منها","دا حس مفتش جودة 🔍","السلايد محفور في دماغك صح","ولا رقم بيعدّي من قدامك","مخك لقط الاختلاف في ثانية","عين صقر يا خوي، الغلطة ما فلتتش منك","مفتش جدع، بتشم الغلطة من بعيد يا معلم","دا حس واحد بيدوّر على إبرة في كوم قش وجابها","كفو يا مفتش، عينك فلّة","الحكم بيراجع... والغلطة اتمسكت ✅","أورا مفتش جودة يا معلم 😎"],
+["كمّل وماتبطّلش","الجاي أصعب","استريح ثانية وكمّل","احتفظ بالمستوى دا","هنشوف هتفضل كدة ولا لأ","دي نقطة ليك","خد نفس وكمّل","ماتنساش تفتخر بنفسك شوية","الجاي أصعب بكتير","ماتبطّلش دلوك","كمّل بنفس المستوى","دي نقطة ليك","استريح ثانية وكمّل","هنشوف هتفضل كدا","ماتخليش الغرور يدخل","خد نفس وكمّل 😎"]],
+m:[["إيه دا يا خوي؟!","فاتتك!","يا بوي!","أوبا،","استنى بس،","هاه؟!","للأسف،","مممم،","يا عيني،","فين عينك؟","أوبا!","ياااه،","فاتتك إكده؟","آه يا عيني،","للأسف،","استنى،","في إيه؟","أوه،"],
+["التفصيلة اتغيرت جدام عينك وعدّيت عليها","الرقم المزوّر عدّى بسلام بسببك","المجرم هرب من تحت إيدك","في كلمة اتبدّلت وإنت مش واخد بالك","المعلومة دي اتلعب فيها وإنت صدّقتها","وقعت في الفخ بكل براءة","النص دا مش زي السلايد وإنت قلت تمام","الغلطة كانت واضحة زي الشمس","إنت بصّيت عليها وماشفتهاش","اتخدعت بسهولة","مراجعة السلايد كانت هتنقذك","الغلطة دي كانت متنكرة بس مش جوي","الغلطة دي كانت قدامك زي الشمس","اتلعب في الرقم وإنت ماحستش","الفخ دا نجح معاك بالكامل","وقعت في المصيدة ببراءة","كلمة واحدة اتبدلت وفاتتك","المزوّر هرب من جدام عينك","السلايد بيجول حاجة تانية ومحدّش ركّز","إنت بصّيت وما شفتش 🙈","الأرقام كانت بتصرخ وإنت ما سمعتش","المعلومة دي اتغيّرت بذكاء","كنت محتاج تبص مرتين","الغلطة دي كانت لابسة تنكر وعدّت"],
+["ركّز في الأرقام","قارن بالأصل","جرّب تاني","بالمرة الجاية هتلحقها","اقرا الجملة بالراحة","ماتصدّقش أي حاجة","شكّ في كل حاجة","اتعلم من الفخ","قارن بالأصل بالراحة","ركّز في الأرقام والوحدات","المرة الجاية تلقطها","ماتصدّقش أي حاجة بسهولة","اقرا بالراحة","دي قصة هتفتكرها","جرّب تاني وبعدين نتكلم","اتعلم من الفخ"]],
+f:[["إنذار كاذب!","هدّي اللعب،","لا يا خوي،","فين الغلطة بالظبط؟","بتشوف أشباح!","هو إيه اللي شكّك؟","بس بس بس،","اتسرّعت،","دي سليمة!","استنى يا مفتش،","إنذار كاذب 🚨","اهدى يا مفتش،","لا يا معلم،","هوّ فين الغلطة؟","بتشوف أشباح 👻","استنى بس،","ماكانش في داعي،","طيب إزاي؟"],
+["المعلومة دي صح وإنت اتهمتها ظلم","ماكانش فيه أي غلطة هِنا","إنت اتهمت بريء","السلايد بيجول نفس الكلام بالظبط","الجملة دي أصلية مية في المية","شكّك زيادة عن اللزوم","اللي اتغيّر هو مزاجك مش المعلومة","بتخترع غلطات من دماغك","ثقتك في المحاضرة تحت الصفر","شفت غلطة مش موجودة","دي من السلايد حرفياً","إنت بتدوّر على مشكلة في مكان مفيش فيه","المعلومة دي صح وإنت اتهمتها ظلم","مفيش غلطة هنا أصلاً","السلايد بيجول نفس الكلام حرفياً","شككت في بريء","الجملة دي أصلية","اللي اتغير مزاجك مش المعلومة","ثقتك في المحاضرة محتاجة تتصلّح","شايف عدو في كل رقم","دا مش فخ، دا كلام سليم","إنت متوتر وشايف مشاكل مش موجودة","الرقم زي ما هوّ في المحاضرة","اتسرعت في الحكم"],
+["ثق في اللي ذاكرته","راجع الأصل","ماتدخلش في ظنون","هتبقى أحسن","خد نفس","قول: أنا اتسرعت","كمّل وماتشكش","الدرس الجاي: الثقة","ثق في اللي ذاكرته","راجع الأصل قبل ما تشك","مش كل حاجة فخ","خد نفس وكمّل","قول: أنا اتسرعت","الدرس الجاي: الثقة","ماتبقاش تشكاك","وبعدين هتتعود"]]};
+return{
+ doc:function(cat){const b=D[cat];return gen("d_"+cat,b[0],b[1],b[2])},
+ fun:function(n){const b=D.fun;return gen("d_fun",b[0],b[1],b[2],function(o){return o.replace(/\{n\}/g,n)}).replace(/\{n\}/g,n)},
+ next:function(hot){const b=hot?D.nextm:D.next;return gen(hot?"d_nextm":"d_next",b[0],b[1],b[2])},
+ open:function(){const b=D.open;return gen("d_open",b[0],b[1],b[2])},
+ glee:function(){const b=D.glee;return gen("d_glee",b[0],b[1],b[2])},
+ calm:function(){const b=D.calm;return gen("d_calm",b[0],b[1],b[2])},
+ melt:function(m,n){const l=Math.min(m,7),e=ME[l<3?0:l<6?1:2];return gen("d_melt"+l,MO,MC[l],e,function(o){return o.replace("{n}",n)})},
+ err:function(k){const b=R[k];return gen("e_"+k,b[0],b[1],b[2])},
+ sizes:function(){const s={};Object.keys(D).forEach(function(k){s["doctor_"+k]=D[k][0].length*D[k][1].length*D[k][2].length});for(let l=0;l<8;l++)s["doctor_melt"+l]=MO.length*MC[l].length*ME[l<3?0:l<6?1:2].length;Object.keys(R).forEach(function(k){s["mistake_"+k]=R[k][0].length*R[k][1].length*R[k][2].length});return s}}
+})();
+
+/* ---------- doctor voice (Fenrir clips) ---------- */
+window.VX=(function(){
+const T={"G01": "هههههه! يا سلام يا سلام!", "G02": "أخيراً غلطة!", "G03": "كنت مستني اللحظة دي.", "G04": "هاها، وقعت!", "G05": "أيوه! غلطت!", "G06": "الله الله! بالظبط اللي كنت عايزه!", "G07": "يا فرحتي! غلطة بجودة عالية!", "G08": "ايوه كدة فرّحني!", "G09": "هههه! شفت؟ شفت؟", "G10": "دا أنا مبسوط جوي دلوك!", "A01": "غلطتين ورا بعض؟ أنا بدأت أتعصب!", "A02": "تلاتة غلط ورا بعض! أنا هتجنن!", "A03": "أربعة؟! مفيش فايدة فيك!", "A04": "كل غلطة بتقصّر عمري!", "A05": "اشخر على الإجابة دي!", "A06": "أنا مش مصدق! ازاي؟!", "M3a": "استنى... تلاتة صح ورا بعض؟", "M3b": "إيه دا يا ولدي؟ دا مش بالصدفة!", "M4a": "أنا بدأت أشك فيك... إنت بتذاكر في السر؟", "M4b": "مين اللي ساعدك؟ جول الحقيقة!", "M5a": "إنت غشيت! أنا شايفك!", "M5b": "ورّيني إيدك الأول!", "M6a": "أنا مش مصدق عيني! حد يطلبلي الإسعاف!", "M6b": "جلبي وقف ثانية!", "M7a": "خلاص أنا هسيب المهنة وأفتح كشك فول!", "M7b": "أنا هقدّم استقالتي حالاً!", "M8a": "دا مش طالب! دا جوجل بيتنفس!", "M8b": "إنت أينشتاين جاي من المستقبل!", "M9a": "أنا بعيّط... أمي كانت عندها حق!", "M9b": "أنا مش قادر أوقف ضحك وعياط!", "M10a": "أنا اتجننت رسمي! سلّموني للمستشفى!", "M10b": "قولوا للجنة النجاح للطالب دا فوراً!", "R01": "صح... ماتتعودش على المدح دا.", "R02": "تمام. دا المستوى اللي أنا عايزه.", "R03": "عدّت. كمّل قبل ما تغلط.", "R04": "ماشي ماشي، ولا غلطة. المرة دي بس.", "R05": "حلو. اهدى بجى مفيش داعي تتفاخر.", "R06": "صح... بس لسّا مش مبسوط.", "C01": "هههههه! كنت عارف إنك هتقع!", "C02": "المعجزة خلصت يا معلم!", "C03": "هاها! الغش ما بيكملش!", "C04": "أيوه إكده رجعنا للطبيعي.", "F01": "عدّيت بتفوق. أنا مبسوط على غير العادة!", "F02": "نتيجة ممتازة! هبقى مضطر أغيّر رأيي فيك.", "F03": "عدّيت... بالعافية.", "F04": "على الحافة. خطوة غلط كمان كنت هتقع.", "F05": "رسبت. روح ذاكر وارجع.", "F06": "النتيجة دي محتاجة مراجعة جدية، مش دعاء.", "F07": "صفر؟! دي مش نتيجة، دي بيان صحفي!", "F08": "دا مش امتحان، دا تمرين على الغلط بالظبط!"};
+
+const muted=false;
+const last={};
+function pick(ids,grp){if(muted)return null;ids=ids.filter(function(i){return T[i]});if(!ids.length)return null;const g=grp||ids.join();let c=ids.filter(function(i){return i!==last[g]});if(!c.length)c=ids;const id=c[Math.floor(Math.random()*c.length)];last[g]=id;return {id:id,t:T[id],play:function(){play(id)}}}
+function play(){} function ids(re){return Object.keys(T).filter(function(i){return re.test(i)})}
+return{pick:pick,ids:ids,muted:function(){return false},
+ angry:function(w){return w<=2?["A01"]:w===3?["A02","A05"]:w===4?["A03","A06"]:["A04"]},
+ melt:function(n){const k=Math.max(3,Math.min(10,n));return["M"+k+"a","M"+k+"b"]},
+ vv:function(D,cat,msg){if(!D.vv){D.vv=pick(this.verdict(cat),"v"+cat)||{};}return D.vv.t||msg},
+ verdict:function(cat){return cat==="top"?["F01","F02"]:cat==="pass"?["F03","F04"]:cat==="low"?["F05","F06"]:["F07","F08"]}}
+})();
+/* ---------- Jino Lab stage 2 ---------- */
+(function(){
+
+function Z2(){const L=S.lab||(S.lab={});if(!L.s2)L.s2={};const z=L.s2;if(!z.ach)z.ach={};if(!z.mock)z.mock={};if(!z.xp)z.xp=0;if(!z.name)z.name="";if(!z.err)z.err={};return z}
+function lecsOf(sj){return builtLecs(sj)}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function strip(h){return h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}
+function sname(s){return SUBJECTS[s].name}
+function qpool(sj){const r=[];lecsOf(sj).forEach(l=>DATA[l].quiz.forEach((q,i)=>r.push({lid:l,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:l+"|q|"+i})));return r}
+function rpool(sj){const r=[];lecsOf(sj).forEach(l=>DATA[l].recall.forEach((q,i)=>r.push({lid:l,i:i,q:q.q,ans:q.a,w:q.w,k:l+"|r|"+i})));return r}
+function addXP(n){Z2().xp+=n;save()}
+function ach(k,v){const z=Z2();if(v===undefined)v=1;if((z.ach[k]||0)<v)z.ach[k]=v;save()}
+function subjBtns(fn){return `<div class="lgrid">`+SUBJ.map(s=>`<button class="lbtn" onclick="${fn}('${s}')">${SUBJECTS[s].short}</button>`).join("")+`</div>`}
+let TM2=0;function stopT(){clearInterval(TM2);TM2=0}
+/* ===== levels & badges (#20) ===== */
+const LV=[[0,"طالب مستجد 🐣","لسّا بتدوّر على قاعة المحاضرة"],[30,"متدرب أشعة 🔰","بتمسك الكاسيت بإيدين بترتعش"],[100,"فني تحميض 🧪","ريحتك بقت زي الـ developer"],[200,"صايع أشعة 😎","عارف الـ kVp بس لساته بتغلط في الـ mAs"],[350,"فني أشعة 🩻","المرضى بدأوا يسمعوا كلامك"],[550,"أخصائي 📚","الدكاترة بقوا يسلّموا عليك من بعيد"],[800,"استشاري 🧠","بتتكلم بإنجليزي مش مفهوم وناس بتصدّقك"],[1100,"بروفيسور الأشعة 🎓","الطلبة بتخاف منك ومن الاسكرين"],[1500,"أسطورة الأشعة 👑","الأشعة نفسها بتطلب رأيك"],[2000,"عفريت الأشعة 👻","بتشوف العظام من غير جهاز، ومحدّش عارف إزاي"]];
+const SPD=[[0,"سلحفاة 🐢"],[5,"ماشي 🚶"],[10,"جري 🏃"],[15,"سريع ⚡"],[20,"صاروخ 🚀"],[30,"برق ⚡⚡"]];
+function totals(){const L=S.lab||{},srs=L.srs||{};let c=0;const subs={};Object.keys(srs).forEach(k=>{const e=srs[k];c+=e.a-e.w;subs[k.split("|")[0].replace(/\d+$/,"")]=1});const z=Z2();const b=Math.max.apply(null,[0].concat(Object.keys(L.best60||{}).map(k=>L.best60[k])));return{c:c,xp:c+z.xp,best:b,subs:Object.keys(subs).length}}
+const BADGES=[
+ ["أول 10 صح","10 إجابات صح",t=>t.c>=10],["100 إجابة صح","100 إجابة صح",t=>t.c>=100],["500 إجابة صح","500 إجابة صح",t=>t.c>=500],
+ ["⚡ 10 في دقيقة","10 صح في تحدي الـ60 ثانية",t=>t.best>=10],["🚀 20 في دقيقة","20 صح في تحدي الـ60 ثانية",t=>t.best>=20],
+ ["كل المواد","جاوب في المواد الخمسة",t=>t.subs>=5],
+ ["📝 خلصت امتحان","امتحان تجريبي كامل",t=>Z2().ach.mock>=1],["🎯 امتحان 80%+","درجة 80% أو أكتر في امتحان تجريبي",t=>Z2().ach.mock80>=1],
+ ["🕵️ مناظرة نضيفة","10/10 في مناظرة الغلطة",t=>Z2().ach.errPerfect>=1],["👨‍⚕️ عدّيت الدكتور","عدّيت امتحان الدكتور الغاضب",t=>Z2().ach.docPass>=1]];
+function lvlCard(){
+ const t=totals();let li=0;LV.forEach((x,i)=>{if(t.xp>=x[0])li=i});
+ const cur0=LV[li],nxt=LV[li+1],pc=nxt?Math.round((t.xp-cur0[0])/(nxt[0]-cur0[0])*100):100;
+ let si=0;SPD.forEach((x,i)=>{if(t.best>=x[0])si=i});
+ let h=`<div class="card lab-lvl"><h3 style="margin-top:0">🏅 مستواك وأوسمتك</h3><div class="lvbig"><b>المستوى ${li+1}</b> · ${cur0[1]}</div><div class="small" dir="rtl" style="margin:2px 0 6px">${cur0[2]}</div><div class="bar"><div style="width:${pc}%"></div></div><div class="small" dir="rtl">${t.xp} نقطة${nxt?" · باقي "+(nxt[0]-t.xp)+" على "+nxt[1]:" · وصلت لآخر مستوى"}</div><div class="small" dir="rtl" style="margin-top:6px">مستوى السرعة: <b>${SPD[si][1]}</b> (أفضل تحدي 60 ثانية: ${t.best})</div><div class="small" dir="rtl" style="margin-top:4px">النقط = إجاباتك الصح + نقط الألعاب. الأوسمة بتتفتح لوحدها.</div><div class="bgrid">`;
+ BADGES.forEach(b=>{const on=b[2](t);h+=`<div class="badge ${on?"on":""}" title="${b[1]}"><b>${b[0]}</b><span>${on?"✅":b[1]}</span></div>`});
+ return h+`</div></div>`}
+/* ===== angry doctor (#7) ===== */
+const LINES={
+ right:["صح... ماتتعودش على المدح دا.","أيوه كدة! كنت هتسمع مني لو غلطت.","إجابة محترمة. أنا مصدوم زيك.","تمام. دا المستوى اللي أنا عايزه كل مرة مش مرة كل ميت سنة.","صح، بس أنا لسّا مش مبسوط، فاضل أسئلة.","حلو. اهدى بجى مفيش داعي تتفاخر.","عدّت. كمّل قبل ما تغلط.","صح! 😳 مين ساعدك؟ اعترف.","إجابة سليمة. هسجلها في التاريخ وأنساها.","ماشي ماشي، ولا غلطة. المرة دي بس.","أيوه! شوفت لمّا بتذاكر بتحصل إيه؟ 📚","صح. الواد طلع بيفهم! بس مش هتتفلّح.","تمام. هتخليني أبتسم وده غلط في مهنتي. 🙂","صح، وأنا كنت مجهّز الروست بالفعل. ضيعت عليا شغلي.","دي حتى أنا كنت هغلط فيها. كمّل.","إجابة نضيفة زي فيلم أشعة من غير artifacts. ✨","كدة بجى! الـ kVp بتاعك مظبوط النهاردة.","صح. لساته الأسئلة الجاية أصعب، ماتفرحش.","بدأت أحترمك. لا تضيّع الاحترام دا في السؤال اللي بعده.","صح تاني؟ 🤔 هراجع الكاميرات.","عدّت من غير جراح. شاطر.","ولا غلطة، كأنك عارف الأسئلة. أنا مراقبك على فكرة. 👀","دي إجابة دكتور مش طالب. ماتزعلش، دا مدح.","صح. اتأكد إنك ما اتعودتش، الامتحان الحقيقي مفيهوش مجاملات.","مظبوط. دا الـ contrast اللي كنت عايزه.","أيوه يا معلم! بس ماتفتحش صدرك، لساته بدري.","جميل. أنا هسكت دلوأتي قبل ما أمدحك أكتر."],
+ part:["نص إجابة... زي ورقة امتحان نص مليانة بالظبط.","قربت، بس «قربت» ما بتجيبش درجات.","ناقصك كلمات أساسية. الإجابة دي كوباية شاي نص مليانة.","فاضل شوية، ماتقفش عند أول سطر زي كل مرة.","إنت عارف الموضوع من بعيد لبعيد. قرّب.","نص الإجابة وصلت، والنص التاني راح فين؟ 🧐","زي فيلم متعرّض نص نص. شوفت المعلومة بس مش كاملة.","قربت يا خوي، بس «قربت» في الأشعة بتعيد التصوير. 🔁","جزء صح وجزء ضايع. زي الـ collimation الغلط، قصّيت المهم.","ماسك طرف الخيط بس سايب الباقي.","إجابة بنص جهد. الدرجة هتبقى بنص حظ.","ناقصك التفصيلة اللي بتفرّق بين ناجح وراسب.","مش غلط، بس مش مكتمل. زي الشاي من غير سكر. ☕","كمّلها! وقفت عند الجزء السهل وسبت الصعب.","عارف الكلام، بس مش عارف تكمله. ارجع للسلايد.","خدت نص الدرجة بالعافية. اطلب الباقي من المذاكرة.","صح بس ناقص، وده أخطر نوع من الغلط. ⚠️","إجابة معاها نية طيبة، ومحتاجة معلومة كمان.","كنت قريب لدرجة إني سمعت الإجابة. بس ماقلتهاش."],
+ wrong:["الاختيار دا ما لوش علاقة بالسلايد، كأنك دوست وإنت نايم.","دا مش غلط بس، دا اختراع جديد في علم الأشعة!","لو الإجابة دي اتعرضت على اللجنة هيعملوا اجتماع طارئ.","في سلايد كامل بيقول عكس كدة. اتفرجت عليه؟","الإجابة دي خدت وقتها بس ما خدتش الصح.","غلط! 😬 دي حتى الـ cassette مش هتنقذك.","الإجابة دي خارج الـ field تماماً. 📐","إنت قلت إيه؟! دا أنا لازم أقعد.","الصح كان قدامك والغلط كان أقرب لإيدك. اخترت الأسهل.","لأ لأ لأ. ارجع للسلايد وابدأ من الأول.","دا مش غلط عادي، دا غلط بجودة عالية. 🏆","إجابة زي صورة فيها motion، مش فاهم حاجة منها.","حتى لو خمّنت كان الاحتمال أحسن من كدا.","الاختيار دا بعيد عن الصح بعد القاهرة عن أسوان.","لو دا الـ AP يبقى الـ lateral بتاعك هيبقى كارثة. 😵","أنا مش زعلان. أنا مصدوم بس. فرق كبير.","الإجابة دي تتحط في متحف الأخطاء. 🖼️","مين قالك إكده؟ قوله إنه كداب.","قلب الإجابة على وشها وهتلاقي الصح. حرفياً.","فاضل تذاكر الموضوع دا من أول سطر. أنا بتكلم جد.","غلط! بس ماتحزنش، أهم حاجة ماتكررهاش. 🙃","الكتاب مفتوح قدامك ومع كدة غلطت؟ دا إنجاز.","الإجابة دي سببت لي ألم في الـ cortex. 🧠","دا اختيار من يطلّع الـ exposure من غير ما يضبط الـ kVp.","عملت العكس بالظبط. على الأقل ثابت على موقفك."],
+ empty:["سيبت الورقة فاضية؟ على الأقل اكتب اسمك!","الصمت مش إجابة يا خوي.","وده رد فعل مين؟ اكتب حاجة.","ورقة بيضا؟ دا مش امتحان، دا لوحة فنية. 🎨","ماجاوبتش؟ حتى التخمين كان هيدّيك فرصة 25%.","الصمت مش إستراتيجية. اختار حاجة.","فين الإجابة؟ ضاعت في الطريق؟ 🚶","سكتّ؟ الأسئلة مش هتتخلّص لو ما جاوبتش.","ولا حرف. دا أنا اللي اتعبت.","حتى قلم الرصاص كان هيتكسف."],
+ self1:["بتقول إنك عرفتها؟ ماشي، هصدقك المرة دي.","صح بحسب كلامك. أنا هعدّيها بس عيني عليك.","قلت إنك عارفها، وأنا هديك فرصة أثبت. 👀","ثقة عالية. هنشوف لو هتفضل كدة.","عارفها؟ تمام. خلّي لسانك ما يسبقش مخك.","ماشي، سجلتها صح. وعيني عليك لآخر سؤال.","ثقتك حلوة، بس الأرقام هي اللي بتتكلم.","صح من عندك. إن شاء الله مش هتفضحنا."],
+ self0:["اعترفت إنك غلطت. الصراحة أول خطوة، التاني المذاكرة.","غلط وبتعترف؟ احترمت الصراحة، مش الإجابة.","اعترفت بالغلط وده نادر. 🙌 دلوك ذاكر.","الصراحة جميلة، بس مش هتنجّحك.","غلط وبتقول؟ دا أنا اتأثرت. بس بردو غلط.","إنت أمين مع نفسك، كمّل وذاكر السلايد دا.","ماشي، عرفت إنك مش عارف. نص الطريق خلص.","احترمت إنك ما خمنتش. ارجع للمحاضرة بجى. 📖"]};
+const FINAL={top:["عدّيت بتفوق. حاسس إنك اتجهزت؟ لأ دا أنا اللي مبسوط على غير العادة.","نتيجة محترمة. ماتخليش دا يعمل لك غرور.","نتيجة ممتازة. هبقى مضطر أغيّر رأيي فيك. شوية. 😤","عدّيت بامتياز. الدكتور مبسوط، وده نادر زي كسر خفي.","مستواك النهاردة عالي. ماتنساش تذاكر بكرة كمان.","دا أداء طالب مجتهد، مش واحد بيجرّب حظه. 👏","كدة في الأمان. بس الامتحان الحقيقي أصعب."],pass:["عدّيت... بالعافية. مش هديك لقب الفنان.","عدّيت، بس لسّا في ثغرات. روح اقفلها.","عدّيت بس بصعوبة، زي مريض بيتحرك أثناء الأشعة.","ناجح، بس ناقص تدعيم. ارجع للغلطات. 📝","على الحافة. خطوة غلط كمان كنت هتقع.","أداء مقبول. المقبول مش اللي هيجيبك الأولى.","عدّيت. ماتحتفلش، ذاكر الأجزاء اللي ضاعت."],low:["رسبت. روح راجع وارجع، ومعاك قلم المرة الجاية.","النتيجة دي محتاجة مراجعة جدية، مش دعاء.","رسبت. طبيعي، أي مهنة فيها بداية. 😬 بس ذاكر.","نتيجة ضعيفة. الحل مش الحظ، الحل السلايدات.","الدرجة دي مش نهاية الدنيا، بس بداية المذاكرة. 📚","محتاج جلسة مراجعة كاملة وبعدها نجرب.","ارجع للمحاضرة وماتقفلش الكتاب قبل ما تفهم."],zero:["دا مش امتحان، دا تمرين على الغلط بالظبط! ابدأ من السلايد الأول.","صفر؟! دي مش نتيجة، دي بيان صحفي. 😵 ابدأ من الصفر فعلاً.","صفر كامل. على الأقل ما غشّيتش.","دا مش امتحان، دا استكشاف. المحاضرة محتاجة قراءة من أول."]};
+function pickL(cat){DR.bag=DR.bag||{};const L=LINES[cat];if(!DR.bag[cat]||!DR.bag[cat].length){let b=shuf(L.map((_,i)=>i));if(L.length>1&&b[b.length-1]===DR.last[cat])b.unshift(b.pop());DR.bag[cat]=b}const i=DR.bag[cat].pop();DR.last[cat]=i;return L[i]}
+const MELT=["استنى... دي تالت إجابة صح ورا بعض. إنت بتعمل إيه؟","رابعة صح؟! أنا بدأت أشك فيك... إنت كنت فاتح الكتاب تحت الترابيزة؟","خامسة! إنت غشيت! أنا شايفك! ورّيني إيدك!","سادسة صح ورا بعض... أنا مش مصدق عيني. حد يطلبلي الإسعاف.","سابعة؟! خلاص، أنا هسيب المهنة وأفتح كشك فول!","ثامنة!!! أنا بتكلم مع إيه؟ دا مش طالب، دا جوجل بيتنفس!","تاسعة... أنا بعيّط. أمي كانت عندها حق، كان لازم أبقى حلاق.","عاشرة!!! أنا اتجننت رسمي. سلّموني للمستشفى وقولوا للجنة النجاح للطالب دا!"];
+const MELTF=["😳","🤨","😤","🤯","😵‍💫","🤪","😭","🫠"];
+const CALM=["هههههه! كنت عارف إنك هتقع! المعجزة خلصت يا معلم.","أيوه كدة رجعنا للطبيعي. كنت واثق إن الحظ مش هيكمل معاك.","هههه شوفت؟ الغش ما بيكملش. ارجع لمستواك الحقيقي.","كنت عارف! كل دا تمثيل وبعدين تفضحنا بغلطة. تعالى هزّقك بقى."];
+let _bags={};function bagPick(n,L){const b=_bags[n]=_bags[n]&&_bags[n].length?_bags[n]:shuf(L.map((_,i)=>i));return L[b.pop()]}
+const ERR_R=["ماشي، عينك حلوة. بس ماتتغرّش.","صح. أنا محترمك... شوية.","جامد، ولا رقم فات عليك. كمّل.","تمام. شكلك فعلاً مذاكر المرة دي.","جامد، ما فاتكش حاجة. ماتفرحش جوي. 😏","عينك زي الـ detector، بتلقط أي تغيير.","دا أنا لو غيّرت الرقم بالليل كنت هتلاقيه. كمّل.","صح. دا اللي بيسموه تركيز. 🔍","احترمت دقتك. استمر.","مظبوط. معلومة سليمة وإنت عارف.","شاطر. لسّا المعلومات الجاية أمكر. 😈","نظرتك حادة النهاردة، مين شرب قهوة؟ ☕","صح. بس ماتحسبش نفسك مفتش جودة.","تمام. الفخ دا كان سهل، الجاي لأ."];
+const ERR_MISS=["ازاي ماشفتهاش؟! الرقم كان متغير وعامل زي الشمس!","قلت «صح» على معلومة متغيرة؟ دا أنا اللي اتغيرت من الصدمة.","فاتتك الغلطة وإنت بتبص عليها! نضّف نضارتك.","وقعت في الفخ ببراءة الأطفال. الرقم اتغير يا واد.","الرقم كان متغيّر وإنت عدّيت عليه كأنه مش موجود! 🙈","فاتتك؟ دي كانت جدام عينك زي الشاشة المضيئة.","وقعت في الفخ. حط عينك على الأرقام بالذات.","قلت «صح» لمعلومة غلط؟ دا أنا اللي اتصدمت.","الأرقام بتتغير وإنت بتقرأ زي الجريدة. ركّز! 📰","اتخدعت بسهولة. المحاضرة مش بتقول إكده.","غلطة سهلة وفاتتك. ارجع للسلايد وشوفها.","عدّى الغلط من تحت إيدك. حاول تاني. 😬","كنت محتاج تبص مرتين. الرقم متغير يا واد.","الغلطة اتمدّدت قدامك وإنت قلت ماشي!","فخ كلاسيكي ونجح. النهاردة بس.","نضارتك محتاجة ضبط. أو مخك. 🤓"];
+const ERR_FALSE=["المعلومة سليمة وإنت قلت فيها غلط؟ بتتخيل غلطات من نفسك!","إنذار كاذب! المعلومة تمام وإنت اللي مش تمام.","شككت في معلومة صح؟ ثقتك في المحاضرة تحت الصفر.","لأ دا انت بتشوف أشباح في الأرقام. المعلومة سليمة.","إنذار كاذب! المعلومة تمام وإنت شككت. 🚨","ماتشككش في كل حاجة، المحاضرة صح هنا.","اتخيلت غلط مش موجود. ركّز على اللي في السلايد.","المعلومة دي سليمة. إنت بتشوف أشباح. 👻","شكيت في الصح؟ ثقتك محتاجة شوية مذاكرة.","دا مش غلط، دا نفس الرقم اللي في المحاضرة.","كنت متوتر وشايف عدو في كل رقم. اهدى. 😮‍💨","ماتبقاش أكتر نظام شك من اللازم.","غلطة عكسية: المعلومة صح وإنت قلت غلط.","شكلك قررت إن كل حاجة فخ. مش كل حاجة. 🕵️"];
+const ANGRY=["😏","😈","🤬","👹","💀"];const FREAK=["😳","🤨"];
+const ANGRY_L=["غلطتين ورا بعض؟ أنا بدأت أتعصب! 😤","تلاتة غلط ورا بعض!! أنا هتجنن 🤬","أربعة؟! مافيش فايدة فيك!!! 👹","كل غلطة بتقصّر عمري 💀"];
+const MOOD=["😡","😠","😐","🙂","😊"];
+let DR=null;window.__DR=function(){return DR};
+window.labDoc=function(sj){const p=shuf(qpool(sj)).slice(0,8);if(!p.length){alert("مفيش أسئلة للمادة دي");return}DR={sj:sj,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:LG.open(),done:false,last:{}};goLabTo("lab2:doc")};
+function docView(){
+ if(!DR)return `<div class="card center">مفيش جلسة.</div>`;
+ if(DR.done){if(DR.lid)return lecDocDone();const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=VX.vv(DR,cat,bagPick("fin_"+cat,FINAL[cat])),pass=r>=0.6;
+  return `<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><img class="stk-react" src="${DR.fin=DR.fin||(pass?stkPick(true):stkAny())}" alt=""><button class="btn" onclick="labDoc('${DR.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`}
+ const it=DR.q[DR.k];
+ let h=`<div class="card"><div class="docrow"><div class="docface${DR.melt?" melt":""}${DR.glee?" glee":""}">${DR.face||MOOD[DR.mood]}</div><div class="docbub" style="text-align:center"><img class="stk-react" style="margin:0 auto" src="${DR.rs=DR.rs||stkAny()}" alt=""></div></div><div class="small">سؤال ${DR.k+1}/${DR.q.length}${DR.lid?"":" · "+DATA[it.lid].lec}</div><div class="q" style="margin-top:8px">${it.q}</div>`;
+ it.o.forEach((op,i)=>{let c="opt";if(DR.lock){if(i===it.a)c+=" ok";else if(i===DR.sel)c+=" bad"}h+=`<button class="${c}" ${DR.lock?"disabled":""} onclick="labDocAns(${i})">${op}</button>`});
+ if(DR.lock){const ok=DR.sel===it.a;h+=`<div class="fb ${ok?"ok":"bad"}">${ok?"✅ Correct":"❌ Not quite"}<span class="ar">${it.w||""}</span></div><button class="btn" onclick="labDocNext()">${DR.k>=DR.q.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+
+window.labDocAns=function(i){if(!DR||DR.lock)return;const it=DR.q[DR.k],ok=i===it.a;DR.lock=true;DR.sel=i;DR.stk=ok?stkPick(true):stkAny();if(!ok&&DR.miss)DR.miss.push(it);if(window.labRec)labRec(it.k,ok);if(window.__trapRec)window.__trapRec(it.k,i,ok);logAct("q",ok,it.lid);
+ const was=DR.streak||0;if(ok){DR.pts++;DR.mood=Math.min(4,DR.mood+1);DR.streak=was+1;DR.wrun=0}else{DR.mood=Math.max(0,DR.mood-1);DR.streak=0;DR.wrun=(DR.wrun||0)+1}DR.say=LG.doc(ok?"right":"wrong");DR.face=null;DR.melt=false;DR.glee=false;
+ if(ok&&DR.streak>=3){const m=Math.min(DR.streak-3,7);DR.say=LG.melt(m,DR.streak);DR.face=MELTF[m];DR.melt=true}
+ else if(!ok){const w=Math.min(DR.wrun,5);DR.face=ANGRY[w-1];DR.glee=true;DR.say=(was>=3?LG.calm()+" ":"")+LG.glee()+" "+LG.doc("wrong");if(w>=2)DR.say=ANGRY_L[Math.min(w-2,3)]+" "+LG.glee()}
+
+ {let c=null;const V=window.VX;if(V){if(ok&&DR.streak>=3)c=V.pick(V.melt(DR.streak),"melt"+DR.streak);else if(ok){if(Math.random()<.5)c=V.pick(V.ids(/^R/),"right")}else{const w=DR.wrun;if(w>=2)c=V.pick(V.angry(w),"ang"+w);else if(was>=3&&Math.random()<.5)c=V.pick(V.ids(/^C/),"gotcha");else c=V.pick(V.ids(/^G/),"glee")}}
+ if(c){DR.say=c.t+((ok&&DR.streak>=3)||(ok)?"":" "+LG.doc("wrong"));c.play()}}
+ DR.rs=ok?stkPick(true):stkAny();render()};
+window.labDocNext=function(){DR.k++;DR.lock=false;DR.sel=null;DR.stk=null;if(DR.k>=DR.q.length){DR.done=true;if(DR.pts/DR.q.length>=0.6)ach("docPass");if(DR.lid){const s=st(DR.lid),p=pct(DR.pts,DR.q.length);if(p>s.quizBest)s.quizBest=p;s.quizAtt++}save()}else{DR.rs=(DR.wrun||0)>0?stkAny():stkPick(true);DR.say=LG.next((DR.streak||0)>=3);if((DR.streak||0)<3){DR.face=null;DR.melt=false;DR.glee=false}}render();window.scrollTo(0,0)};
+window.labLecDoc=function(lid){const Q=DATA[lid].quiz;if(!Q.length)return `<div class="card center">مفيش أسئلة للمحاضرة دي.</div>`;
+ if(!DR||DR.lid!==lid||DR.fresh){const p=shuf(Q.map((q,i)=>({lid:lid,i:i,q:q.q,o:q.o,a:q.a,w:q.w,k:lid+"|q|"+i})));DR={sj:null,lid:lid,q:p,k:0,mood:1,pts:0,sel:null,lock:false,say:LG.open(),done:false,last:{},miss:[]}}
+ return docView()};
+window.labLecDocNew=function(){const l=DR.lid;DR=null;render();window.scrollTo(0,0)};
+function lecDocDone(){const r=DR.pts/DR.q.length,cat=r>=0.85?"top":r>=0.6?"pass":r>=0.3?"low":"zero",msg=VX.vv(DR,cat,bagPick("fin_"+cat,FINAL[cat])),pass=r>=0.6,s=st(DR.lid);
+ if(DR.pts===DR.q.length)DR.fm="جامد جوي يا جينو 🔥 درجة كاملة!";else if(!DR.fm)DR.fm=msg;
+ if(DR.fun===undefined){DR.fun=null;try{const L=builtLecs(DR.lid.replace(/\d+$/,"")),i=L.indexOf(DR.lid);let n=0;for(let k=i-1;k>=0&&(st(L[k]).quizBest||0)>=85;k--)n++;if(r<0.85&&(s.quizBest||0)<85&&n>=1)DR.fun={n:n,t:LG.fun(n)}}catch(e){}}
+ let h=`<div class="card center"><div style="font-size:54px">${pass?"😤➡️🙂":"😡"}</div><div class="score-big">${DR.pts}/${DR.q.length}</div><img class="stk-react" src="${DR.fin=DR.fin||(pass?stkPick(true):stkAny())}" alt=""><p><b>${pct(DR.pts,DR.q.length)}%</b> · Best score: ${s.quizBest}% · attempts: ${s.quizAtt}</p>${DR.fun?`<div class="card center" style="background:#1f1d2b;color:#fff;margin:10px 0"><div style="font-size:44px">🪦</div><div class="small" style="color:#fbbf24">ستريك ${DR.fun.n} 🔥 ماتت</div><img class="stk-react" src="${DR.funS=DR.funS||stkAny()}" alt=""></div>`:""}<button class="btn" onclick="labLecDocNew()">كمان مرة</button></div>`;
+ if(DR.miss.length)h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+DR.miss.map(m=>`<div class="missed"><b>${m.q}</b><br>Correct: ${m.o[m.a]}<span class="ar" style="display:block;direction:rtl;text-align:right;color:#57534e">${m.w||""}</span></div>`).join("")+`</div>`;
+ return h}
+window.labLecErr=function(lid){if(!ER||ER.lid!==lid){const cards=[];DATA[lid].flash.forEach(c=>{if(/\d/.test(c.b)&&c.b.length<260)cards.push({lid:lid,f:c.f,b:c.b})});
+ if(cards.length<2)return `<div class="card center" dir="rtl">المحاضرة دي مفيهاش معلومات فيها أرقام كفاية للعبة دي. جرّب لعبة «امسك الغلطة» في المعمل لمادة كاملة.</div>`;
+ const pick=shuf(cards).slice(0,10).map((c,i)=>({c:c,pl:i%2===0?plant(c.b):null}));
+ ER={sj:null,lid:lid,it:shuf(pick),k:0,score:0,ans:null,done:false}}
+ return errView()};
+window.labLecErrNew=function(){ER=null;render();window.scrollTo(0,0)};
+var _stab=setTab;setTab=function(t){DR=(t==="quiz"&&DR&&DR.lid&&!DR.done)?DR:null;ER=(t==="err"&&ER&&ER.lid&&!ER.done)?ER:null;_stab(t)};
+var _glec=goLec;goLec=function(l,t){DR=null;ER=null;_glec(l,t)};
+/* ===== step mode (#13) ===== */
+/* ===== mock exam per subject (#23) ===== */
+let MK=null;
+window.labMockSetup=function(sj){MK={sj:sj,phase:"setup",n:Math.min(30,qpool(sj).length),min:45}; goLabTo("lab2:mock")};
+window.labMockCfg=function(){const n=+document.getElementById("mkn").value,m=+document.getElementById("mkm").value;MK.n=n;MK.min=m;labMockStart()};
+function mockPick(sj,n){const per={};qpool(sj).forEach(q=>{(per[q.lid]=per[q.lid]||[]).push(q)});Object.keys(per).forEach(k=>per[k]=shuf(per[k]));const lids=shuf(Object.keys(per)),out=[];let i=0;while(out.length<n&&lids.some(l=>per[l].length)){const l=lids[i%lids.length];i++;if(per[l].length)out.push(per[l].shift())}return shuf(out)}
+function labMockStart(){MK.qs=mockPick(MK.sj,MK.n);MK.ans={};MK.k=0;MK.phase="run";MK.end=Date.now()+MK.min*60000;render();window.scrollTo(0,0);stopT();TM2=setInterval(function(){if(!MK||MK.phase!=="run"){stopT();return}const left=Math.max(0,Math.ceil((MK.end-Date.now())/1000)),el=document.getElementById("mktime");if(el){el.textContent=pad2(Math.floor(left/60))+":"+pad2(left%60);if(left<=60)el.classList.add("hot")}if(left<=0)labMockSubmit()},500)}
+function mockView(){
+ if(!MK)return `<div class="card center">اختار مادة الأول.</div>`;
+ if(MK.phase==="setup"){const mx=qpool(MK.sj).length;
+  return `<div class="card"><h3 style="margin-top:0">📝 امتحان تجريبي · ${sname(MK.sj)}</h3><p class="small" dir="rtl">أسئلة من المادة دي بس، متوزعة على كل محاضراتها، وتتصحح في الآخر مع تحليل لكل محاضرة. معنديش مدة الامتحان الحقيقي ولا عدد أسئلته، فخليت الافتراضي 30 سؤال في 45 دقيقة وتقدر تغيّرهم لحد ما تعرف الصح.</p><div class="erow"><b>عدد الأسئلة</b><select id="mkn" class="chin">${[10,20,30,40,50,60].filter(x=>x<=mx).concat(mx<60&&[10,20,30,40,50,60].indexOf(mx)<0?[mx]:[]).map(x=>`<option ${x===MK.n?"selected":""}>${x}</option>`).join("")}</select></div><div class="erow"><b>المدة (دقيقة)</b><select id="mkm" class="chin">${[15,30,45,60,90,120].map(x=>`<option ${x===MK.min?"selected":""}>${x}</option>`).join("")}</select></div><button class="btn" onclick="labMockCfg()">ابدأ الامتحان</button></div>`}
+ if(MK.phase==="run"){const q=MK.qs[MK.k],left=Math.max(0,Math.ceil((MK.end-Date.now())/1000));
+  let h=`<div class="card"><div class="ltop"><b>امتحان ${SUBJECTS[MK.sj].short}</b><span id="mktime" class="ltime">${pad2(Math.floor(left/60))+":"+pad2(left%60)}</span></div><div class="small">سؤال ${MK.k+1}/${MK.qs.length} · اتجاوب ${Object.keys(MK.ans).length}</div><div class="q">${q.q}</div>`;
+  q.o.forEach((op,i)=>{h+=`<button class="opt ${MK.ans[MK.k]===i?"pk2":""}" onclick="labMockAns(${i})">${op}</button>`});
+  h+=`<div class="tn2"><button class="btn ghost" ${MK.k?"":"disabled"} onclick="labMockGo(-1)">السابق</button>${MK.k<MK.qs.length-1?`<button class="btn" onclick="labMockGo(1)">التالي</button>`:`<button class="btn" onclick="labMockSubmit()">سلّم الامتحان</button>`}</div><div class="qgrid">`+MK.qs.map((_,j)=>`<button class="qn ${MK.ans[j]!==undefined?"dn":""} ${j===MK.k?"on":""}" onclick="labMockJump(${j})">${j+1}</button>`).join("")+`</div><button class="btn ghost" onclick="if(confirm('تسلّم الامتحان دلوأتي؟'))labMockSubmit()">سلّم دلوك</button></div>`;return h}
+ const R=MK.res;let h=`<div class="card center"><div class="score-big">${R.c}/${R.n}</div><p><b>${R.p}%</b> · ${R.p>=80?"ممتاز 🔥":R.p>=60?"ناجح 👌":"محتاج مراجعة 💪"}</p><p class="small" dir="rtl">حد النجاح 60% افتراضي مني، مش من الكلية. وقت الحل: ${R.mins} دقيقة. ${R.un?`سؤال من غير إجابة: ${R.un}.`:""}</p><button class="btn" onclick="labMockSetup('${MK.sj}')">امتحان جديد</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ h+=`<div class="card"><b>تحليل المحاضرات:</b>`+R.per.map(o=>`<div class="mrow"><div dir="ltr" style="text-align:left"><b>${DATA[o.l].lec}</b><div class="small">${o.c}/${o.n} صح</div></div><div class="bar"><div style="width:${pct(o.c,o.n)}%;background:${pct(o.c,o.n)>=60?"#22c55e":"#ef4444"}"></div></div></div>`).join("")+`</div>`;
+ if(R.wrong.length)h+=`<div class="card"><b>راجع الأسئلة دي:</b>`+R.wrong.map(it=>`<div class="missed"><b>${it.q.q}</b><br>${it.pick===undefined?"<i>من غير إجابة</i>":"إجابتك: "+it.q.o[it.pick]}<br>Correct: ${it.q.o[it.q.a]}${it.q.w?`<span class="ar" style="display:block;direction:rtl;text-align:right">${it.q.w}</span>`:""}</div>`).join("")+`</div>`;
+ return h}
+window.labMockAns=function(i){MK.ans[MK.k]=i;render()};
+window.labMockGo=function(d){MK.k=Math.max(0,Math.min(MK.qs.length-1,MK.k+d));render();window.scrollTo(0,0)};
+window.labMockJump=function(j){MK.k=j;render();window.scrollTo(0,0)};
+window.labMockSubmit=function(){if(!MK||MK.phase!=="run")return;stopT();let c=0,un=0;const per={},wrong=[];
+ MK.qs.forEach((q,j)=>{const p=MK.ans[j],ok=p===q.a;(per[q.lid]=per[q.lid]||{l:q.lid,c:0,n:0});per[q.lid].n++;if(ok){c++;per[q.lid].c++}else wrong.push({q:q,pick:p});if(p===undefined)un++;else{if(window.labRec)labRec(q.k,ok);logAct("q",ok,q.lid)}});
+ const p=pct(c,MK.qs.length),mins=Math.max(1,Math.round((Date.now()-(MK.end-MK.min*60000))/60000));
+ MK.res={c:c,n:MK.qs.length,p:p,un:un,mins:mins,per:Object.values(per).sort((a,b)=>pct(a.c,a.n)-pct(b.c,b.n)),wrong:wrong};MK.phase="done";
+ const z=Z2(),best=z.mock[MK.sj]||0;if(p>best)z.mock[MK.sj]=p;ach("mock");if(p>=80)ach("mock80");save();render();window.scrollTo(0,0)};
+/* ===== spot the planted error (#24) ===== */
+let ER=null;
+function plant(b){const m=[...b.matchAll(/\d+(\.\d+)?/g)];if(!m.length)return null;const t=m[Math.floor(Math.random()*m.length)],v=parseFloat(t[0]);let c=[v+1,v-1,v*2,v+5,Math.round(v/2),v+10].filter(x=>x>=0&&x!==v);if(!c.length)return null;const nv=c[Math.floor(Math.random()*c.length)],ns=String(Number.isInteger(nv)?nv:Math.round(nv*10)/10);
+ return{html:b.slice(0,t.index)+"<mark>"+ns+"</mark>"+b.slice(t.index+t[0].length),was:t[0],now:ns}}
+window.labErr=function(sj){const cards=[];lecsOf(sj).forEach(l=>DATA[l].flash.forEach((c,i)=>{if(/\d/.test(c.b)&&c.b.length<260)cards.push({lid:l,f:c.f,b:c.b})}));
+ const pick=shuf(cards).slice(0,10).map((c,i)=>{const pl=i%2===0?plant(c.b):null;const p=shuf([1,0]);return{c:c,pl:pl}});
+ const items=shuf(pick.map((o,i)=>(i%2===0&&!o.pl)?{c:o.c,pl:null}:o));
+ ER={sj:sj,it:items,k:0,score:0,ans:null,done:false};goLabTo("lab2:err")};
+function errView(){
+ if(!ER)return `<div class="card center">اختار مادة.</div>`;
+ if(ER.done&&ER.lid)return `<div class="card center"><div class="score-big">${ER.score}/${ER.it.length}</div><p><b>${ER.score===ER.it.length?"عينك ما بتفوتهاش حاجة 🕵️":ER.score>=7?"عين حلوة 👌":"محتاج تركّز أكتر في الأرقام 💪"}</b></p><p class="small" dir="rtl">الأخطاء المزروعة أرقام متغيرة بس في معلومات من المحاضرة دي.</p><button class="btn" onclick="labLecErrNew()">كمان مرة</button></div>`;
+ if(ER.done)return `<div class="card center"><div class="score-big">${ER.score}/${ER.it.length}</div><p><b>${ER.score===ER.it.length?"عينك ما بتفوتهاش حاجة 🕵️":ER.score>=7?"عين حلوة 👌":"محتاج تركّز أكتر في الأرقام 💪"}</b></p><p class="small" dir="rtl">الأخطاء المزروعة هنا أرقام متغيرة بس (التطبيق بيبدّل رقم في معلومة من المحاضرة)، فدي بتدرّبك على حفظ الأرقام.</p><button class="btn" onclick="labErr('${ER.sj}')">كمان مرة</button><button class="btn ghost" onclick="goLab()">رجوع للمعمل</button></div>`;
+ const o=ER.it[ER.k];
+ let h=`<div class="card">${ER.ans!==null&&ER.rs?`<img class="stk-react" src="${ER.rs}" alt="">`:""}<div class="ltop"><b>🕵️ امسك الغلطة${ER.lid?"":" · "+SUBJECTS[ER.sj].short}</b><span class="small">${ER.k+1}/${ER.it.length}</span></div><div class="small">${ER.lid?"":DATA[o.c.lid].lec}</div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b>: ${ER.ans===null?(o.pl?o.pl.html.replace(/<\/?mark>/g,""):o.c.b):(o.pl?o.pl.html:o.c.b)}</div>`;
+ if(ER.ans===null)h+=`<div class="tn2"><button class="btn" onclick="labErrAns(0)">✔ المعلومة صح</button><button class="btn ghost" onclick="labErrAns(1)">🔎 فيها غلط</button></div>`;
+ else{const ok=(ER.ans===1)===!!o.pl;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ ":"❌ "}<br>${o.pl?"فيها غلطة مزروعة: الرقم اتغير من <b>"+o.pl.was+"</b> إلى <b>"+o.pl.now+"</b>.":"المعلومة دي سليمة ومتغيرتش."}</div><div class="small" dir="ltr" style="text-align:left;margin:6px 0">الأصل من السلايد: ${o.c.b}</div><button class="btn" onclick="labErrNext()">${ER.k>=ER.it.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+window.labErrAns=function(a){const o=ER.it[ER.k];ER.ans=a;const okk=(a===1)===!!o.pl;ER.say=okk?LG.err("r"):(o.pl?LG.err("m"):LG.err("f"));ER.rs=okk?stkPick(true):stkAny();if(okk){ER.score++;addXP(1)}logAct("f",(a===1)===!!o.pl,o.c.lid);render()};
+window.labErrNext=function(){ER.k++;ER.ans=null;if(ER.k>=ER.it.length){ER.done=true;if(ER.score===ER.it.length)ach("errPerfect");save()}render();window.scrollTo(0,0)};
+
+/* ===== teach-back BOSS inside every lecture (اشرحها بدماغك) ===== */
+let TB=null;
+const TB_ANT=[["increases","decreases"],["increase","decrease"],["increased","decreased"],["higher","lower"],["more","less"],["greater","smaller"],["larger","smaller"],["before","after"],["faster","slower"],["thicker","thinner"],["anode","cathode"],["positive","negative"],["inside","outside"],["directly","inversely"],["maximum","minimum"],["longer","shorter"],["high","low"],["lighter","darker"],["upper","lower"]];
+function tbSwap(b){for(const p of TB_ANT){for(let d=0;d<2;d++){const a=p[d],z=p[1-d];const re=new RegExp("\\b"+a+"\\b","i");const m=b.match(re);if(m){let r=z;if(m[0][0]===m[0][0].toUpperCase()&&m[0][0]!==m[0][0].toLowerCase())r=r[0].toUpperCase()+r.slice(1);return{html:b.slice(0,m.index)+"<mark>"+r+"</mark>"+b.slice(m.index+m[0].length),was:m[0],now:r}}}}return null}
+function tbWords(t){return new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3))}
+function tbSim(a,b){const A=tbWords(a),B=tbWords(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.min(A.size,B.size)}
+function tbOk(c){return c.f&&c.f.length<=90&&c.b.length>=20&&c.b.length<=320&&!/slide|corrected|typo|\bnote\b/i.test(c.b)}
+function tbSubjPool(sj){const out=[];builtLecs(sj).forEach(l=>DATA[l].flash.forEach(c=>{if(tbOk(c))out.push({lid:l,f:c.f,b:c.b})}));return out}
+function tbMake(c,pool){const wrongs=[];const tryP=/\d/.test(c.b)?plant(c.b):null;if(tryP)wrongs.push({html:tryP.html,k:"num",was:tryP.was,now:tryP.now});
+ const sw=tbSwap(c.b);if(sw)wrongs.push({html:sw.html,k:"word",was:sw.was,now:sw.now});
+ const near=pool.filter(o=>o.f!==c.f&&o.b!==c.b&&tbSim(o.b,c.b)<.6).map(o=>({o:o,sc:tbSim(o.b,c.b)+(o.lid===c.lid?.5:0)+Math.random()*.25})).sort((x,y)=>y.sc-x.sc).map(x=>x.o);
+ let bi=0;while(wrongs.length<2&&bi<near.length){const o=near[bi++];wrongs.push({html:o.b,k:"other",of:o.f})}
+ if(wrongs.length<2)return null;
+ return{c:c,opts:shuf([{html:c.b,ok:true}].concat(wrongs.slice(0,2).map(w=>({html:w.html,ok:false,w:w}))))}}
+const TB_N=8,TB_NEED=100,TB_OPEN=85;
+function tbNeed(n){let k=n;while(Math.round(k*100/n)>=TB_NEED&&k>0)k--;return k+1}
+window.labTbBoss=function(lid){if((st(lid).quizBest||0)<TB_OPEN)return;const sj=lid.replace(/\d+$/,"");const pool=tbSubjPool(sj);const mine=shuf(pool.filter(c=>c.lid===lid)).slice(0,TB_N);
+ const items=mine.map(c=>tbMake(c,pool)).filter(Boolean);
+ TB={boss:1,lid:lid,it:items,k:0,score:0,ans:null,done:false};render();window.scrollTo(0,0)};
+function tbZ(){const z=Z2();if(!z.tbp)z.tbp={};if(!z.tbg)z.tbg={};return z}
+function tbAct(l){const s=st(l);return !!(s.quizAtt>0||(s.read&&s.read.length)||Object.keys(s.flash||{}).length||Object.keys(s.recall||{}).length)}
+function tbMig(){const z=tbZ();if(z.rst1&&!z.rst2){z.rst2=1;z.tbpOld=z.tbp||{};z.tbp={};save();return}if(z.rst1)return;z.rst2=1;z.rst1=1;z.tbg={};z.tbp={};
+  Object.keys(S).forEach(k=>{const o=S[k];if(o&&typeof o==="object"&&typeof o.quizBest==="number"&&o.quizBest>=85){o.quizBestOld=o.quizBest;o.quizBest=0}});save()}
+window.__bossOK=function(l){tbMig();return !!tbZ().tbp[l]};
+try{tbMig()}catch(e){}
+window.labLecTb=function(lid){
+ if(TB&&TB.boss&&TB.lid===lid)return tbView();
+ const z=tbZ();window.__bossOK(lid);const s=st(lid),q=s.quizBest||0,got=!!z.tbp[lid],old=false;
+ const L=builtLecs(lid.replace(/\d+$/,"")),nx=L[L.indexOf(lid)+1];
+ const n=Math.min(TB_N,tbSubjPool(lid.replace(/\d+$/,"")).filter(c=>c.lid===lid).length);
+ return `<div class="card center" dir="rtl"><div style="font-size:48px">👹</div><h3 style="margin:6px 0">البوس: اشرحها بدماغك</h3>
+ <p class="small">${n} مفاهيم من المحاضرة دي. كل مفهوم تحته 3 شروحات: واحد صح من السلايد والتانيين فيهم غلطة صغيرة (رقم أو كلمة اتغيّرت، أو شرح مصطلح شبهه). اختار الصح. محتاج <b>${tbNeed(n)} من ${n}</b> (${TB_NEED}%).</p>
+ <p class="small">${nx?"البوس بيتفتح بعد ما تعدّي امتحان الدكتور "+TB_OPEN+"%، وبعدها لازم تعدّيه بالدرجة الكاملة ("+TB_NEED+"%، يعني كل الأسئلة صح) علشان المحاضرة اللي بعدها تتفتح.":"محاضرة أخيرة في المادة: بعد الدكتور 85% عدّيه بالدرجة الكاملة عشان تتحسب مكتملة."}</p>
+ <p><b>${got?"✅ عدّيت البوس":old?"✅ البوس محسوب (كنت مخلّص المحاضرة قبل التحديث)":"❌ لسّا ما عدّيتوش"}</b> · امتحان الدكتور: <b>${q}%</b></p>
+ ${q<TB_OPEN?`<div class="fb bad" dir="rtl">🔒 عدّي الدكتور ${TB_OPEN}% الأول (دلوقتي ${q}%) وبعدها البوس يتفتح.</div><button class="btn" disabled style="opacity:.5">ابدأ البوس 👹 (مقفول)</button>`:(old&&!got?"":`<button class="btn" onclick="labTbBoss('${lid}')">${got?"العب تاني":"ابدأ البوس 👹"}</button>`)}</div>`};
+function tbView(){
+ if(!TB||!TB.it.length)return `<div class="card center" dir="rtl">مافيش شروحات كفاية في المحاضرة دي.</div>`;
+ if(TB.done){const n=TB.it.length,p=Math.round(TB.score*100/n),pass=p>=TB_NEED,L=builtLecs(TB.lid.replace(/\d+$/,"")),nx=L[L.indexOf(TB.lid)+1];
+  const qOk=(st(TB.lid).quizBest||0)>=85;
+  return `<div class="card center" dir="rtl"><div style="font-size:54px">${pass?"🏆":"👹"}</div><div class="score-big">${TB.score}/${n}</div><p><b>${p}%</b></p><p>${pass?"قتلت البوس! 🎉":"البوس كسبك المرة دي. المطلوب "+tbNeed(n)+" من "+n+". جرّب تاني بأسئلة جديدة."}</p>
+  ${pass?(nx?(qOk?`<p class="small">🔓 المحاضرة اللي بعدها اتفتحت.</p>`:`<p class="small">لسّا محتاج امتحان الدكتور ${TB_NEED}% عشان المحاضرة اللي بعدها تتفتح.</p>`):""):""}
+  ${pass?"":`<button class="btn" onclick="labTbBoss('${TB.lid}')">جرّب تاني 👹</button>`}<button class="btn ghost" onclick="TB=null;setTab('learn')">رجوع للمحاضرة</button></div>`}
+ const o=TB.it[TB.k];
+ let h=`<div class="card"><div class="ltop"><b>👹 البوس</b><span class="small">${TB.k+1}/${TB.it.length}</span></div><div class="q" dir="ltr" style="text-align:left"><b>${o.c.f}</b></div><p class="small" dir="rtl">أنهي شرح من التلاتة هو الصح؟</p>`;
+ o.opts.forEach((p,i)=>{let cls="btn ghost";if(TB.ans!==null){if(p.ok)cls="btn tb-ok";else if(i===TB.ans)cls="btn tb-bad"}
+  h+=`<button class="${cls} tb-opt" dir="ltr" ${TB.ans!==null?"disabled":""} onclick="labTbAns(${i})">${TB.ans===null?p.html.replace(/<\/?mark>/g,""):p.html}</button>`;
+  if(TB.ans!==null&&!p.ok){const w=p.w;h+=`<div class="small tb-why" dir="rtl">${w.k==="other"?"دا شرح «"+w.of+"» مش «"+o.c.f+"».":(w.k==="num"?"الرقم اتغيّر من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.":"الكلمة اتغيّرت من <b>"+w.was+"</b> إلى <b>"+w.now+"</b>.")}</div>`}});
+ if(TB.ans!==null){const ok=o.opts[TB.ans].ok;h+=`<div class="fb ${ok?"ok":"bad"}" dir="rtl">${ok?"✅ صح، دا الشرح اللي في السلايد.":"❌ غلط، الصح هو الأخضر."}</div><button class="btn" onclick="labTbNext()">${TB.k>=TB.it.length-1?"النتيجة":"التالي"}</button>`}
+ return h+`</div>`}
+window.labTbAns=function(i){if(!TB||TB.ans!==null)return;const o=TB.it[TB.k];TB.ans=i;const ok=o.opts[i].ok;if(ok){TB.score++;addXP(1)}logAct("f",ok,o.c.lid);render()};
+window.labTbNext=function(){TB.k++;TB.ans=null;if(TB.k>=TB.it.length){TB.done=true;const p=Math.round(TB.score*100/TB.it.length);if(p>=TB_NEED){const z=tbZ();z.tbp[TB.lid]=1;ach("tbBoss");if(p===100)ach("tbPerfect")}save()}render();window.scrollTo(0,0)};
+window.__tb={pool:tbSubjPool,make:tbMake,st:function(){return TB}};
+var _stTB=setTab;setTab=function(t){if(t!=="tb"&&TB&&TB.boss)TB=null;_stTB(t)};
+/* ===== offline (#19) ===== */
+const ASSETS=["./","index.html","manifest.webmanifest","figs.js","stickers.js","stickers-all-1.js","stickers-all-2.js","icon-192.svg","icon-512.svg","icon-maskable-512.svg","icon-quiz-192.png"];
+async function cname(){const ks=await caches.keys();return ks.filter(k=>k.indexOf("my3go")===0)[0]}
+window.labOffCheck=async function(){const o=document.getElementById("offres");o.innerHTML="بفحص...";
+ try{if(!("caches" in window))throw new Error("المتصفح مش بيدعم التخزين الأوفلاين");const n=await cname();if(!n){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">لساته مفيش نسخة متخزنة. افتح التطبيق مرة وهو أونلاين وسيبه ثواني، وبعدين افحص تاني.</div>`;return}
+  const c=await caches.open(n);let ok=0,miss=[];for(const a of ASSETS){const r=await c.match(a);if(r)ok++;else miss.push(a)}
+  let est="";try{const e=await navigator.storage.estimate();est=" · المساحة المستخدمة حوالي "+Math.round(e.usage/1048576*10)/10+" ميجا"}catch(e){}
+  let per="";try{if(navigator.storage.persisted)per=(await navigator.storage.persisted())?" · التخزين دائم ✅":" · التخزين مش مثبّت (ممكن المتصفح يمسحه لو المساحة قلّت)"}catch(e){}
+  o.innerHTML=`<div class="small" dir="rtl">${ok===ASSETS.length?"✅ كل الملفات ("+ok+"/"+ASSETS.length+") متخزنة. التطبيق هيشتغل من غير نت بكل المحاضرات والصور (الصور جوّه ملف figs.js).":"⚠️ متخزن "+ok+" من "+ASSETS.length+". الناقص: "+miss.join(", ")+". دوس «حدّث» وانت أونلاين."}${est}${per}<br>نسخة الكاش: ${n}</div>`}catch(e){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">مقدرتش أفحص: ${e.message}</div>`}};
+window.labOffRefresh=async function(){const o=document.getElementById("offres");o.innerHTML="بحمّل...";
+ try{const n=await cname()||"my3go-manual";const c=await caches.open(n);for(const a of ASSETS){const r=await fetch(new Request(a,{cache:"reload"}));if(r.ok)await c.put(a,r)}
+  let p="";try{if(navigator.storage.persist)p=(await navigator.storage.persist())?" وطلبت تخزين دائم وانقبل.":" وطلبت تخزين دائم والمتصفح مارضيش."}catch(e){}
+  o.innerHTML=`<div class="small" dir="rtl">✅ اتحدّثت كل الملفات.${p}</div>`;}catch(e){o.innerHTML=`<div class="small" style="color:#dc2626" dir="rtl">فشل التحميل (محتاج نت): ${e.message}</div>`}};
+window.__s2=function(){return{CH:CH,MK:MK,DR:DR,ER:ER,ST:ST}};
+/* ===== hub additions + router ===== */
+function hub2(){
+ let h=`<div class="card lab-doc"><h3 style="margin-top:0">👨‍⚕️ الدكتور الغاضب · امتحان شفهي</h3><p class="small" dir="rtl">دكتور عصبي بيسألك 8 أسئلة تسميع من المادة. اكتب إجابتك والدكتور هوّ اللي يصحح (بالكلمات المفتاحية) ويرد عليك بروست، ومزاجه بيتغير حسب أدائك.</p>${subjBtns("labDoc")}</div>`;
+ h+=`<div class="card lab-mock"><h3 style="margin-top:0">📝 امتحان تجريبي لكل مادة</h3><p class="small" dir="rtl">امتحان مؤقت من أسئلة المادة بس، وتحليل لكل محاضرة في الآخر. اختار المادة:</p>${subjBtns("labMockSetup")}</div>`;
+ h+=`<div class="card lab-err"><h3 style="margin-top:0">🕵️ مناظرة: امسك الغلطة</h3><p class="small" dir="rtl">معلومة من السلايدات، ساعات بتتغير فيها رقم عمدًا. قول صح ولا فيها غلط.</p>${subjBtns("labErr")}</div>`;
+  h+=`<div class="card lab-off"><h3 style="margin-top:0">📴 جاهز أوفلاين؟</h3><p class="small" dir="rtl">افحص إن التطبيق متخزن على موبايلك ويشتغل من غير نت. التحديث بيحتاج نت.</p><div class="tn2"><button class="btn" onclick="labOffCheck()">افحص</button><button class="btn ghost" onclick="labOffRefresh()">حدّث التخزين</button></div><div id="offres"></div></div>`;
+ return h}
+function s2hdr(t){hdr.innerHTML=`<button class="back" onclick="goLab()">&#8592; المعمل</button><div class="hrow"><h1>${t}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p></p>`}
+function s2render(){const c=cur;
+ if(c==="lab2:doc"){s2hdr("الدكتور الغاضب");app.innerHTML=docView()}
+ else if(c==="lab2:mock"){s2hdr("امتحان تجريبي");app.innerHTML=mockView()}
+ else if(c==="lab2:err"){s2hdr("امسك الغلطة");app.innerHTML=errView()}
+ else{cur="lab";render()}}
+const _r2=render;render=function(){if(!(cur&&cur.indexOf("lab2:")===0))stopT();if(cur&&cur.indexOf("lab2:")===0){s2render();return}_r2();if(cur==="lab"){app.insertAdjacentHTML("afterbegin",lvlCard());app.insertAdjacentHTML("beforeend",hub2())}};
+})();
+
+/* ===== lecture lock: lectures open in order per subject ===== */
+(function(){
+ const NEED=85;window.flameTap=function(n,el){try{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(function(){el.classList.remove("pop")},600)}catch(e){}window.__lkt&&window.__lkt("🔥 ستريك "+n+(n>1?" محاضرات":" محاضرة")+" ورا بعض بامتحان 85% أو أكتر. كل محاضرة جديدة بتخلصها بتكبّر النار!")};
+ function doneL(l){return !!(DATA[l]&&(st(l).quizBest||0)>=NEED&&(window.__bossOK?window.__bossOK(l):true))}
+ function seq(l){const m=/^([a-z]+)\d+$/.exec(l);return m?builtLecs(m[1]):[]}
+ window.lecDone=doneL;
+ window.lecLocked=function(l){const L=seq(l),i=L.indexOf(l);return i>0&&!doneL(L[i-1])};
+ let tt=0;function toast(msg){let b=document.getElementById("lktoast");if(!b){b=document.createElement("div");b.id="lktoast";document.body.appendChild(b)}b.textContent=msg;b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),3800)}
+ window.__lkt=toast;const og=window.goLec;window.goLec=function(l,t){if(!window.__tg&&l&&DATA[l]&&window.lecLocked(l)){const L=seq(l),pv=L[L.indexOf(l)-1];toast("🔒 المحاضرة دي مقفولة. "+(function(){const q=st(pv).quizBest||0,n=DATA[pv].lec.replace(/^Lecture /,"محاضرة ");return q>=85?"عدّي البوس 👹 بتاع "+n+" بالدرجة الكاملة (تاب بوس) علشان تتفتح.":"خلّص امتحان "+n+" بـ 85% أو أكتر وعدّي البوس 👹 بتاعها بالدرجة الكاملة (تاب بوس) عشان تتفتح."})());return}og(l,t)};
+ const ost=window.showTourStep||showTourStep;showTourStep=function(){window.__tg=1;try{ost()}finally{window.__tg=0}};
+ const odn=window.labLecDocNext;
+ if(odn)window.labLecDocNext=function(){const l=DR&&DR.lid,L=l?seq(l):[],nx=L[L.indexOf(l)+1],was=nx?window.lecLocked(nx):false;odn();if(nx&&was&&!window.lecLocked(nx))toast("🔓 اتفتحت: "+DATA[nx].lec.replace(/^Lecture /,"محاضرة "))};
+})();
+
+/*FEAT:base*/
+window.HTB=[];
+(function(){const _h=home;home=function(){_h();const b=HTB.map(f=>f()).join("");if(!b)return;const d=app.querySelector(".dockbg");if(d)d.insertAdjacentHTML("beforeend",b)}})();
+window.ovOpen=function(id,html){let o=document.getElementById(id);if(!o){o=document.createElement("div");o.id=id;o.className="fov";document.body.appendChild(o)}o.innerHTML=`<div class="fcard">${html}</div>`;o.onclick=function(e){if(e.target===o)o.remove()};return o};
+window.ovClose=function(id){const o=document.getElementById(id);if(o)o.remove()};
+/*END*/
+
+/*FEAT:chest*/
+(function(){
+ function C(){if(!S.chest)S.chest={};const c=S.chest;if(!c.got)c.got={};["n","streak","prot","hint","xp"].forEach(k=>{if(!c[k])c[k]=0});if(!c.last)c.last="";return c}
+ function x2(){return (C().x2||0)>Date.now()}
+ function terms(){return Object.keys(GLOS).filter(k=>GLOS[k]&&GLOS[k][0])}
+ function pickWord(){const c=C(),all=terms(),un=all.filter(k=>!c.got[k]);const pool=un.length?un:all;return pool[Math.floor(Math.random()*pool.length)]}
+ function toast(t){let e=document.getElementById("xptoast");if(!e){e=document.createElement("div");e.id="xptoast";document.body.appendChild(e)}e.textContent=t;e.className="on";clearTimeout(e._t);e._t=setTimeout(()=>{e.className=""},1600)}
+ window.addXP=function(n){const c=C(),g=n*(x2()?2:1);c.xp+=g;save();toast("+"+g+" XP"+(x2()?" ×2":""))};
+ const PR={
+  xp2:{e:"⚡",t:"XP ×2 لمدة ساعة",d:"كل XP بتاخده في الساعة الجاية بيتضاعف (إجابة صح في الدكتور أو الكويز أو التسميع)."},
+  prot:{e:"🛡️",t:"حماية الستريك",d:"لو فاتك يوم واحد في فتح الصندوق، الستريك مش هيتصفر مرة واحدة."},
+  hint:{e:"💡",t:"تلميح مجاني",d:"في سؤال الدكتور، دوس 💡 يشيل إجابة غلط واحدة. واحد لكل سؤال."},
+  word:{e:"📖",t:"كلمة علمية",d:"كلمة من قاموس محاضراتك بمعناها."}
+ };
+ function roll(){const c=C();let ids=["xp2","prot","hint","word"];if(c.prot>=1)ids=ids.filter(x=>x!=="prot");if(c.hint>=3)ids=ids.filter(x=>x!=="hint");
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  return ids.slice(0,3).map(id=>id==="word"?{id:id,w:pickWord()}:{id:id})}
+ function prizeLine(p){const d=PR[p.id];return p.id==="word"&&p.w?`<div style="font-size:19px;font-weight:800;direction:ltr">${p.w}</div><div style="font-size:17px">${GLOS[p.w][0]}</div>${GLOS[p.w][1]?`<div style="color:var(--muted);font-size:13px;direction:ltr">${GLOS[p.w][1]}</div>`:""}`:`<div style="font-size:18px;font-weight:800">${d.t}</div><div style="color:var(--muted);font-size:13px;margin-top:4px">${d.d}</div>`}
+ function foot(){const c=C(),have=Object.keys(c.got).filter(x=>GLOS[x]).length;return `<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">⭐ ${c.xp} XP${x2()?" · ×2 شغال":""} · 🛡️ ${c.prot} · 💡 ${c.hint} · 📖 ${have}/${terms().length} · أيام ورا بعض: ${c.streak}</div>`}
+ function done(p,fresh){const d=PR[p.id];ovOpen("chestov",`<h3>🎁 صندوق النهارده</h3><div class="big">${d.e}</div>${prizeLine(p)}${fresh?"":`<div style="font-size:12px;color:var(--muted);margin-top:6px">دا اللي اخترته النهارده</div>`}${foot()}<button class="fb" onclick="ovClose('chestov')">تمام</button>`)}
+ window.chestClaim=function(i){const c=C(),o=window.__chOpts;if(!o||c.last===dkey())return;const p=o[i],t=dkey(),y=dback(1);
+  if(c.last===y)c.streak++;else if(c.last===dback(2)&&c.prot>0){c.prot--;c.streak++}else c.streak=1;
+  c.last=t;c.n++;c.pick=p;
+  if(p.id==="xp2")c.x2=Date.now()+3600000;else if(p.id==="prot")c.prot=1;else if(p.id==="hint")c.hint++;else{c.got[p.w]=(c.got[p.w]||0)+1}
+  save();done(p,true);if(cur===null)render()};
+ window.chestOpen=function(){const c=C(),t=dkey();
+  if(c.last===t&&!c.pick&&c.today&&GLOS[c.today])c.pick={id:"word",w:c.today};
+  if(c.last===t&&c.pick){done(c.pick,false);return}
+  const o=window.__chOpts=roll();
+  ovOpen("chestov",`<h3>🎁 صندوق النهارده</h3><div style="color:var(--muted);margin-bottom:10px">اختار واحدة من التلاتة</div>${o.map((p,i)=>`<button class="chpick" onclick="chestClaim(${i})"><span class="big" style="font-size:34px">${p.id==="word"?"📖":PR[p.id].e}</span><b>${PR[p.id].t}</b></button>`).join("")}${foot()}<button class="fb" onclick="ovClose('chestov')">بعدين</button>`)};
+ HTB.push(function(){const c=C(),open=c.last!==dkey();
+  return `<button class="chest${open?" pulse":""}" onclick="chestOpen()"><span class="em">🎁</span>صندوق اليوم<small>${open?"جاهز · اختار جايزة":"اتفتح ✓ · "+c.streak+" يوم"} · ⭐ ${c.xp}${x2()?" ×2":""}</small></button>`});
+ /* XP hooks */
+ (function(){
+  const oa=window.ans;if(oa)window.ans=function(sid,i){const q=DATA[sid].quiz[qi],was=qlock;oa(sid,i);if(!was&&q&&i===q.a)addXP(10)};
+  const od=window.labDocAns;if(od)window.labDocAns=function(i){const DR=window.__DR&&window.__DR(),was=DR&&DR.lock,it=DR&&DR.q[DR.k];od(i);if(!was&&it&&i===it.a)addXP(10)};
+  const orr=window.recallAns;if(orr)window.recallAns=function(sid,ok){orr(sid,ok);if(ok)addXP(5)};
+ })();
+ /* free hint in the Doctor quiz: removes one wrong option, once per question */
+ let busy=false;
+ function hintSync(){const DR=window.__DR&&window.__DR();if(busy||!DR||!DR.q||DR.done)return;const c=C(),it=DR.q[DR.k];if(!it)return;
+  const opts=[...document.querySelectorAll("#app .opt")];if(!opts.length||opts.length!==it.o.length)return;
+  busy=true;try{
+   DR.hid=DR.hid||{};const h=DR.hid[DR.k];
+   if(h!=null&&opts[h])opts[h].style.display="none";
+   if(!DR.lock&&h==null&&c.hint>0&&!document.getElementById("hintb")){const b=document.createElement("button");b.id="hintb";b.className="btn hintb";b.textContent="💡 تلميح ("+c.hint+")";
+    b.onclick=function(){const w=it.o.map((_,i)=>i).filter(i=>i!==it.a);DR.hid[DR.k]=w[Math.floor(Math.random()*w.length)];c.hint--;save();b.remove();hintSync()};
+    opts[opts.length-1].insertAdjacentElement("afterend",b)}
+   if((DR.lock||h!=null)&&document.getElementById("hintb"))document.getElementById("hintb").remove();
+  }finally{busy=false}}
+ new MutationObserver(hintSync).observe(document.getElementById("app"),{childList:true,subtree:true});
+})();
+/*END*/
+
+
+/*FEAT:dex*/
+(function(){
+ let TC=null;
+ function termsFor(){if(TC)return TC;TC={};const ks=Object.keys(GLOS).filter(k=>k.length>3&&GLOS[k]&&GLOS[k][0]);
+  Object.keys(DATA).forEach(function(lid){const t=JSON.stringify(DATA[lid]).toLowerCase(),sc=[];
+   ks.forEach(function(k){let n=0,i=-1;while((i=t.indexOf(k,i+1))>-1&&n<50)n++;if(n)sc.push([k,n])});
+   sc.sort((a,b)=>b[1]-a[1]);TC[lid]=sc.slice(0,8).map(x=>x[0])});return TC}
+ function lids(){return Object.keys(DATA).filter(l=>/^[a-z]+\d+$/.test(l)).sort((a,b)=>{const m=/^([a-z]+)(\d+)$/,x=m.exec(a),y=m.exec(b);const O=['ct','bio','np','photo','tech'];return x[1]===y[1]?x[2]-y[2]:(O.indexOf(x[1])-O.indexOf(y[1]))})}
+ window.dexOpen=function(){
+  const L=lids(),T=termsFor();let n=0;
+  const cards=L.map(function(lid){const dn=window.lecDone(lid),m=/^([a-z]+)(\d+)$/.exec(lid),sj=SUBJECTS[m[1]]?(SUBJECTS[m[1]].short||m[1]):m[1];if(dn)n++;
+   return `<button class="dxc ${dn?"on":"off"}" ${dn?`onclick="dexCard('${lid}')"`:""}><span class="dxi">${dn?"🧬":"🔒"}</span><b>${sj} ${m[2]}</b><small>${dn?T[lid].length+" كلمات":"خلّص المحاضرة"}</small></button>`}).join("");
+  const c=S.chest,w=c?Object.keys(c.got).filter(k=>GLOS[k]).length:0;
+  ovOpen("dexov",`<h3>🧬 Radi-dex</h3><div style="font-size:14px;color:var(--muted);margin-bottom:8px">كارت لكل محاضرة بتخلصها · ${n} من ${L.length} · كلمات الصندوق: ${w}</div><div class="dxg">${cards}</div><button class="fb" onclick="ovClose('dexov')">قفل</button>`);
+ };
+ window.dexCard=function(lid){const T=termsFor()[lid],d=DATA[lid];
+  ovOpen("dexov",`<h3>🧬 ${d.name}</h3><div style="font-size:13px;color:var(--muted);margin-bottom:8px;direction:ltr">${d.lec}</div>${T.map(k=>`<div class="dxt"><b style="direction:ltr;display:block">${k}</b>${GLOS[k][0]}<small style="display:block;direction:ltr;color:var(--muted)">${GLOS[k][1]||""}</small></div>`).join("")||"مافيش كلمات"}<button class="fb" onclick="dexOpen()">رجوع</button>`)};
+ HTB.push(function(){const L=lids();let n=0;L.forEach(l=>{if(window.lecDone(l))n++});
+  return `<button class="dexbtn" onclick="dexOpen()"><span class="em">🧬</span>Radi-dex<small>${n} من ${L.length} كارت</small></button>`});
+})();
+/*END*/
+
+/*FEAT:weak*/
+(function(){
+ let W=null,tmr=null;
+ function pool(){const r=[];Object.keys(DATA).forEach(function(l){if(!DATA[l].quiz)return;DATA[l].quiz.forEach(function(q,i){r.push({lid:l,k:l+"|q|"+i,q:q.q,o:q.o,a:q.a,w:q.w})})});return r}
+ function pick(){const srs=(S.lab&&S.lab.srs)||{},all=pool();
+  const weak=all.filter(x=>srs[x.k]&&srs[x.k].w>0).sort((a,b)=>{const A=srs[a.k],B=srs[b.k];return (B.w/B.a-A.w/A.a)||(A.b-B.b)});
+  let out=weak.slice(0,10),fill=0;
+  if(out.length<10){const rest=all.filter(x=>!out.includes(x));for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+   fill=10-out.length;out=out.concat(rest.slice(0,fill))}
+  return {q:out,weak:Math.min(10,weak.length),fill:fill}}
+ function show(){
+  if(!W)return;const left=Math.max(0,Math.ceil((W.end-Date.now())/1000));
+  if(W.k>=W.q.length||left<=0){return fin()}
+  const it=W.q[W.k];
+  ovOpen("weakov",`<div style="display:flex;justify-content:space-between;font-weight:800"><span>${W.k+1}/10</span><span id="wkt" style="color:${left<=10?"#dc2626":"inherit"}">⏱️ ${left}</span><span>✅ ${W.c}</span></div><div style="margin:10px 0;font-weight:700;direction:ltr;text-align:left">${it.q}</div>${it.o.map((o,i)=>`<button class="opt" style="width:100%;direction:ltr;text-align:left;margin:5px 0" onclick="weakAns(${i})">${o}</button>`).join("")}`);
+  const ov=document.getElementById("weakov");if(ov)ov.onclick=null}
+ function tick(){const e=document.getElementById("wkt");if(!W||!e){return}const left=Math.max(0,Math.ceil((W.end-Date.now())/1000));e.textContent="⏱️ "+left;if(left<=10)e.style.color="#dc2626";if(left<=0&&!W.lock)fin()}
+ window.weakAns=function(i){if(!W||W.lock)return;const it=W.q[W.k],ok=i===it.a;W.lock=true;if(ok){W.c++;addXP(10)}else W.miss.push(it);
+  if(window.labRec)labRec(it.k,ok);logAct("q",ok,it.lid);
+  const bs=[...document.querySelectorAll("#weakov .opt")];bs.forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add("ok");else if(j===i)b.classList.add("bad")});
+  setTimeout(function(){if(!W)return;W.lock=false;W.k++;show()},ok?550:1300)};
+ function fin(){clearInterval(tmr);const w=W;W=null;if(!w)return;const n=w.k;
+  ovOpen("weakov",`<h3>⏱️ خلصت</h3><div class="big">${w.c}/${w.q.length}</div><div style="color:var(--muted);font-size:13px">جاوبت ${n} سؤال${w.c===w.q.length?" · كلهم صح":""}</div>${w.miss.length?`<div style="text-align:right;margin-top:10px;font-weight:700">اللي غلطت فيه:</div>`+w.miss.map(it=>`<div class="dxt" style="direction:ltr;text-align:left">${it.q}<br><b>✔ ${it.o[it.a]}</b></div>`).join(""):""}<button class="fb" onclick="weakStart()">كمان مرة</button> <button class="fb" style="background:#64748b" onclick="ovClose('weakov')">قفل</button>`)}
+ window.weakStart=function(){const p=pick();if(!p.q.length)return;
+  W={q:p.q,k:0,c:0,miss:[],lock:false,end:Date.now()+60000};clearInterval(tmr);tmr=setInterval(tick,250);
+  const note=p.fill?`<div style="font-size:12.5px;color:var(--muted);margin:8px 0">عندك ${p.weak} سؤال ضعيف متسجل. كملنا ${p.fill} من أسئلة عشوائية.</div>`:`<div style="font-size:12.5px;color:var(--muted);margin:8px 0">10 أسئلة من أضعف أسئلتك.</div>`;
+  ovOpen("weakov",`<h3>⏱️ أضعف 10 في دقيقة</h3>${note}<div style="margin:10px 0">عندك 60 ثانية تجاوب 10 أسئلة.</div><button class="fb" onclick="window.__weakGo()">يلا</button> <button class="fb" style="background:#64748b" onclick="weakStop()">إلغاء</button>`)};
+ window.__weakGo=function(){if(!W)return;W.end=Date.now()+60000;show()};
+ window.weakStop=function(){clearInterval(tmr);W=null;ovClose("weakov")};
+ HTB.push(function(){const srs=(S.lab&&S.lab.srs)||{};let n=0;for(const k in srs)if(srs[k].w>0)n++;
+  return `<button class="weakbtn" onclick="weakStart()"><span class="em">⏱️</span>أضعف 10<small>${n?n+" سؤال ضعيف":"عشوائي لحد ما تغلط"}</small></button>`});
+})();
+/*END*/
+
+/*FEAT:heat*/
+(function(){
+ function stat(lid){const srs=(S.lab&&S.lab.srs)||{};let a=0,w=0;for(const k in srs){if(k.indexOf(lid+"|")===0){a+=srs[k].a||0;w+=srs[k].w||0}}return {a:a,w:w}}
+ function col(s){if(!s.a)return "#e2e8f0";const r=1-s.w/s.a;const h=Math.round(r*120);return "hsl("+h+",70%,"+(r>.5?"62%":"66%")+")"}
+ window.heatOpen=function(){
+  let rows="";
+  ['ct','bio','np','photo','tech'].forEach(function(sj){const d=SUBJECTS[sj];let cells="";
+   d.titles.forEach(function(t,i){const lid=sj+(i+1);if(!DATA[lid]){cells+=`<span class="hcell" style="background:#f1f5f9;opacity:.5">${i+1}</span>`;return}
+    const s=stat(lid);if(window.lecLocked(lid)){cells+=`<span class="hcell" style="background:#e2e8f0;opacity:.6">🔒</span>`;return}cells+=`<button class="hcell" style="background:${col(s)}" onclick="ovClose('heatov');goLec('${lid}')" aria-label="${d.short} ${i+1}">${i+1}</button>`});
+   rows+=`<div class="hrow2"><b>${d.short||sj}</b><div class="hcells">${cells}</div></div>`});
+  ovOpen("heatov",`<h3>🌡️ خريطة قوتك</h3><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">اللون من إجاباتك المسجلة في الدكتور والأسئلة: أخضر = بتجاوب صح، أحمر = بتغلط، رمادي = لسّا مافيش إجابات. دوس على رقم يفتح المحاضرة.</div>${rows}<div style="display:flex;gap:8px;justify-content:center;font-size:11.5px;margin-top:10px"><span class="hcell sm" style="background:#e2e8f0"></span>مفيش <span class="hcell sm" style="background:hsl(0,70%,66%)"></span>ضعيف <span class="hcell sm" style="background:hsl(60,70%,66%)"></span>نص نص <span class="hcell sm" style="background:hsl(120,70%,62%)"></span>جوي</div><button class="fb" onclick="ovClose('heatov')">قفل</button>`)};
+ HTB.push(function(){return `<button class="heatbtn" onclick="heatOpen()"><span class="em">🌡️</span>خريطة قوتك<small>لون لكل محاضرة</small></button>`});
+})();
+/*END*/
+
+
+/* 🍅 Pomodoro (floating, offline, persisted) — wall-clock based, survives background/lock.
+   Single instance per page (guarded by window.__pomoV2). Remaining time is always computed from
+   the stored end timestamp, never from a counter that only ticks while the page is visible. */
+(function(){
+if(window.__pomoV2)return;window.__pomoV2=true;
+var PK="my3go.pomo.v1",FOCUS=25*60e3,SHORT=5*60e3,LONG=15*60e3,ROUNDS=4;
+var st=null;try{st=JSON.parse(localStorage.getItem(PK)||"null")}catch(e){st=null}
+if(st&&(!st.mode||(st.paused?typeof st.remain!=="number":typeof st.endsAt!=="number")))st=null;
+function save(){try{localStorage.setItem(PK,JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function mmss(ms){ms=Math.max(0,ms);var s=Math.ceil(ms/1000),m=Math.floor(s/60);return (m<10?"0":"")+m+":"+((s%60)<10?"0":"")+(s%60)}
+function beep(f){try{var ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.resume)ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.22,ac.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.55);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}catch(e){}}
+function ensureDom(){
+ if($("pm-pill"))return true;
+ var root=document.body||document.documentElement;
+ if(!root)return false;
+ var css=document.createElement("style");
+ css.textContent="#pm-pill{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:990;background:#3b2f8f;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(40,20,120,.35);display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;white-space:nowrap}"
+ +"#pm-pill.brk{background:#166534}#pm-pill.offer{background:#5b4bc4;animation:pmPulse 2s infinite}@keyframes pmPulse{50%{box-shadow:0 0 0 8px rgba(91,75,196,.18)}}"
+ +"#pm-panel{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);z-index:991;width:min(330px,92vw);background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(30,10,90,.28);padding:16px 18px;font-family:inherit;direction:rtl;color:#1e293b}"
+ +"#pm-panel h3{margin:0 0 2px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}"
+ +"#pm-panel .pm-x{border:0;background:none;font-size:18px;color:#94a3b8;cursor:pointer}"
+ +"#pm-panel .pm-lec{font-size:12px;color:#94a3b8;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}"
+ +"#pm-panel .pm-time{font-size:44px;font-weight:800;text-align:center;color:#5b4bc4;direction:ltr;margin:6px 0 2px;letter-spacing:1px}"
+ +"#pm-panel .pm-time.brk{color:#16a34a}"
+ +"#pm-panel .pm-sub{text-align:center;font-size:13px;color:#64748b;margin-bottom:10px}"
+ +"#pm-panel .pm-rounds{display:flex;justify-content:center;gap:7px;margin-bottom:12px;direction:ltr}"
+ +"#pm-panel .pm-rounds i{width:11px;height:11px;border-radius:50%;background:#e2e8f0}"
+ +"#pm-panel .pm-rounds i.on{background:#5b4bc4}"
+ +"#pm-panel .pm-btns{display:flex;gap:8px}"
+ +"#pm-panel .pm-btns button{flex:1;border:0;border-radius:11px;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}"
+ +"#pm-panel .pm-main{background:#5b4bc4;color:#fff}#pm-panel .pm-main.brk{background:#16a34a}"
+ +"#pm-panel .pm-ghost{background:#eef2ff;color:#5b4bc4}"
+ +"#pm-panel .pm-note{text-align:center;font-size:12px;color:#94a3b8;margin-top:10px}"
+ +"#pm-panel .pm-stop{display:block;margin:8px auto 0;border:0;background:none;color:#cbd5e1;font-size:12px;cursor:pointer;text-decoration:underline}";
+ document.head.appendChild(css);
+ var pill=document.createElement("div");pill.id="pm-pill";pill.style.display="none";
+ pill.onclick=function(){togglePanel()};root.appendChild(pill);
+ var panel=document.createElement("div");panel.id="pm-panel";panel.style.display="none";
+ root.appendChild(panel);
+ return true;
+}
+function left(){return st?(st.paused?Math.max(0,st.remain||0):Math.max(0,st.endsAt-Date.now())):0}
+function advance(silent,manual){
+ if(!st)return;
+ if(st.mode==="focus"){
+  st.done=(st.done||0)+1;
+  if((st.round||1)>=ROUNDS){st.mode="long";st.endsAt=Date.now()+LONG}
+  else{st.round=Math.min(ROUNDS,(st.round||1)+1);st.mode="short";st.endsAt=Date.now()+SHORT}
+ }else{
+  if(st.mode==="long")st.round=1;
+  st.mode="focus";st.endsAt=Date.now()+FOCUS;
+ }
+ st.paused=false;delete st.remain;save();paint();
+ if(!silent){var m=st.mode;beep(m==="focus"?880:520);setTimeout(function(){if(st)beep(m==="focus"?1174:660)},180);if(navigator.vibrate)navigator.vibrate([160,90,160])}
+}
+function start(lec){
+ st={mode:"focus",endsAt:Date.now()+FOCUS,round:1,done:0,paused:false,lec:lec||""};
+ lastKey="";save();paint();beep(880);
+}
+function togglePause(){
+ if(!st)return;
+ if(st.paused){st.paused=false;st.endsAt=Date.now()+(st.remain||0);delete st.remain}
+ else{st.paused=true;st.remain=Math.max(0,st.endsAt-Date.now())}
+ save();paint();
+}
+function stopAll(){st=null;lastKey="";try{localStorage.removeItem(PK)}catch(e){}paint()}
+function togglePanel(forceOpen){
+ if(!ensureDom())return;
+ var p=$("pm-panel");
+ var open=forceOpen===true?true:(p.style.display==="none");
+ p.style.display=open?"block":"none";paint();
+}
+window.pomoOpen=togglePanel;
+function lecTitle(){
+ try{var h=document.querySelector("h1");var p=h&&h.parentElement&&h.parentElement.parentElement;var d=h&&hdr.querySelector("p");return d?d.textContent.trim():""}catch(e){return ""}
+}
+function pillTxt(){
+ var t=mmss(left());
+ if(st.mode==="focus")return (st.paused?"⏸️ ":"")+"🍅 "+t+" · جولة "+st.round+" من "+ROUNDS;
+ if(st.mode==="short")return "☕ "+t+" · راحة قصيرة";
+ return "🛋️ "+t+" · راحة طويلة";
+}
+var lastKey="";
+function paint(){
+ if(!ensureDom())return;
+ var pill=$("pm-pill"),p=$("pm-panel");
+ if(!pill||!p)return;
+ var open=p.style.display!=="none";
+ var key=(st?(st.mode+"|"+(st.round||1)+"|"+(st.paused?1:0)+"|"+mmss(left())+"|"+(st.lec||"")):"idle")+"|"+(open?1:0)+"|"+pill.style.display+"|"+pill.className;
+ if(key===lastKey)return;lastKey=key;
+ if(!st){pill.style.display="none";pill.className=""}
+ else{pill.style.display="flex";pill.className=st.mode==="focus"?"":"brk";pill.textContent=pillTxt()}
+ if(!open)return;
+ if(!st){
+   p.innerHTML='<h3>🍅 بومودورو <button class="pm-x" onclick="pomoOpen()">✕</button></h3>'
+   +'<div class="pm-time">25:00</div><div class="pm-sub">جاهز؟ ابدأ أول جولة تركيز وخلي الموبايل بعيد عنك 💪</div>'
+   +'<div class="pm-rounds"><i></i><i></i><i></i><i></i></div>'
+   +'<div class="pm-btns"><button class="pm-main" id="pm-start">ابدأ التركيز</button></div>'
+   +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · الجولات بتكمل لوحدها لحد ما توقفها</div>';
+   p.querySelector("#pm-start").onclick=function(){start(lecTitle())};
+   return;
+ }
+ var brk=st.mode!=="focus";
+ var dots="";for(var i=1;i<=ROUNDS;i++)dots+='<i class="'+(i<=st.round?"on":"")+'"></i>';
+ var sub=st.mode==="focus"?(st.paused?"متوقف مؤقتًا ⏸️":"وقت تركيز — الموبايل بعيد عنك دلوقتي 💪"):(st.mode==="short"?"راحة — خد نفسك ☕ بعد الراحة بتبدأ جولة جديدة لوحدها":"راحة طويلة — استحقيتها 🌟");
+ var mainBtn=brk?'<button class="pm-main brk" id="pm-now">ابدأ الجولة دلوقتي</button>':'<button class="pm-main" id="pm-pause">'+(st.paused?"متابعة":"إيقاف مؤقت")+"</button>";
+ p.innerHTML='<h3>🍅 بومودورو <span class="pm-lec">'+(st.lec||"")+'</span><button class="pm-x" onclick="pomoOpen()">✕</button></h3>'
+ +'<div class="pm-time'+(brk?" brk":"")+'">'+mmss(left())+'</div>'
+ +'<div class="pm-sub">'+sub+'</div>'
+ +'<div class="pm-rounds">'+dots+'</div>'
+ +'<div class="pm-btns">'+mainBtn+'<button class="pm-ghost" id="pm-skip">تخطي</button></div>'
+ +'<div class="pm-note">25 دقيقة تركيز + 5 راحة · بعد 4 جولات راحة طويلة 15 دقيقة · الجولات بتكمل لوحدها لحد ما توقفها</div>'
+ +'<button class="pm-stop" id="pm-stop">إنهاء الجلسة</button>';
+ var b;
+ if(b=p.querySelector("#pm-pause"))b.onclick=togglePause;
+ if(b=p.querySelector("#pm-now"))b.onclick=function(){advance(true,true);paint()};
+ if(b=p.querySelector("#pm-skip"))b.onclick=function(){advance(true,true);paint()};
+ if(b=p.querySelector("#pm-stop"))b.onclick=stopAll;
+}
+function offer(){if(st)return;if(!ensureDom())return;var pill=$("pm-pill");pill.style.display="flex";pill.className="offer";pill.textContent="🍅 ابدأ جولة تركيز"}
+function unoffer(){if(st)return;if(!ensureDom())return;$("pm-pill").style.display="none"}
+window.pomoOffer=offer;window.pomoUnoffer=unoffer;
+var ivId=0,lastTick=Date.now();
+function tick(){
+ lastTick=Date.now();
+ if(st&&!st.paused){
+  var n=0;
+  while(st&&!st.paused&&Date.now()>=st.endsAt&&n<600){advance(n>0);n++}
+ }
+ if(st)paint();          // no session: leave the "start a round" pill alone
+}
+function arm(){try{if(ivId)clearInterval(ivId)}catch(e){}ivId=setInterval(tick,1000)}
+function init(){
+ if(!ensureDom())return;
+ if(st&&!st.paused){var g=0;while(st&&!st.paused&&Date.now()>=st.endsAt&&g<600){advance(true);g++}}
+ paint();arm();
+ if(window.requestAnimationFrame){
+  var loop=function(){if(Date.now()-lastTick>=900)tick();window.requestAnimationFrame(loop)};
+  try{window.requestAnimationFrame(loop)}catch(e){}
+ }
+ setInterval(function(){if(Date.now()-lastTick>3000){arm();tick()}},3000);
+ document.addEventListener("visibilitychange",function(){tick()});
+ window.addEventListener("focus",function(){tick()});
+ window.addEventListener("pageshow",function(){tick()});
+}
+// entry hooks
+var _gl=window.goLec;if(_gl)window.goLec=function(lid,t){_gl(lid,t);setTimeout(function(){if(!st)offer()},400)};
+var _gh=window.goHome;if(_gh)window.goHome=function(){_gh();unoffer()};
+var _gs=window.goSubj;if(_gs)window.goSubj=function(s){_gs(s);unoffer()};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* ---------- selection panel: translation + pronunciation (Puck) ---------- */
+(function(){
+var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v4",SK="my3go.saved.v1";
+function jget(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var css=document.createElement("style");
+css.textContent="#sp-dim{position:fixed;inset:0;z-index:1000;background:rgba(30,27,75,.14);display:none}"
++"#sp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:#fff;border-radius:26px 26px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 34px rgba(30,27,75,.28);direction:rtl;display:none;max-height:70vh;overflow:auto;max-width:560px;margin:0 auto;color:#1e1b4b;font-family:inherit}"
++"#sp-sheet .grab{width:42px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 12px}"
++"#sp-sheet .row{display:flex;align-items:center;justify-content:space-between;gap:10px}"
++"#sp-sheet .en{direction:ltr;font-size:20px;font-weight:800;color:#1e1b4b;text-align:left}"
++"#sp-sheet .ipa{direction:ltr;font-size:13px;color:#6b7280;margin-top:2px;text-align:left}"
++"#sp-sheet .ar{font-size:22px;font-weight:800;color:#5b21b6;margin:12px 0 4px;line-height:1.7}"
++"#sp-sheet .ar.s{font-size:18px}"
++"#sp-sheet .def{font-size:14px;line-height:1.7;color:#374151}"
++"#sp-sheet .src{direction:ltr;text-align:left;margin-top:8px;font-size:13px;color:#6b7280;line-height:1.6}"
++"#sp-sheet .play{width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(91,33,182,.4);flex:none;padding:0;cursor:pointer}"
++"#sp-sheet .wave{display:flex;gap:3px;align-items:center;height:26px}#sp-sheet .wave i{width:3px;background:#7c3aed;border-radius:2px;display:block}"
++"#sp-sheet.pl .wave i{animation:spw .7s ease-in-out infinite alternate}#sp-sheet.pl .wave i:nth-child(2n){animation-delay:.2s}#sp-sheet.pl .wave i:nth-child(3n){animation-delay:.35s}@keyframes spw{to{transform:scaleY(.35)}}"
++"#sp-sheet .pill{display:inline-flex;align-items:center;background:#eef0fb;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:#5b21b6}"
++"#sp-sheet .b{display:block;width:100%;margin-top:14px;text-align:center;padding:11px;border:0;border-radius:14px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-family:inherit}"
++"#sp-sheet .b.d{background:#eef0fb;color:#5b21b6}"
++"#sp-sheet .msg{font-size:14px;line-height:1.8;color:#374151;margin:14px 0 4px}"
++"#sp-sheet input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px solid #d1d5db;border-radius:12px;direction:ltr;font-size:14px}"
++"@keyframes spl{to{transform:rotate(360deg)}}#sp-sheet .ld{width:22px;height:22px;border:3px solid #ddd6fe;border-top-color:#7c3aed;border-radius:50%;animation:spl .8s linear infinite;margin:14px auto}"
++"#app .gl{position:relative;display:inline}"
++"#app .glt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:10px;line-height:1.2;color:#a09ab6;font-weight:700;white-space:nowrap;direction:rtl;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;z-index:3;letter-spacing:0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 2px #fff}"
++"#app .glx{position:absolute;font-size:10px;line-height:1.2;color:#a09ab6;font-weight:700;white-space:nowrap;direction:rtl;cursor:pointer;user-select:none;-webkit-user-select:none;z-index:4;letter-spacing:0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 2px #fff;pointer-events:auto}"
+
++"#app .glm{text-decoration:underline dotted #b3a9c9;text-underline-offset:2px}"
++"#sp-sheet .mtag{display:inline-block;font-size:11px;font-weight:700;color:#8b7fae;background:#f3f0fa;border-radius:7px;padding:2px 7px;margin-inline-start:8px;vertical-align:middle;direction:rtl}";
+document.head.appendChild(css);
+var dim=document.createElement("div");dim.id="sp-dim";
+var sh=document.createElement("div");sh.id="sp-sheet";
+function mount(){document.body.appendChild(dim);document.body.appendChild(sh)}
+if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
+var SPK='<svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+var STP='<svg width="24" height="24" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/></svg>';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var curW=null,audio=null,open=false,tmr=null,gen=0;
+function close(){open=false;gen++;dim.style.display="none";sh.style.display="none";sh.classList.remove("pl");if(audio){try{audio.pause()}catch(e){}audio=null}try{speechSynthesis.cancel()}catch(e){}
+ try{var s=getSelection();if(s)s.removeAllRanges()}catch(e){}curW=null}
+dim.addEventListener("click",close);dim.addEventListener("touchend",function(e){e.preventDefault();close()});
+function wc(t){return t.split(/\s+/).filter(Boolean).length}
+async function gtx(q){
+ var r;try{r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q="+encodeURIComponent(q))}catch(e){var er=new Error("net");er.k="net";throw er}
+ if(!r.ok){var e2=new Error("http");e2.k=r.status===429?"rate":"api";e2.d="translate "+r.status;throw e2}
+ var j=await r.json();var rows=j[0]||[];
+ var src=rows.map(function(x){return x[1]||""}).join(" ").replace(/\s+/g," ").trim().toLowerCase();
+ var want=String(q).replace(/\s+/g," ").trim().toLowerCase();
+ if(src&&src.indexOf(want)<0&&want.indexOf(src)<0){var em=new Error("mismatch");em.k="mismatch";em.d="response not for this word";throw em}
+ var t=rows.map(function(x){return x[0]||""}).join("").trim();
+ if(!t||!/[\u0600-\u06FF]/.test(t)){var e3=new Error("empty");e3.d="empty translation";throw e3}return t;
+}
+async function ipaOf(w){
+ if(!/^[A-Za-z-]+$/.test(w))return "";
+ try{var c=new AbortController();var tm=setTimeout(function(){c.abort()},4500);
+  var u="https://en.wiktionary.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvslots=main&rvprop=content&origin=*&titles="+encodeURIComponent(w.toLowerCase());
+  var r=await fetch(u,{signal:c.signal});clearTimeout(tm);
+  if(!r.ok)return "";
+  var j=await r.json();var pg=(j.query&&j.query.pages&&j.query.pages[0])||null;
+  if(!pg||pg.missing||!pg.revisions||!pg.revisions[0])return "";
+  var sl=pg.revisions[0].slots||{};var txt=(sl.main&&sl.main.content)||"";
+  var m=txt.match(/^==\s*English\s*==\s*$/m);if(!m)return "";
+  var rest=txt.slice(m.index+m[0].length);var nx=rest.search(/^==[^=]/m);
+  var sec=nx>=0?rest.slice(0,nx):rest;
+  var re=/\{\{\s*IPA\s*\|([^}]*)\}\}/g,mm,out="";
+  while((mm=re.exec(sec))&&!out){
+   var parts=mm[1].split("|");
+   for(var i=0;i<parts.length;i++){var t=parts[i].trim();
+    if(t.length>2&&((t.charAt(0)==="/"&&t.charAt(t.length-1)==="/")||(t.charAt(0)==="["&&t.charAt(t.length-1)==="]"))){out=t;break}}
+  }
+  return out;
+ }catch(e){return ""}
+}
+async function translate(text,word){
+ var ar=await gtx(text);var o={ar:ar};
+ if(word){var ip=await ipaOf(text);if(ip)o.ipa=ip}
+ return o;
+}
+function voice(){
+ try{var v=speechSynthesis.getVoices()||[];
+  var en=v.filter(function(x){return /^en[-_]US/i.test(x.lang)});
+  var pick=en.find(function(x){return /google/i.test(x.name)})||en.find(function(x){return x.localService===false})||en[0]||v.find(function(x){return /^en/i.test(x.lang)});
+  return pick||null}catch(e){return null}
+}
+function speak(text,btn){
+ try{
+  if(speechSynthesis.speaking){speechSynthesis.cancel();sh.classList.remove("pl");btn.innerHTML=SPK;return}
+  var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;var v=voice();if(v){u.voice=v;u.lang=v.lang}
+  u.onstart=function(){sh.classList.add("pl");btn.innerHTML=STP};
+  u.onend=u.onerror=function(){sh.classList.remove("pl");btn.innerHTML=SPK};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(e){}
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+function play(text,btn){speak(text,btn)}
+function saveItem(it){var l=jget(SK,[]);if(!l.some(function(x){return x.t.toLowerCase()===it.t.toLowerCase()}))l.unshift(it);jset(SK,l.slice(0,300))}
+function errHtml(e){
+ var off=!("onLine" in navigator)||!navigator.onLine;
+ var m=(e&&e.k==="net")?(off?"مفيش ترجمة أوفلاين للكلمة دي، ومفيش نت دلوقتي.":"محتاج نت عشان الترجمة (أول مرة بس لكل كلمة، وبعدها بتتحفظ للأوفلاين)."):(e&&e.k==="rate"?"الخدمة مشغولة دلوقتي. جرب تاني بعد شوية.":(off?"مفيش ترجمة أوفلاين للكلمة دي، ومفيش نت دلوقتي.":"حصلت مشكلة في الترجمة. جرب تاني."));
+ return '<div class="msg">'+m+'</div>'+(e&&e.d?'<div class="src" style="font-size:11px;opacity:.7">'+esc(e.d)+'</div>':'');
+}
+function shell(inner){sh.innerHTML='<div class="grab"></div>'+inner}
+async function show(text){
+ var word=wc(text)<=4;curW=text;open=true;var g=++gen;
+ dim.style.display="block";sh.style.display="block";sh.classList.remove("pl");
+ var head=word?'<div class="row"><div><div class="en">'+esc(text)+'</div></div><button class="play" id="sp-play">'+SPK+'</button></div>':'';
+ var ck=jget(TK,{}),key=(word?"w2|":"s2|")+text.toLowerCase(),o=ck[key];
+ if(o&&(Date.now()-(o.at||0))>259200000)o=null;
+ if(!o){
+  var dj=await loadDict(),dh=dictHit(dj,text);
+  if(dh){o={ar:dh.ar,src:dh.src,at:Date.now()};ck[key]=o;jset(TK,ck)}
+ }
+ if(!o){
+  shell(head+'<div class="ld"></div>');
+  try{o=await translate(text,word)}catch(e){
+   if(g!==gen)return;
+   shell(head+errHtml(e));bind(text,word,null);return;
+  }
+  if(g!==gen)return;
+  o.at=Date.now();ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
+ }
+ if(word){
+  shell(head.replace('</div></div><button','</div>'+(o.ipa?'<div class="ipa">'+esc(o.ipa)+'</div>':'')+'</div><button')+'<div class="ar">'+esc(o.ar||"")+(o.src==="m"?'<span class="mtag">ترجمة آلية</span>':"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
+ }else{
+  var bars=[8,16,24,14,20,9,15].map(function(h){return '<i style="height:'+h+'px"></i>'}).join("");
+  shell('<div class="row"><div class="pill">جملة · '+wc(text)+' كلمة</div><div style="display:flex;align-items:center;gap:10px"><div class="wave">'+bars+'</div><button class="play" id="sp-play">'+SPK+'</button></div></div><div class="ar s">'+esc(o.ar||"")+'</div><div class="src">'+esc(text)+'</div><button class="b" id="sp-add">أضف للملاحظات</button>');
+ }
+ bind(text,word,o);
+}
+function bind(text,word,o){
+ var p=document.getElementById("sp-play");if(p)p.onclick=function(e){e.stopPropagation();play(text,p)};
+ var a=document.getElementById("sp-add");
+ if(a&&o)a.onclick=function(e){e.stopPropagation();saveItem({t:text,ar:o.ar||"",ipa:o.ipa||"",def:o.def||"",w:word?1:0,d:Date.now()});a.textContent="تمت الإضافة";a.className="b d"};
+ sh.onclick=function(e){e.stopPropagation()};
+}
+function inApp(n){
+ var el=n&&(n.nodeType===1?n:n.parentElement);if(!el)return false;
+ if(el.closest("#sp-sheet,#pm-panel,#pm-pill,input,textarea,button,select"))return false;
+ return !!el.closest("#app");
+}
+function check(){
+ var s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return;
+ var t=s.toString().replace(/\s+/g," ").trim();
+ if(t.length<2||t.length>600||!/[A-Za-z]{2}/.test(t))return;
+ if(!inApp(s.anchorNode)||!inApp(s.focusNode))return;
+ if(t===curW)return;
+ var card=cardOf(s.anchorNode);
+ if(card){
+  var words=t.split(" ").filter(Boolean);
+  var kind=words.length===1?"w":(words.length===2?"p":"");
+  var ok=kind!==""&&words.every(function(w){return /^[A-Za-z][A-Za-z',.;:!?-]*$/.test(w)});
+  if(ok){
+   var r0=s.getRangeAt(0),a=r0.startContainer,b=r0.startOffset;
+   if(a.nodeType!==1){
+    var occ=occOf(card,t,a,b),key=gKey(card,t,occ,kind);
+    if(!gStore()[key]){try{s.removeAllRanges()}catch(e){}addGloss(t,card,occ,kind)}
+    return;
+   }
+  }
+ }
+ show(t);
+}
+document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,350)});
+document.addEventListener("contextmenu",function(e){var el=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(el&&el.closest&&el.closest("#app")&&!el.closest("input,textarea"))e.preventDefault()},true);
+/* ---------- inline glosses: permanent Arabic above the tapped word ---------- */
+var GK="my3go.gl.v3",DK="my3go.dict.v1",dict=null,dictLoad=null;
+function loadDict(){
+ if(dict)return Promise.resolve(dict);
+ if(dictLoad)return dictLoad;
+ dictLoad=fetch("dict_ar.json").then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.c&&j.m){dict=j;try{jset(DK,j)}catch(e){}}
+  return dict;
+ }).catch(function(){
+  var c=jget(DK,null);
+  if(c&&c.c&&c.m)dict=c;
+  dictLoad=null;
+  return dict;
+ });
+ return dictLoad;
+}
+function dictHit(j,text){
+ if(!j)return null;
+ var w=String(text).toLowerCase().replace(/\s+/g," ").trim();
+ if(j.c&&j.c[w])return {ar:j.c[w],src:"c"};
+ if(j.m&&j.m[w])return {ar:j.m[w],src:"m"};
+ return null;
+}
+function gStore(){return jget(GK,{})}
+function gLid(){try{return cur==null?"":String(cur)}catch(e){return ""}}
+function gKey(card,word,occ,kind){var sec=card&&card.getAttribute?card.getAttribute("data-sec"):"";return gLid()+"|"+(sec||"")+"|"+(kind||"w")+"|"+String(word).toLowerCase()+"|"+(occ||0)}
+function cardOf(node){var el=node&&(node.nodeType===1?node:node.parentElement);if(!el||!el.closest)return null;return el.closest("#app .card")||null}
+function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function textWalker(root){return document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+ if(!n.nodeValue||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+ var pe=n.parentElement;if(!pe||!pe.closest)return NodeFilter.FILTER_REJECT;
+ if(pe.closest(".gl,.glx,button,script,style,.sechead"))return NodeFilter.FILTER_REJECT;
+ return NodeFilter.FILTER_ACCEPT}})}
+function matchesOf(card,word){var re=new RegExp("\\b"+escRe(word)+"\\b","gi"),out=[],w=textWalker(card),n,m;
+ while((n=w.nextNode())){re.lastIndex=0;var v=n.nodeValue;while((m=re.exec(v))){out.push({node:n,index:m.index});if(re.lastIndex===m.index)re.lastIndex++}}
+ return out}
+function occOf(card,word,node,off){var ms=matchesOf(card,word);for(var i=0;i<ms.length;i++){if(ms[i].node===node&&ms[i].index===off)return i}return 0}
+function textIndex(card){
+ var w=textWalker(card),nodes=[],parts=[],pos=0,n;
+ while((n=w.nextNode())){nodes.push({n:n,start:pos});parts.push(n.nodeValue);pos+=n.nodeValue.length}
+ return {text:parts.join(""),nodes:nodes};
+}
+function idxToRange(idx,a,b){
+ var st=null,en=null;
+ for(var i=0;i<idx.nodes.length;i++){var x=idx.nodes[i],len=x.n.nodeValue.length;
+  if(st===null&&a>=x.start&&a<=x.start+len)st={n:x.n,o:a-x.start};
+  if(b>=x.start&&b<=x.start+len)en={n:x.n,o:b-x.start};
+ }
+ if(!st||!en)return null;
+ var r=document.createRange();r.setStart(st.n,st.o);r.setEnd(en.n,en.o);return r;
+}
+function findPhrase(idx,txt,occ){
+ var hay=idx.text.toLowerCase(),needle=txt.toLowerCase().replace(/\s+/g," ");
+ var from=0,at=-1,n=0;
+ while(true){var i=hay.indexOf(needle,from);if(i<0)break;n++;if(n-1===occ){at=i;break}from=i+1}
+ if(at<0){needle=needle.replace(/[^a-z0-9'-]+/g," ").trim();hay=hay.replace(/[^a-z0-9'-]+/g," ");var from2=0,n2=0;at=-1;
+  while(true){var j=hay.indexOf(needle,from2);if(j<0)break;n2++;if(n2-1===occ){at=j;break}from2=j+1}
+  if(at<0)return null;
+ }
+ return idxToRange(idx,at,at+needle.length);
+}
+function placeGloss(card,txt,ar,kind,occ,src){
+ if(card.querySelector('.glx[data-k="'+kind+'"][data-occ="'+occ+'"][data-gl="'+String(txt).toLowerCase().replace(/"/g,"")+'"]'))return true;
+ var idx=textIndex(card),r=kind==="s"?sentenceRange(card,idx,txt,occ):findPhrase(idx,txt,occ);
+ if(!r)return false;
+ if(getComputedStyle(card).position==="static")card.style.position="relative";
+ var rr=r.getBoundingClientRect(),cr=card.getBoundingClientRect();
+ var el=document.createElement("i");el.className="glx"+(src==="m"?" glm":"");el.setAttribute("data-gl",String(txt).toLowerCase());
+ el.setAttribute("data-occ",String(occ));el.setAttribute("data-k",kind);el.textContent=ar;
+ el.setAttribute("data-w",txt);
+ card.appendChild(el);
+ var gw=el.offsetWidth,gh=el.offsetHeight;
+ var left=rr.left-cr.left+rr.width/2-gw/2;
+ left=Math.max(4,Math.min(left,card.clientWidth-gw-4));
+ var top=rr.top-cr.top-gh-1;
+ if(top<2)top=rr.bottom-cr.top+1;
+ el.style.left=left+"px";el.style.top=top+"px";
+ return true;
+}
+function sentenceRange(card,idx,txt,occ){
+ var r=findPhrase(idx,txt,occ);if(!r)return null;
+ var off=0;
+ for(var i=0;i<idx.nodes.length;i++){if(idx.nodes[i].n===r.startContainer){off=idx.nodes[i].start+r.startOffset;break}}
+ var t=idx.text,a=off,b=off;
+ while(a>0&&!/[.!?]/.test(t.charAt(a-1)))a--;
+ while(b<t.length&&!/[.!?]/.test(t.charAt(b)))b++;
+ if(b<t.length)b++;
+ while(a<off&&/\s/.test(t.charAt(a)))a++;
+ return idxToRange(idx,a,b);
+}
+function paintGlosses(){
+ var all=gStore(),lid=gLid();if(!lid)return;
+ var keys=Object.keys(all);if(!keys.length)return;
+ var pre=lid+"|",cards=[].slice.call(document.querySelectorAll("#app .card"));
+ for(var i=0;i<keys.length;i++){
+  var k=keys[i];if(k.indexOf(pre)!==0)continue;
+  var parts=k.split("|"),sec=parts[1],kind=parts[2],word=parts[3],occ=parseInt(parts[4]||"0",10)||0;
+  var ar=all[k]&&all[k].ar;if(!ar)continue;
+  for(var c=0;c<cards.length;c++){
+   var card=cards[c];
+   if((card.getAttribute("data-sec")||"")!==sec)continue;
+   var src=all[k]&&all[k].src;
+   if(kind==="w"){
+    if(card.querySelector('.gl[data-gl="'+String(word).replace(/"/g,"")+'"][data-occ="'+occ+'"]'))continue;
+    wrapWord(card,word,ar,occ,src);
+   }else{
+    placeGloss(card,word,ar,kind,occ,src);
+   }
+  }
+ }
+}
+function wrapWord(card,word,ar,occ,src){
+ var ms=matchesOf(card,word),m=ms[occ]||ms[0];if(!m)return false;
+ var sp=document.createElement("span");sp.className="gl"+(src==="m"?" glm":"");
+ sp.setAttribute("data-gl",String(word).toLowerCase());sp.setAttribute("data-occ",String(occ));
+ var g=document.createElement("i");g.className="glt";g.setAttribute("data-w",word);g.textContent=ar;
+ try{var r=document.createRange();r.setStart(m.node,m.index);r.setEnd(m.node,m.index+word.length);r.surroundContents(sp)}catch(e){return false}
+ sp.appendChild(g);return true;
+}
+async function lookupAr(text){
+ var key="w2|"+String(text).toLowerCase(),ck=jget(TK,{}),o=ck[key];
+ if(o&&(Date.now()-(o.at||0))>259200000)o=null;
+ if(o&&o.ar)return {ar:o.ar,src:o.src||"c"};
+ var dh=dictHit(await loadDict(),text);
+ if(dh){o={ar:dh.ar,src:dh.src,at:Date.now()};ck[key]=o;jset(TK,ck);return dh}
+ var ar=await gtx(text);
+ o=o||{};o.ar=ar;o.src="m";o.at=Date.now();ck[key]=o;
+ var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];
+ jset(TK,ck);return {ar:ar,src:"m"};
+}
+async function addGloss(text,card,occ,kind){
+ var key=gKey(card,text,occ,kind),all=gStore();
+ if(all[key])return false;
+ var hit;try{hit=await lookupAr(text)}catch(e){return false}
+ var ar=hit&&hit.ar;
+ if(!ar||!/[\u0600-\u06FF]/.test(ar))return false;
+ all=gStore();all[key]={ar:ar,src:hit.src||"c",t:Date.now()};
+ var ks=Object.keys(all);if(ks.length>1500)delete all[ks[0]];
+ jset(GK,all);paintGlosses();return true;
+}
+document.addEventListener("click",function(e){
+ var el=e.target&&e.target.closest?e.target.closest(".glt"):null;
+ if(!el)return;e.preventDefault();e.stopPropagation();
+ show(el.getAttribute("data-w")||el.textContent);
+},true);
+window.addEventListener("resize",function(){clearTimeout(gTmr);gTmr=setTimeout(paintGlosses,200)});
+var gTmr=null;
+function gWatch(){
+ var app=document.getElementById("app");
+ if(!app)return setTimeout(gWatch,400);
+ try{new MutationObserver(function(){clearTimeout(gTmr);gTmr=setTimeout(paintGlosses,120)}).observe(app,{childList:true,subtree:true})}catch(e){}
+ setTimeout(paintGlosses,300);
+}
+gWatch();
+})();
+
+render();
+if(!S.tourDone){setTimeout(tourStart,700)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!planEdit&&(cur==="plan"||!cur))render()});
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+function jlNet(){var el=document.getElementById("netstat");if(!el)return;var on=navigator.onLine;el.textContent=on?"online":"offline";el.style.color=on?"#16a34a":"#dc2626"}
+function jlUpdate(){if(!("serviceWorker" in navigator)||!navigator.onLine)return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}
+window.addEventListener("online",function(){jlNet();jlUpdate()});
+window.addEventListener("offline",jlNet);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)jlUpdate()});
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",function(){var k="jl_rl",t=+sessionStorage.getItem(k)||0,n=Date.now();if(n-t>30000){sessionStorage.setItem(k,n);location.reload()}})}
+jlNet();jlUpdate();
