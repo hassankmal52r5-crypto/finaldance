@@ -1998,13 +1998,16 @@ document.addEventListener("contextmenu",function(e){var el=e.target&&(e.target.n
 var GK="my3go.gl.v2",DK="my3go.dict.v1",dict=null,dictLoad=null;
 function loadDict(){
  if(dict)return Promise.resolve(dict);
- var c=jget(DK,null);
- if(c&&c.v===1&&c.c&&c.m){dict=c;return Promise.resolve(dict)}
  if(dictLoad)return dictLoad;
- dictLoad=fetch("dict_ar.json",{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){
-  if(j&&j.v===1&&j.c&&j.m){dict=j;try{jset(DK,j)}catch(e){}}
+ dictLoad=fetch("dict_ar.json").then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.c&&j.m){dict=j;try{jset(DK,j)}catch(e){}}
   return dict;
- }).catch(function(){dictLoad=null;return null});
+ }).catch(function(){
+  var c=jget(DK,null);
+  if(c&&c.c&&c.m)dict=c;
+  dictLoad=null;
+  return dict;
+ });
  return dictLoad;
 }
 function dictHit(j,text){
