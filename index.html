@@ -1976,7 +1976,11 @@ function check(){
    var r0=s.getRangeAt(0),a=r0.startContainer,b=r0.startOffset;
    if(a.nodeType!==1){
     var occ=occOf(card,t,a,b),key=gKey(card,t,occ,single?"w":"p");
-    if(!gStore()[key]){try{s.removeAllRanges()}catch(e){}addGloss(t,card,occ,single?"w":"p");return}
+    lastHit={card:card,node:a,off:b};
+    var rr=r0.getBoundingClientRect();
+    if(!gStore()[key]){try{s.removeAllRanges()}catch(e){}addGloss(t,card,occ,single?"w":"p")}
+    if(rr&&rr.width)showChip(rr);
+    return;
    }
   }
  }
@@ -1985,7 +1989,7 @@ function check(){
 document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,350)});
 document.addEventListener("contextmenu",function(e){var el=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(el&&el.closest&&el.closest("#app")&&!el.closest("input,textarea"))e.preventDefault()},true);
 /* ---------- inline glosses: permanent Arabic above the tapped word ---------- */
-var GK="my3go.gl.v1";
+var GK="my3go.gl.v2";
 function gStore(){return jget(GK,{})}
 function gLid(){try{return cur==null?"":String(cur)}catch(e){return ""}}
 function gKey(card,word,occ,kind){var sec=card&&card.getAttribute?card.getAttribute("data-sec"):"";return gLid()+"|"+(sec||"")+"|"+(kind||"w")+"|"+String(word).toLowerCase()+"|"+(occ||0)}
@@ -2110,13 +2114,19 @@ function chipEl(){
   chip.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();doSentence()});}
  return chip;
 }
-function hideChip(){if(chip)chip.style.display="none"}
+function hideChip(){if(chip)chip.style.display="none";clearTimeout(chipTmr)}
+document.addEventListener("click",function(e){
+ if(!chip||chip.style.display==="none")return;
+ if(e.target===chip||chip.contains(e.target))return;
+ hideChip();
+},true);
 function showChip(r){
  var c=chipEl();c.style.display="block";
  var w=c.offsetWidth,h=c.offsetHeight;
  var left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8));
  var top=r.bottom+8;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-8);
  c.style.left=left+"px";c.style.top=top+"px";
+ clearTimeout(chipTmr);chipTmr=setTimeout(hideChip,9000);
 }
 function sentenceAt(card,idx,off){
  var t=idx.text,a=off,b=off;
@@ -2130,11 +2140,15 @@ function sentenceAt(card,idx,off){
  while((p=hay.indexOf(needle,from))>-1&&p<a){occ++;from=p+1}
  return {sent:sent,occ:occ};
 }
+var lastHit=null,chipTmr=null;
 function doSentence(){
- var s=getSelection();if(!s||!s.rangeCount)return;
- var card=cardOf(s.anchorNode);if(!card)return;
+ var card=null,node=null,o=0;
+ var s=getSelection();
+ if(s&&s.rangeCount&&!s.isCollapsed){card=cardOf(s.anchorNode);if(card){node=s.getRangeAt(0).startContainer;o=s.getRangeAt(0).startOffset}}
+ else if(lastHit){card=lastHit.card;node=lastHit.node;o=lastHit.off}
+ if(!card||!node)return;
  var idx=textIndex(card),off=-1,i;
- for(i=0;i<idx.nodes.length;i++){if(idx.nodes[i].n===s.getRangeAt(0).startContainer){off=idx.nodes[i].start+s.getRangeAt(0).startOffset;break}}
+ for(i=0;i<idx.nodes.length;i++){if(idx.nodes[i].n===node){off=idx.nodes[i].start+o;break}}
  if(off<0)return;
  var hit=sentenceAt(card,idx,off);if(!hit)return;
  hideChip();
