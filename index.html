@@ -2126,7 +2126,7 @@ function showChip(r){
  var left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8));
  var top=r.bottom+8;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-8);
  c.style.left=left+"px";c.style.top=top+"px";
- clearTimeout(chipTmr);chipTmr=setTimeout(hideChip,9000);
+ clearTimeout(chipTmr);chipAt=Date.now();chipTmr=setTimeout(hideChip,9000);
 }
 function sentenceAt(card,idx,off){
  var t=idx.text,a=off,b=off;
@@ -2140,7 +2140,7 @@ function sentenceAt(card,idx,off){
  while((p=hay.indexOf(needle,from))>-1&&p<a){occ++;from=p+1}
  return {sent:sent,occ:occ};
 }
-var lastHit=null,chipTmr=null;
+var lastHit=null,chipTmr=null,chipAt=0;
 function doSentence(){
  var card=null,node=null,o=0;
  var s=getSelection();
@@ -2159,7 +2159,7 @@ function doSentence(){
 document.addEventListener("selectionchange",function(){
  setTimeout(function(){
   var s=getSelection();
-  if(!s||s.isCollapsed||!s.rangeCount){hideChip();return}
+  if(!s||s.isCollapsed||!s.rangeCount){if(Date.now()-chipAt>1500)hideChip();return}
   var card=cardOf(s.anchorNode);if(!card){hideChip();return}
   var r=s.getRangeAt(0).getBoundingClientRect();if(!r||!r.width){hideChip();return}
   showChip(r);
