@@ -46,7 +46,7 @@ function subjProgress(subj){
  if(!ls.length)return 0;
  return Math.round(ls.reduce((a,l)=>a+lecProgress(l),0)/ls.length);
 }
-function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>My 3go 🧪</h1><span><button class="tourbtn" onclick="pomoOpen()">🍅</button> <button class="tourbtn" onclick="tourStart()">؟ جولة</button></span></div><p>Semester 1 - Faculty of Radiography · <span id="netstat" style="color:${navigator.onLine?'#16a34a':'#dc2626'}">${navigator.onLine?'online':'offline'}</span></p>`; }
+function headerHome(){ hdr.innerHTML=`<div class="hrow"><h1>Final Dance 🧪</h1><span><button class="tourbtn" onclick="pomoOpen()">🍅</button> <button class="tourbtn" onclick="tourStart()">؟ جولة</button></span></div><p>Semester 8 - Faculty of Radiography · <span id="netstat" style="color:${navigator.onLine?'#16a34a':'#dc2626'}">${navigator.onLine?'online':'offline'}</span></p>`; }
 function headerSubj(sid){ const d=DATA[sid]; const subj=sid.replace(/\d+$/,''); hdr.innerHTML=`<button class="back" onclick="goSubj('${subj}')">&#8592; Lectures</button><div class="hrow"><h1>${d.name}</h1><button class="tourbtn" onclick="tourStart()">؟ جولة</button></div><p>${d.lec}</p>`; }
 
 function goHome(){cur=null;render()}
@@ -88,7 +88,7 @@ window.rbGo=rbGo;
 /* ===== share my plan: text only, nothing is sent anywhere ===== */
 function shPlanText(){
  const p=planState();const st=planStats();const d0=new Date();const ds=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
- const L=["My 3go study plan - "+ds,(st.state==="after"?"Plan finished":"Week "+st.week+" of "+PLAN_WEEKS)+" · "+st.done+"/"+st.total+" sessions done ("+st.pct+"%)"];
+ const L=["Final Dance study plan - "+ds,(st.state==="after"?"Plan finished":"Week "+st.week+" of "+PLAN_WEEKS)+" · "+st.done+"/"+st.total+" sessions done ("+st.pct+"%)"];
  for(let w=1;w<=PLAN_WEEKS;w++){
   const wp=p[w]||{};let wd=0,wt=0;const rows=[];
   for(const [jsd,ar,en] of DAYS){
@@ -632,4 +632,4 @@ function planView(){
  }
  h+=`</div>`;
  return h;
- }
+}
