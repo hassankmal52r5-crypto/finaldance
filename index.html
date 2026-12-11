@@ -1828,7 +1828,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 /* ---------- selection panel: translation + pronunciation (Puck) ---------- */
 (function(){
-var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v1",SK="my3go.saved.v1";
+var GAPI="https://generativelanguage.googleapis.com/v1beta/",TK="my3go.tr.v2",SK="my3go.saved.v1";
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var css=document.createElement("style");
@@ -1868,7 +1868,7 @@ async function gtx(q){
  var r;try{r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q="+encodeURIComponent(q))}catch(e){var er=new Error("net");er.k="net";throw er}
  if(!r.ok){var e2=new Error("http");e2.k=r.status===429?"rate":"api";e2.d="translate "+r.status;throw e2}
  var j=await r.json();var t=(j[0]||[]).map(function(x){return x[0]||""}).join("").trim();
- if(!t){var e3=new Error("empty");e3.d="empty translation";throw e3}return t;
+ if(!t||!/[\u0600-\u06FF]/.test(t)){var e3=new Error("empty");e3.d="empty translation";throw e3}return t;
 }
 async function ipaOf(w){
  if(!/^[A-Za-z-]+$/.test(w))return "";
@@ -1909,6 +1909,7 @@ async function show(text){
  dim.style.display="block";sh.style.display="block";sh.classList.remove("pl");
  var head=word?'<div class="row"><div><div class="en">'+esc(text)+'</div></div><button class="play" id="sp-play">'+SPK+'</button></div>':'';
  var ck=jget(TK,{}),key=(word?"w2|":"s2|")+text.toLowerCase(),o=ck[key];
+ if(o&&(Date.now()-(o.at||0))>259200000)o=null;
  if(!o){
   shell(head+'<div class="ld"></div>');
   try{o=await translate(text,word)}catch(e){
@@ -1916,7 +1917,7 @@ async function show(text){
    shell(head+errHtml(e));bind(text,word,null);return;
   }
   if(g!==gen)return;
-  ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
+  o.at=Date.now();ck[key]=o;var ks=Object.keys(ck);if(ks.length>400)delete ck[ks[0]];jset(TK,ck);
  }
  if(word){
   shell(head.replace('</div></div><button','</div><div class="ipa">'+esc(o.ipa||"")+'</div></div><button')+'<div class="ar">'+esc(o.ar||"")+'</div>'+'<button class="b" id="sp-add">أضف للمصطلحات</button>');
@@ -1938,12 +1939,11 @@ function inApp(n){
  return !!el.closest("#app");
 }
 function check(){
- if(open)return;
  var s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return;
  var t=s.toString().replace(/\s+/g," ").trim();
  if(t.length<2||t.length>600||!/[A-Za-z]{2}/.test(t))return;
  if(!inApp(s.anchorNode)||!inApp(s.focusNode))return;
- try{s.removeAllRanges()}catch(e){}
+ if(t===cur)return;
  show(t);
 }
 document.addEventListener("selectionchange",function(){clearTimeout(tmr);tmr=setTimeout(check,350)});
